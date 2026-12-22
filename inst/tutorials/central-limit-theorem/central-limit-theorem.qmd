@@ -1,0 +1,1269 @@
+---
+title: "The Central Limit Theorem"
+subtitle: "Sampling distributions of sample means and sums, standard error, the Law of Large Numbers, and normal approximations."
+format: live-html
+engine: knitr
+toc: true
+toc-depth: 2
+learnr2:
+  ordering: 7
+---
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+```{r}
+#| label: setup
+#| include: false
+knitr::opts_chunk$set(out.width = "90%")
+library(tidyverse)
+library(scales)
+```
+
+## Student Information
+
+```{r}
+#| label: student-information-1
+#| echo: false
+learnr2::student_info()
+```
+
+## Introduction
+
+This tutorial covers [Chapter 7: The Central Limit Theorem](https://openstax.org/books/introductory-statistics-2e/pages/7-introduction) from [*Introductory Statistics*](https://openstax.org/details/books/introductory-statistics-2e) (2nd edition) by Barbara Illowsky and Susan Dean. You will learn how repeated random sampling shapes the sampling distributions of sample means and sample sums into normal curves, how the standard error shrinks with $\sqrt{n}$ under the Law of Large Numbers, and how to evaluate probabilities and percentiles for means, totals, and continuity-corrected binomial counts in R.
+
+### Exercise 1
+
+You should be doing this tutorial in a repo named `central-limit-theorem`. If you are not, create one and then connect to it.
+
+Create a new file, `analysis.qmd`, with the title `"The Central Limit Theorem"` and your name as the author. In a bash Terminal, render it:
+
+```bash
+quarto render analysis.qmd
+```
+
+Open `analysis.html` with Live Server (right-click it in the Explorer → **Open with Live Server**) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to "Render" when we want you to take these steps.
+
+Create a `.gitignore` with `analysis_files` followed by a blank line. Commit and push. Use AI however you like.
+
+If `show_file()` fails, it is probably because you have not yet loaded `library(learnr2)` in the R Terminal.
+
+In the R Terminal, run `show_file(".gitignore")`. CP/CR.
+
+```{r}
+#| label: introduction-1
+#| echo: false
+learnr2::question(
+  "You should be doing this tutorial in a repo named central-limit-theorem. If you are not, create one and then connect to it. Create a new file, analysis.qmd, with the title \"The Central Limit Theorem\" and your name as the author. In a bash Terminal, render it: quarto render analysis.qmd Open analysis.html with Live Server (right-click it in the Explorer → Open with Live Server) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to \"Render\" when we want you to take these steps. Create a .gitignore with analysis_files followed by a blank line. Commit and push. Use AI however you like. If show_file() fails, it is probably because you have not yet loaded library(learnr2) in the R Terminal. In the R Terminal, run show_file(\".gitignore\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+analysis_files
+```
+
+###
+
+Given simple random samples of size $n$ from any population with finite mean $\mu$ and standard deviation $\sigma$, the probability distribution of a sample statistic across all possible samples is called its *sampling distribution*. Even when individual observations are discrete, uniform, or strongly skewed, the Central Limit Theorem guarantees that sample means and sample sums become approximately normal once $n$ is sufficiently large.
+
+### Exercise 2
+
+Add a chunk to `analysis.qmd` that loads **[tidyverse](https://www.tidyverse.org/)** and **[scales](https://scales.r-lib.org/)**, with `#| message: false` so startup messages stay out of the rendered page. Add `execute: echo: false` to the YAML header. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: introduction-2
+#| echo: false
+learnr2::question(
+  "Add a chunk to analysis.qmd that loads tidyverse and scales, with #| message: false so startup messages stay out of the rendered page. Add execute: echo: false to the YAML header. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+#| message: false
+library(tidyverse)
+library(scales)
+```
+
+###
+
+Base R's distribution functions work hand in hand with **tidyverse** pipelines and **scales** axis formatters, letting us pair exact normal, uniform, exponential, and binomial probability calculations directly with Monte Carlo simulations.
+
+## Sampling Distributions of Sample Means
+
+For random samples of size $n$ drawn from a population with mean $\mu_X$ and standard deviation $\sigma_X$, the Central Limit Theorem for sample means states that $\bar{X}$ approaches $N(\mu_X, \sigma_X / \sqrt{n})$ as $n$ grows. This section tests that convergence on Chapter 7's dice experiment, the 60 Olmstead Homestead cookie recipes, and applied normal and skewed-population case studies.
+
+### Exercise 1
+
+Start a chunk in `analysis.qmd` that replicates Chapter 7's classroom dice experiment with random seed `1`: for sample sizes `n` equal to `1`, `2`, `5`, and `10` fair six-sided dice (`1` through `6` with replacement), simulate `2,000` sample means at each `n` and summarize `sim_mean`, `sim_sd`, and the theoretical standard error `theo_se` using $\sigma_X = \sqrt{35 / 12}$ for a single die. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: sampling-distributions-of-sample-means-1
+#| echo: false
+learnr2::question(
+  "Start a chunk in analysis.qmd that replicates Chapter 7's classroom dice experiment with random seed 1: for sample sizes n equal to 1, 2, 5, and 10 fair six-sided dice (1 through 6 with replacement), simulate 2,000 sample means at each n and summarize sim_mean, sim_sd, and the theoretical standard error theo_se using sigma_X = sqrt of 35 / 12 for a single die. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: sampling-distributions-of-sample-means-1-answer
+#| echo: true
+set.seed(1)
+tibble(n = c(1, 2, 5, 10)) |>
+  mutate(
+    means = map(n, \(k) replicate(2000, mean(sample(1:6, size = k, replace = TRUE)))),
+    sim_mean = map_dbl(means, mean),
+    sim_sd = map_dbl(means, sd),
+    theo_se = sqrt(35 / 12) / sqrt(n)
+  ) |>
+  select(-means)
+```
+
+###
+
+Across all four dice counts, `sim_mean` stays anchored near the population mean $\mu_X = 3.50$ (`3.48` to `3.54`), whereas `sim_sd` drops from `1.71` at `n = 1` to `0.532` at `n = 10`, matching $\sigma_X / \sqrt{n}$ (`1.71`, `1.21`, `0.764`, and `0.540`). Remember that $n$ is the number of dice averaged in each roll, not the `2,000` repetitions of the experiment.
+
+### Exercise 2
+
+Turn to the Olmstead Homestead Cookie Recipes lab from Chapter 7, which records how many days (`days`) each of 60 cookie recipes lasted (`1, 5, 2, 5, 6, 1, 2, 6, 5, 2, 5, 1, 1, 3, 2, 2, 2, 4, 6, 1, 6, 5, 2, 5, 1, 6, 4, 1, 6, 2, 3, 4, 5, 6, 6, 1, 1, 2, 1, 6, 1, 6, 2, 6, 2, 2, 2, 11, 5, 5, 4, 6, 5, 1, 1, 2, 4, 3, 6, 5`). Replace the code in that chunk so that it stores those 60 values and summarizes population size `N`, population mean `mu_x`, population standard deviation `sigma_x` (dividing squared deviations by `N`), sample standard deviation `s_x`, `median_days`, and `max_days`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: sampling-distributions-of-sample-means-2
+#| echo: false
+learnr2::question(
+  "Turn to the Olmstead Homestead Cookie Recipes lab from Chapter 7, which records how many days (days) each of 60 cookie recipes lasted (1, 5, 2, 5, 6, 1, 2, 6, 5, 2, 5, 1, 1, 3, 2, 2, 2, 4, 6, 1, 6, 5, 2, 5, 1, 6, 4, 1, 6, 2, 3, 4, 5, 6, 6, 1, 1, 2, 1, 6, 1, 6, 2, 6, 2, 2, 2, 11, 5, 5, 4, 6, 5, 1, 1, 2, 4, 3, 6, 5). Replace the code in that chunk so that it stores those 60 values and summarizes population size N, population mean mu_x, population standard deviation sigma_x (dividing squared deviations by N), sample standard deviation s_x, median_days, and max_days. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: sampling-distributions-of-sample-means-2-answer
+#| echo: true
+cookie_days <- c(
+  1, 5, 2, 5, 6, 1, 2, 6, 5, 2, 5, 1, 1, 3, 2,
+  2, 2, 4, 6, 1, 6, 5, 2, 5, 1, 6, 4, 1, 6, 2,
+  3, 4, 5, 6, 6, 1, 1, 2, 1, 6, 1, 6, 2, 6, 2,
+  2, 2, 11, 5, 5, 4, 6, 5, 1, 1, 2, 4, 3, 6, 5
+)
+
+tibble(recipe_id = 1:60, days = cookie_days) |>
+  summarize(
+    N = n(),
+    mu_x = mean(days),
+    sigma_x = sqrt(mean((days - mean(days))^2)),
+    s_x = sd(days),
+    median_days = median(days),
+    max_days = max(days)
+  )
+```
+
+###
+
+Treating all `60` Olmstead Homestead recipes as the finite population gives $\mu_X = 3.57$ days and $\sigma_X = 2.15$ days (versus `s_x = 2.17` with denominator $N - 1$), with most batches lasting `1`, `2`, `5`, or `6` days and Recipe 48 standing out at `11` days.
+
+### Exercise 3
+
+Update that chunk so that, with random seed `1`, it draws `2,000` random samples with replacement of size `n = 5` and `2,000` of size `n = 10` from those 60 cookie-recipe durations, computing the empirical mean `mean_xbar`, empirical spread `sd_xbar`, and theoretical standard error `theo_se` ($\sigma_X / \sqrt{n}$) for each sample size. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: sampling-distributions-of-sample-means-3
+#| echo: false
+learnr2::question(
+  "Update that chunk so that, with random seed 1, it draws 2,000 random samples with replacement of size n = 5 and 2,000 of size n = 10 from those 60 cookie-recipe durations, computing the empirical mean mean_xbar, empirical spread sd_xbar, and theoretical standard error theo_se (sigma_X divided by the square root of n) for each sample size. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: sampling-distributions-of-sample-means-3-answer
+#| echo: true
+set.seed(1)
+cookie_days <- c(
+  1, 5, 2, 5, 6, 1, 2, 6, 5, 2, 5, 1, 1, 3, 2,
+  2, 2, 4, 6, 1, 6, 5, 2, 5, 1, 6, 4, 1, 6, 2,
+  3, 4, 5, 6, 6, 1, 1, 2, 1, 6, 1, 6, 2, 6, 2,
+  2, 2, 11, 5, 5, 4, 6, 5, 1, 1, 2, 4, 3, 6, 5
+)
+sigma_cookie <- sqrt(mean((cookie_days - mean(cookie_days))^2))
+
+tibble(n = c(5, 10)) |>
+  mutate(
+    sample_means = map(n, \(k) replicate(2000, mean(sample(cookie_days, size = k, replace = TRUE)))),
+    mean_xbar = map_dbl(sample_means, mean),
+    sd_xbar = map_dbl(sample_means, sd),
+    theo_se = sigma_cookie / sqrt(n)
+  ) |>
+  select(-sample_means)
+```
+
+###
+
+Doubling the sample size from `n = 5` to `n = 10` leaves `mean_xbar` right at `3.55` and `3.54` days while shrinking the standard error by a factor of $\sqrt{2}$, from `0.960` days (`sd_xbar = 0.966`) down to `0.679` days (`sd_xbar = 0.668`).
+
+### Exercise 4
+
+Replace the code in that chunk to solve Chapter 7's first two sample-mean probability problems in a two-row table: `"Unknown population (n = 25)"` ($\mu = 90$, $\sigma = 15$, $n = 25$, interval `85` to `92`) and `"Over-40 soccer (n = 50)"` ($\mu = 2.0$ hours, $\sigma = 0.5$ hours, $n = 50$, interval `1.8` to `2.3` hours). Compute `se`, endpoint z-scores `z_low` and `z_high`, `prob_between`, and the cutoff `two_se_above` ($\mu + 2 \cdot SE$). Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: sampling-distributions-of-sample-means-4
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk to solve Chapter 7's first two sample-mean probability problems in a two-row table: \"Unknown population (n = 25)\" (mu = 90, sigma = 15, n = 25, interval 85 to 92) and \"Over-40 soccer (n = 50)\" (mu = 2.0 hours, sigma = 0.5 hours, n = 50, interval 1.8 to 2.3 hours). Compute se, endpoint z-scores z_low and z_high, prob_between, and the cutoff two_se_above (mu + 2 * SE). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: sampling-distributions-of-sample-means-4-answer
+#| echo: true
+tibble(
+  scenario = c("Unknown population (n = 25)", "Over-40 soccer (n = 50)"),
+  mu = c(90, 2.0),
+  sigma = c(15, 0.5),
+  n = c(25, 50),
+  low = c(85, 1.8),
+  high = c(92, 2.3)
+) |>
+  mutate(
+    se = sigma / sqrt(n),
+    z_low = (low - mu) / se,
+    z_high = (high - mu) / se,
+    prob_between = pnorm(high, mean = mu, sd = se) - pnorm(low, mean = mu, sd = se),
+    two_se_above = mu + 2 * se
+  )
+```
+
+###
+
+For $n = 25$ from the $\mu = 90, \sigma = 15$ population, $SE = 3$, giving $P(85 < \bar{X} < 92) = 0.700$ (`0.6997`) and a two-standard-error upper value of `96`. For 50 over-40 soccer matches, $SE = 0.0707$ hours puts `1.8` to `2.3` hours at $-2.83$ to $+4.24$ standard errors, capturing `0.998` (`0.9977`) of all sample means.
+
+### Exercise 5
+
+Replace the code in that chunk to evaluate Chapter 7's two iPad user studies in a summary table: `"iPad user age (n = 100)"` ($\mu = 34$ years, $\sigma = 15$ years, $n = 100$), computing `se`, $P(\bar{X} > 30)$ as `target_prob`, and the 95th percentile as `upper_pct`, alongside `"App engagement (n = 60)"` ($\mu = 8.2$ minutes, $\sigma = 1.0$ minute, $n = 60$), computing `se`, $P(8.0 < \bar{X} < 8.5)$ as `target_prob`, and the 90th percentile as `upper_pct`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: sampling-distributions-of-sample-means-5
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk to evaluate Chapter 7's two iPad user studies in a summary table: \"iPad user age (n = 100)\" (mu = 34 years, sigma = 15 years, n = 100), computing se, P(Xbar > 30) as target_prob, and the 95th percentile as upper_pct, alongside \"App engagement (n = 60)\" (mu = 8.2 minutes, sigma = 1.0 minute, n = 60), computing se, P(8.0 < Xbar < 8.5) as target_prob, and the 90th percentile as upper_pct. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: sampling-distributions-of-sample-means-5-answer
+#| echo: true
+tibble(
+  study = c("iPad user age (n = 100)", "App engagement (n = 60)"),
+  mu = c(34, 8.2),
+  sigma = c(15, 1.0),
+  n = c(100, 60)
+) |>
+  mutate(
+    se = sigma / sqrt(n),
+    target_prob = c(
+      pnorm(30, mean = 34, sd = 15 / sqrt(100), lower.tail = FALSE),
+      pnorm(8.5, mean = 8.2, sd = 1 / sqrt(60)) - pnorm(8.0, mean = 8.2, sd = 1 / sqrt(60))
+    ),
+    upper_pct = c(
+      qnorm(0.95, mean = 34, sd = 15 / sqrt(100)),
+      qnorm(0.90, mean = 8.2, sd = 1 / sqrt(60))
+    )
+  )
+```
+
+###
+
+With $n = 100$ iPad users ($SE = 1.5$ years), `99.6%` (`0.9962`) of sample mean ages exceed `30` years and the 95th percentile sits at `36.5` years. Across $n = 60$ app sessions ($SE = 0.129$ minutes), `92.9%` (`0.9293`) of sample means fall between `8.0` and `8.5` minutes, and `90%` of sample means lie below `8.37` minutes.
+
+### Exercise 6
+
+Contrast probabilities for a single observation $X$ against a sample mean $\bar{X}$ across two Chapter 7 problems: Yoonie's monthly employee reviews ($X \sim N(4.0, 1.2)$ hours, $n = 16$ reviews, interval `3.5` to `4.25` hours) and De Anza daytime students' pocket change ($X$ exponential with mean $\mu = \$0.88$ and $\sigma = \$0.88$, $n = 25$ students, interval `\$0.80` to `\$1.00`). Replace the code in that chunk to compute `prob_individual` (using the exact normal and exponential distributions for $X$), `se`, `prob_sample_mean` (using the CLT normal distribution for $\bar{X}$), and the 95th percentile `p95_mean`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: sampling-distributions-of-sample-means-6
+#| echo: false
+learnr2::question(
+  "Contrast probabilities for a single observation X against a sample mean Xbar across two Chapter 7 problems: Yoonie's monthly employee reviews (X normal with mean 4.0 and SD 1.2 hours, n = 16 reviews, interval 3.5 to 4.25 hours) and De Anza daytime students' pocket change (X exponential with mean $0.88 and SD $0.88, n = 25 students, interval $0.80 to $1.00). Replace the code in that chunk to compute prob_individual (using the exact normal and exponential distributions for X), se, prob_sample_mean (using the CLT normal distribution for Xbar), and the 95th percentile p95_mean. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: sampling-distributions-of-sample-means-6-answer
+#| echo: true
+tibble(
+  study = c("Yoonie reviews (hours)", "Pocket change (dollars)"),
+  mu = c(4.0, 0.88),
+  sigma = c(1.2, 0.88),
+  n = c(16, 25),
+  low = c(3.5, 0.80),
+  high = c(4.25, 1.00),
+  prob_individual = c(
+    pnorm(4.25, mean = 4.0, sd = 1.2) - pnorm(3.5, mean = 4.0, sd = 1.2),
+    pexp(1.00, rate = 1 / 0.88) - pexp(0.80, rate = 1 / 0.88)
+  )
+) |>
+  mutate(
+    se = sigma / sqrt(n),
+    prob_sample_mean = pnorm(high, mean = mu, sd = se) - pnorm(low, mean = mu, sd = se),
+    p95_mean = qnorm(0.95, mean = mu, sd = se)
+  )
+```
+
+###
+
+An individual review lands between `3.5` and `4.25` hours only `24.4%` of the time, whereas the average of `16` reviews ($SE = 0.30$ hours, 95th percentile `4.49` hours) lands in that same window `75.0%` of the time. Likewise, only `8.19%` of individual students carry between `\$0.80` and `\$1.00` in pocket change, compared with `42.8%` of 25-student sample averages ($SE = \$0.176$).
+
+### Exercise 7
+
+Replace the code in that chunk to summarize three Section 7.1 homework studies: `"Outfield fly balls (ft)"` ($\mu = 250$, $\sigma = 50$, $n = 49$, with `tail_prob` equal to $P(\bar{X} < 240)$), `"IRS Form 1040 (hrs)"` ($\mu = 10.53$, $\sigma = 2.0$, $n = 36$, with `tail_prob` equal to $P(\bar{X} > 12)$), and `"1940 US farms (acres)"` ($\mu = 174$, $\sigma = 55$, $n = 38$, with `tail_prob` equal to $P(168 < \bar{X} < 180)$). Include `se`, `q25`, `q75`, `q80`, and `iqr` for $\bar{X}$ in every row. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: sampling-distributions-of-sample-means-7
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk to summarize three Section 7.1 homework studies: \"Outfield fly balls (ft)\" (mu = 250, sigma = 50, n = 49, with tail_prob equal to P(Xbar < 240)), \"IRS Form 1040 (hrs)\" (mu = 10.53, sigma = 2.0, n = 36, with tail_prob equal to P(Xbar > 12)), and \"1940 US farms (acres)\" (mu = 174, sigma = 55, n = 38, with tail_prob equal to P(168 < Xbar < 180)). Include se, q25, q75, q80, and iqr for Xbar in every row. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: sampling-distributions-of-sample-means-7-answer
+#| echo: true
+tibble(
+  study = c("Outfield fly balls (ft)", "IRS Form 1040 (hrs)", "1940 US farms (acres)"),
+  mu = c(250, 10.53, 174),
+  sigma = c(50, 2.0, 55),
+  n = c(49, 36, 38)
+) |>
+  mutate(
+    se = sigma / sqrt(n),
+    tail_prob = c(
+      pnorm(240, mean = 250, sd = 50 / sqrt(49)),
+      pnorm(12, mean = 10.53, sd = 2 / sqrt(36), lower.tail = FALSE),
+      pnorm(180, mean = 174, sd = 55 / sqrt(38)) - pnorm(168, mean = 174, sd = 55 / sqrt(38))
+    ),
+    q25 = qnorm(0.25, mean = mu, sd = se),
+    q75 = qnorm(0.75, mean = mu, sd = se),
+    q80 = qnorm(0.80, mean = mu, sd = se),
+    iqr = q75 - q25
+  )
+```
+
+###
+
+For `49` fly balls ($SE = 7.14$ ft), $P(\bar{X} < 240) = 0.0808$ and the 80th percentile is `256.0` ft, while `38` US farms from 1940 ($SE = 8.92$ acres) span an interquartile range from `168.0` to `180.0` acres (`iqr = 12.0` acres). By contrast, `36` taxpayers averaging over `12` hours on Form 1040 sits `4.41` standard errors above `10.53` hours ($p = 0.00000517$), making such a group average virtually impossible even though one individual taxpayer has a `23.1%` normal chance of exceeding `12` hours.
+
+### Exercise 8
+
+Examine two Chapter 7 engineering and quality-control checks in a three-row table: `"Cola cans (n = 34)"` ($\mu = 16.00$ oz, $\sigma = 0.143$ oz, $n = 34$, threshold `16.01` oz), `"Boeing 757 individual man (n = 1)"` ($\mu = 69.0$ in, $\sigma = 2.8$ in, $n = 1$, doorway threshold `72.0` in), and `"Boeing 757 mean of 100 men (n = 100)"` ($\mu = 69.0$ in, $\sigma = 2.8$ in, $n = 100$, threshold `72.0` in). Replace the code in that chunk to compute `se`, upper-tail `prob_above_threshold`, and the 95th percentile `p95_cutoff`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: sampling-distributions-of-sample-means-8
+#| echo: false
+learnr2::question(
+  "Examine two Chapter 7 engineering and quality-control checks in a three-row table: \"Cola cans (n = 34)\" (mu = 16.00 oz, sigma = 0.143 oz, n = 34, threshold 16.01 oz), \"Boeing 757 individual man (n = 1)\" (mu = 69.0 in, sigma = 2.8 in, n = 1, doorway threshold 72.0 in), and \"Boeing 757 mean of 100 men (n = 100)\" (mu = 69.0 in, sigma = 2.8 in, n = 100, threshold 72.0 in). Replace the code in that chunk to compute se, upper-tail prob_above_threshold, and the 95th percentile p95_cutoff. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: sampling-distributions-of-sample-means-8-answer
+#| echo: true
+tibble(
+  case = c(
+    "Cola cans (n = 34)",
+    "Boeing 757 individual man (n = 1)",
+    "Boeing 757 mean of 100 men (n = 100)"
+  ),
+  mu = c(16.00, 69.0, 69.0),
+  sigma = c(0.143, 2.8, 2.8),
+  n = c(34, 1, 100),
+  threshold = c(16.01, 72.0, 72.0)
+) |>
+  mutate(
+    se = sigma / sqrt(n),
+    prob_above_threshold = pnorm(threshold, mean = mu, sd = se, lower.tail = FALSE),
+    p95_cutoff = qnorm(0.95, mean = mu, sd = se)
+  )
+```
+
+###
+
+A sample mean of `16.01` oz across `34` cola cans ($SE = 0.0245$ oz) happens `34.2%` of the time when $\mu = 16.00$ oz, offering no evidence of overfilling. For Boeing 757 cabin doors, engineers must design for individuals (`p95_cutoff = 73.6` inches, since `14.2%` of men exceed `72` inches) rather than the 100-man average (`p95_cutoff = 69.5` inches), because passengers walk through the doorway one person at a time.
+
+### Exercise 9
+
+Replace the code in that chunk so that, with random seed `1`, it simulates `2,000` sample means for `n = 1`, `2`, `5`, and `10` fair six-sided dice and plots faceted histograms (`bins = 18`, free y-axis scales) ordered from `"n = 1 dice"` to `"n = 10 dice"`. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: sampling-distributions-of-sample-means-9
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that, with random seed 1, it simulates 2,000 sample means for n = 1, 2, 5, and 10 fair six-sided dice and plots faceted histograms (bins = 18, free y-axis scales) ordered from \"n = 1 dice\" to \"n = 10 dice\". Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: sampling-distributions-of-sample-means-9-answer
+#| echo: true
+#| fig-alt: "Four-panel faceted histogram of 2,000 simulated sample means when rolling 1, 2, 5, and 10 fair six-sided dice, plotted across face averages from 1 to 6. The distribution shifts from six roughly equal bars at n = 1 to a triangular shape at n = 2 and a narrow, symmetric bell curve centered at 3.5 with most means between 2.5 and 4.5 at n = 10."
+tibble(n = c(1, 2, 5, 10)) |>
+  mutate(
+    panel = fct_inorder(paste0("n = ", n, " dice")),
+    sample_mean = map(n, \(k) {
+      set.seed(1)
+      replicate(2000, mean(sample(1:6, size = k, replace = TRUE)))
+    })
+  ) |>
+  unnest(sample_mean) |>
+  ggplot(aes(x = sample_mean)) +
+  geom_histogram(bins = 18, fill = "steelblue", color = "white") +
+  facet_wrap(~panel, scales = "free_y")
+```
+
+###
+
+At `n = 1`, the histogram mirrors the flat discrete uniform distribution on `1` through `6`, at `n = 2`, summing two uniform dice creates a triangular peak at `3.5`, and by `n = 10` the sample means cluster tightly in a bell curve around `3.5` with almost all observations inside `[2.5, 4.5]`.
+
+### Exercise 10
+
+Replace the code in that chunk so that, with random seed `1`, it stacks the 60 Olmstead Homestead cookie durations (`"Population (n = 1)"`) with `2,000` simulated sample means for `"Sample means (n = 5)"` and `2,000` for `"Sample means (n = 10)"`, plotting a three-row vertical stack of density histograms (`binwidth = 0.5`) with a dashed vertical line at the population mean $\mu_X = 3.57$. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: sampling-distributions-of-sample-means-10
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that, with random seed 1, it stacks the 60 Olmstead Homestead cookie durations (\"Population (n = 1)\") with 2,000 simulated sample means for \"Sample means (n = 5)\" and 2,000 for \"Sample means (n = 10)\", plotting a three-row vertical stack of density histograms (binwidth = 0.5) with a dashed vertical line at the population mean mu_X = 3.57. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: sampling-distributions-of-sample-means-10-answer
+#| echo: true
+#| fig-alt: "Three stacked density histograms on a shared horizontal axis of days from 1 to 11 comparing the 60 Olmstead Homestead cookie recipes against 2,000 sample means of size n = 5 and n = 10. While the raw population is U-shaped at 1 to 2 and 5 to 6 days with an outlier at 11 days, the n = 5 and n = 10 panels form increasingly narrow unimodal mounds centered on the dashed mean line at 3.57 days."
+set.seed(1)
+cookie_days <- c(
+  1, 5, 2, 5, 6, 1, 2, 6, 5, 2, 5, 1, 1, 3, 2,
+  2, 2, 4, 6, 1, 6, 5, 2, 5, 1, 6, 4, 1, 6, 2,
+  3, 4, 5, 6, 6, 1, 1, 2, 1, 6, 1, 6, 2, 6, 2,
+  2, 2, 11, 5, 5, 4, 6, 5, 1, 1, 2, 4, 3, 6, 5
+)
+mu_cookie <- mean(cookie_days)
+
+bind_rows(
+  tibble(panel = "Population (n = 1)", value = cookie_days),
+  tibble(panel = "Sample means (n = 5)", value = replicate(2000, mean(sample(cookie_days, 5, replace = TRUE)))),
+  tibble(panel = "Sample means (n = 10)", value = replicate(2000, mean(sample(cookie_days, 10, replace = TRUE))))
+) |>
+  mutate(panel = fct_inorder(panel)) |>
+  ggplot(aes(x = value)) +
+  geom_histogram(aes(y = after_stat(density)), binwidth = 0.5, fill = "cornflowerblue", color = "white") +
+  geom_vline(xintercept = mu_cookie, linetype = "dashed") +
+  facet_wrap(~panel, ncol = 1)
+```
+
+###
+
+Even though the raw population of 60 cookie recipes is bimodal near `1–2` and `5–6` days with an extreme outlier at `11` days, averaging just `5` or `10` recipes fills in the middle around `3.57` days and pulls in both tails.
+
+### Exercise 11
+
+Improve the Olmstead Homestead Cookie Recipes plot into a publication-ready graphic. Overlay the theoretical CLT normal density curves $N(3.57, 2.15 / \sqrt{n})$ on the `n = 5` and `n = 10` panels, apply a minimal theme, and add a clear title, a subtitle citing $\mu_X = 3.57$ days and the shrinking standard error (`0.96` at `n = 5` to `0.68` at `n = 10`), axis labels, and a source caption crediting OpenStax *Introductory Statistics* Chapter 7. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: sampling-distributions-of-sample-means-11
+#| echo: false
+learnr2::question(
+  "Improve the Olmstead Homestead Cookie Recipes plot into a publication-ready graphic. Overlay the theoretical CLT normal density curves N(3.57, 2.15 / sqrt of n) on the n = 5 and n = 10 panels, apply a minimal theme, and add a clear title, a subtitle citing mu_X = 3.57 days and the shrinking standard error (0.96 at n = 5 to 0.68 at n = 10), axis labels, and a source caption crediting OpenStax Introductory Statistics Chapter 7. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: sampling-distributions-of-sample-means-11-answer
+#| echo: true
+#| fig-alt: "Polished three-panel density histogram comparing the 60 Olmstead Homestead cookie-recipe durations against 2,000 simulated sample means at n = 5 and n = 10, with red theoretical CLT normal curves overlaid on the n = 5 and n = 10 panels. The overlaid normal curves closely track the simulated bars around the dashed population mean of 3.57 days as standard error tightens from 0.96 days at n = 5 to 0.68 days at n = 10."
+set.seed(1)
+cookie_days <- c(
+  1, 5, 2, 5, 6, 1, 2, 6, 5, 2, 5, 1, 1, 3, 2,
+  2, 2, 4, 6, 1, 6, 5, 2, 5, 1, 6, 4, 1, 6, 2,
+  3, 4, 5, 6, 6, 1, 1, 2, 1, 6, 1, 6, 2, 6, 2,
+  2, 2, 11, 5, 5, 4, 6, 5, 1, 1, 2, 4, 3, 6, 5
+)
+mu_cookie <- mean(cookie_days)
+sigma_cookie <- sqrt(mean((cookie_days - mu_cookie)^2))
+
+cookie_plot_df <- bind_rows(
+  tibble(panel = "Population (n = 1)", value = cookie_days),
+  tibble(panel = "Sample means (n = 5)", value = replicate(2000, mean(sample(cookie_days, 5, replace = TRUE)))),
+  tibble(panel = "Sample means (n = 10)", value = replicate(2000, mean(sample(cookie_days, 10, replace = TRUE))))
+) |>
+  mutate(panel = fct_inorder(panel))
+
+curve_grid <- expand_grid(
+  panel = c("Sample means (n = 5)", "Sample means (n = 10)"),
+  x = seq(0.5, 8.5, length.out = 250)
+) |>
+  mutate(
+    n = if_else(panel == "Sample means (n = 5)", 5, 10),
+    density = dnorm(x, mean = mu_cookie, sd = sigma_cookie / sqrt(n)),
+    panel = factor(panel, levels = levels(cookie_plot_df$panel))
+  )
+
+ggplot(cookie_plot_df, aes(x = value)) +
+  geom_histogram(
+    aes(y = after_stat(density)),
+    binwidth = 0.5,
+    fill = "#4E79A7",
+    color = "white",
+    alpha = 0.85
+  ) +
+  geom_line(
+    data = curve_grid,
+    aes(x = x, y = density),
+    color = "#E15759",
+    linewidth = 0.9
+  ) +
+  geom_vline(xintercept = mu_cookie, linetype = "dashed", color = "gray25") +
+  facet_wrap(~panel, ncol = 1) +
+  theme_minimal() +
+  labs(
+    title = "Central Limit Theorem on Olmstead Homestead Cookie Recipes",
+    subtitle = "Sample means converge around mu = 3.57 days as SE shrinks from 0.96 (n = 5) to 0.68 (n = 10)",
+    x = "Days Cookie Batch Lasted (or Sample Mean Days)",
+    y = "Density",
+    caption = "Source: OpenStax Introductory Statistics (2nd ed.), Ch. 7 Cookie Recipes Lab (N = 60 recipes, 2,000 simulations)"
+  )
+```
+
+###
+
+Even at $n = 10$, the red normal curve $N(3.57, 0.68)$ aligns closely with the simulated histogram despite the bumpy, right-skewed parent population, showing visually why normal-based inference works well for moderate sample sizes.
+
+### Exercise 12
+
+Commit `analysis.qmd` with the message below, and push.
+
+```default
+Complete CLT for sample means analysis
+```
+
+In the bash Terminal, run `git log --oneline -3`. CP/CR.
+
+```{r}
+#| label: sampling-distributions-of-sample-means-12
+#| echo: false
+learnr2::question(
+  "Commit analysis.qmd with the message below, and push. Complete CLT for sample means analysis In the bash Terminal, run git log --oneline -3. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+a4c81f2 (HEAD -> main, origin/main) Complete CLT for sample means analysis
+18c4d90 Initial commit
+```
+
+###
+
+While averaging divides the population spread by $\sqrt{n}$, adding $n$ observations together multiplies the mean by $n$ and scales the standard deviation by $\sqrt{n}$, giving us the second form of the Central Limit Theorem.
+
+## Sums, Law of Large Numbers, and Binomial Approximation
+
+Under the Central Limit Theorem for sums, the sample total $\Sigma X$ of $n$ independent draws from a population with mean $\mu_X$ and standard deviation $\sigma_X$ follows $N(n \mu_X, \sqrt{n}\sigma_X)$ for large $n$. This section connects sample totals, the Law of Large Numbers, and the continuity-corrected normal approximation to the binomial distribution.
+
+### Exercise 1
+
+Start a new chunk in `analysis.qmd` that solves Section 7.2's three core sample-sum examples in one summary table: `"Unknown population (n = 80)"` ($\mu = 90$, $\sigma = 15$, $n = 80$, computing $P(\Sigma X > 7500)$ and the sum at $z = 1.5$), `"iPad user ages (n = 50)"` ($\mu = 34$, $\sigma = 15$, $n = 50$, computing $P(1500 < \Sigma X < 1800)$ and the 80th percentile), and `"Tablet app minutes (n = 70)"` ($\mu = 8.2$, $\sigma = 1.0$, $n = 70$, computing $P(\Sigma X \ge 600)$ for 10 hours and the 95th percentile). Include `mean_sum` ($n \mu$) and `sd_sum` ($\sqrt{n}\sigma$) for every row. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: sums-law-of-large-numbers-and-binomial-approximation-1
+#| echo: false
+learnr2::question(
+  "Start a new chunk in analysis.qmd that solves Section 7.2's three core sample-sum examples in one summary table: \"Unknown population (n = 80)\" (mu = 90, sigma = 15, n = 80, computing P(sum > 7500) and the sum at z = 1.5), \"iPad user ages (n = 50)\" (mu = 34, sigma = 15, n = 50, computing P(1500 < sum < 1800) and the 80th percentile), and \"Tablet app minutes (n = 70)\" (mu = 8.2, sigma = 1.0, n = 70, computing P(sum >= 600) for 10 hours and the 95th percentile). Include mean_sum (n * mu) and sd_sum (sqrt of n * sigma) for every row. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: sums-law-of-large-numbers-and-binomial-approximation-1-answer
+#| echo: true
+tibble(
+  study = c(
+    "Unknown population (n = 80)",
+    "iPad user ages (n = 50)",
+    "Tablet app minutes (n = 70)"
+  ),
+  mu = c(90, 34, 8.2),
+  sigma = c(15, 15, 1.0),
+  n = c(80, 50, 70)
+) |>
+  mutate(
+    mean_sum = n * mu,
+    sd_sum = sqrt(n) * sigma,
+    target_prob = c(
+      pnorm(7500, mean = 80 * 90, sd = sqrt(80) * 15, lower.tail = FALSE),
+      pnorm(1800, mean = 50 * 34, sd = sqrt(50) * 15) - pnorm(1500, mean = 50 * 34, sd = sqrt(50) * 15),
+      pnorm(600, mean = 70 * 8.2, sd = sqrt(70) * 1.0, lower.tail = FALSE)
+    ),
+    cutoff_val = c(
+      80 * 90 + 1.5 * sqrt(80) * 15,
+      qnorm(0.80, mean = 50 * 34, sd = sqrt(50) * 15),
+      qnorm(0.95, mean = 70 * 8.2, sd = sqrt(70) * 1.0)
+    )
+  )
+```
+
+###
+
+For `n = 80` draws from the $\mu = 90, \sigma = 15$ population ($\mu_{\Sigma X} = 7,200$, $\sigma_{\Sigma X} = 134.2$), only `1.27%` of sample sums exceed `7,500` and `z = 1.5` lands at `7,401.2`. For `50` iPad users ($\mu_{\Sigma X} = 1,700$, $\sigma_{\Sigma X} = 106.1$), `79.7%` of age totals lie between `1,500` and `1,800` years (`80th` percentile `1,789.3`), while `70` tablet sessions ($\mu_{\Sigma X} = 574$ minutes, $\sigma_{\Sigma X} = 8.37$ minutes) have a `95th` percentile of `587.8` minutes and just a `0.094%` chance of reaching `600` minutes (`10` hours).
+
+### Exercise 2
+
+Explore how sample size affects sums versus means in Section 7.2's elementary school teacher salary study, where individual salaries follow $N(\$44,000, \$6,500)$. Replace the code in that chunk so that, for `n = 1`, `10`, and `70` teachers, it computes `mean_sum`, `sd_sum`, the 90th percentile of the sum `p90_sum`, `se_mean`, the 90th percentile of the mean `p90_mean`, and $P(\Sigma X > \$400,000)$ as `prob_sum_over_400k`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: sums-law-of-large-numbers-and-binomial-approximation-2
+#| echo: false
+learnr2::question(
+  "Explore how sample size affects sums versus means in Section 7.2's elementary school teacher salary study, where individual salaries follow N($44,000, $6,500). Replace the code in that chunk so that, for n = 1, 10, and 70 teachers, it computes mean_sum, sd_sum, the 90th percentile of the sum p90_sum, se_mean, the 90th percentile of the mean p90_mean, and P(sum > $400,000) as prob_sum_over_400k. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: sums-law-of-large-numbers-and-binomial-approximation-2-answer
+#| echo: true
+tibble(n = c(1, 10, 70), mu = 44000, sigma = 6500) |>
+  mutate(
+    mean_sum = n * mu,
+    sd_sum = sqrt(n) * sigma,
+    p90_sum = qnorm(0.90, mean = mean_sum, sd = sd_sum),
+    se_mean = sigma / sqrt(n),
+    p90_mean = qnorm(0.90, mean = mu, sd = se_mean),
+    prob_sum_over_400k = pnorm(400000, mean = mean_sum, sd = sd_sum, lower.tail = FALSE)
+  )
+```
+
+###
+
+For `10` teachers, the payroll total has mean `\$440,000`, standard deviation `\$20,555`, a `97.4%` (`0.9742`) probability of exceeding `\$400,000`, and a 90th percentile of `\$466,342` (versus `\$52,330` for `1` teacher). Expanding the survey to `70` teachers widens `sd_sum` to `\$54,383` even as `se_mean` tightens from `\$2,055` down to `\$777`.
+
+### Exercise 3
+
+Replace the code in that chunk to solve all four questions in Section 7.3's campus stress-score study, where individual stress scores follow a continuous uniform distribution from `a = 1` to `b = 5` across `n = 75` students: compute `mu_x` ($(a + b) / 2$), `sigma_x` ($\sqrt{(b - a)^2 / 12}$), `se_mean`, `mean_sum`, `sd_sum`, $P(\bar{X} < 2)$ as `prob_mean_lt_2`, the 90th percentile of $\bar{X}$ as `p90_mean`, $P(\Sigma X < 200)$ as `prob_sum_lt_200`, and the 90th percentile of $\Sigma X$ as `p90_sum`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: sums-law-of-large-numbers-and-binomial-approximation-3
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk to solve all four questions in Section 7.3's campus stress-score study, where individual stress scores follow a continuous uniform distribution from a = 1 to b = 5 across n = 75 students: compute mu_x ((a + b) / 2), sigma_x (square root of (b - a)^2 / 12), se_mean, mean_sum, sd_sum, P(Xbar < 2) as prob_mean_lt_2, the 90th percentile of Xbar as p90_mean, P(sum < 200) as prob_sum_lt_200, and the 90th percentile of the sum as p90_sum. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: sums-law-of-large-numbers-and-binomial-approximation-3-answer
+#| echo: true
+tibble(a = 1, b = 5, n = 75) |>
+  mutate(
+    mu_x = (a + b) / 2,
+    sigma_x = sqrt((b - a)^2 / 12),
+    se_mean = sigma_x / sqrt(n),
+    mean_sum = n * mu_x,
+    sd_sum = sqrt(n) * sigma_x,
+    prob_mean_lt_2 = pnorm(2, mean = mu_x, sd = se_mean),
+    p90_mean = qnorm(0.90, mean = mu_x, sd = se_mean),
+    prob_sum_lt_200 = pnorm(200, mean = mean_sum, sd = sd_sum),
+    p90_sum = qnorm(0.90, mean = mean_sum, sd = sd_sum)
+  )
+```
+
+###
+
+Because $X \sim U(1, 5)$ has $\mu_X = 3$ and $\sigma_X = \sqrt{16 / 12} = 1.155$, the `75`-student sample mean has $SE = 0.1333$, making $P(\bar{X} < 2) = 3.19 \times 10^{-14}$ (essentially zero) and `p90_mean = 3.17`. Meanwhile, the `75`-student total has exact standard deviation $\sqrt{75 \times 4 / 3} = 10$, giving $P(\Sigma X < 200) = 0.00621$ and `p90_sum = 237.8`.
+
+### Exercise 4
+
+Verify those normal approximations against direct simulation: update that chunk so that, with random seed `1`, it simulates `5,000` sums of `75` continuous uniform draws on `[1, 5]` and compares `"CLT Normal"` against `"Uniform Simulation"` across `mean_sum`, `sd_sum`, `prob_sum_lt_200`, `p90_sum`, and `p90_mean`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: sums-law-of-large-numbers-and-binomial-approximation-4
+#| echo: false
+learnr2::question(
+  "Verify those normal approximations against direct simulation: update that chunk so that, with random seed 1, it simulates 5,000 sums of 75 continuous uniform draws on [1, 5] and compares \"CLT Normal\" against \"Uniform Simulation\" across mean_sum, sd_sum, prob_sum_lt_200, p90_sum, and p90_mean. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: sums-law-of-large-numbers-and-binomial-approximation-4-answer
+#| echo: true
+set.seed(1)
+sim_stress_sums <- replicate(5000, sum(runif(75, min = 1, max = 5)))
+
+tibble(
+  method = c("CLT Normal", "Uniform Simulation"),
+  mean_sum = c(225, mean(sim_stress_sums)),
+  sd_sum = c(10, sd(sim_stress_sums)),
+  prob_sum_lt_200 = c(pnorm(200, mean = 225, sd = 10), mean(sim_stress_sums < 200)),
+  p90_sum = c(qnorm(0.90, mean = 225, sd = 10), unname(quantile(sim_stress_sums, 0.90))),
+  p90_mean = c(qnorm(0.90, mean = 3, sd = 10 / 75), unname(quantile(sim_stress_sums / 75, 0.90)))
+)
+```
+
+###
+
+Across `5,000` simulated 75-student cohorts, the uniform sum matches the CLT normal model to three significant digits on every metric: `prob_sum_lt_200` is `0.0066` versus `0.00621`, `p90_sum` is `237.8` under both methods, and `p90_mean` is `3.17` under both methods.
+
+### Exercise 5
+
+Turn to Section 7.3's cell phone overage study, where excess minutes among customers exceeding their contract limit follow an exponential distribution with $\mu = 22$ and $\sigma = 22$ minutes. Replace the code in that chunk to compare `"Individual (n = 1)"` (using the exact exponential distribution) against `"Sample of 80"` and `"Sample of 144"` (using the CLT normal models for $\bar{X}$ and $\Sigma X$), computing `se_mean`, `sd_sum`, `prob_mean_gt_20`, `prob_mean_20_to_30`, `prob_sum_ge_3000`, `p75_mean`, `p95_mean`, and `p85_sum`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: sums-law-of-large-numbers-and-binomial-approximation-5
+#| echo: false
+learnr2::question(
+  "Turn to Section 7.3's cell phone overage study, where excess minutes among customers exceeding their contract limit follow an exponential distribution with mu = 22 and sigma = 22 minutes. Replace the code in that chunk to compare \"Individual (n = 1)\" (using the exact exponential distribution) against \"Sample of 80\" and \"Sample of 144\" (using the CLT normal models for Xbar and the sum), computing se_mean, sd_sum, prob_mean_gt_20, prob_mean_20_to_30, prob_sum_ge_3000, p75_mean, p95_mean, and p85_sum. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: sums-law-of-large-numbers-and-binomial-approximation-5-answer
+#| echo: true
+tibble(
+  case = c("Individual (n = 1)", "Sample of 80", "Sample of 144"),
+  n = c(1, 80, 144),
+  mu = 22,
+  sigma = 22
+) |>
+  mutate(
+    se_mean = sigma / sqrt(n),
+    sd_sum = sqrt(n) * sigma,
+    prob_mean_gt_20 = if_else(
+      n == 1,
+      pexp(20, rate = 1 / 22, lower.tail = FALSE),
+      pnorm(20, mean = mu, sd = se_mean, lower.tail = FALSE)
+    ),
+    prob_mean_20_to_30 = if_else(
+      n == 1,
+      pexp(30, rate = 1 / 22) - pexp(20, rate = 1 / 22),
+      pnorm(30, mean = mu, sd = se_mean) - pnorm(20, mean = mu, sd = se_mean)
+    ),
+    prob_sum_ge_3000 = if_else(
+      n == 1,
+      pexp(3000, rate = 1 / 22, lower.tail = FALSE),
+      pnorm(3000, mean = n * mu, sd = sd_sum, lower.tail = FALSE)
+    ),
+    p75_mean = if_else(n == 1, qexp(0.75, rate = 1 / 22), qnorm(0.75, mean = mu, sd = se_mean)),
+    p95_mean = if_else(n == 1, qexp(0.95, rate = 1 / 22), qnorm(0.95, mean = mu, sd = se_mean)),
+    p85_sum = if_else(n == 1, qexp(0.85, rate = 1 / 22), qnorm(0.85, mean = n * mu, sd = sd_sum))
+  )
+```
+
+###
+
+Because the exponential distribution pulls most individuals below its mean, a single customer exceeds `20` excess minutes only `40.3%` of the time (`0.4029`), whereas the sample mean exceeds `20` minutes in `79.2%` of 80-customer samples (`p95_mean = 26.0` minutes) and `86.2%` of 144-customer samples. At `n = 144` ($\mu_{\Sigma X} = 3,168$, $\sigma_{\Sigma X} = 264$), `73.8%` of sample totals reach at least `3,000` minutes (`p75_mean = 23.2`, `p85_sum = 3,442` minutes).
+
+### Exercise 6
+
+Replace the code in that chunk to compare quartiles and interquartile ranges on the mean scale versus the sum scale for Section 7.3's US robbery interarrival study ($\mu = 2.0$ minutes, $\sigma = 0.5$ minutes, $n = 100$): compute `center`, `spread`, `q25`, `median`, `q75`, `iqr`, `two_sd_above`, and `prob_175_to_185` (equal to $P(1.75 < \bar{X} < 1.85)$ on the mean row and $P(175 < \Sigma X < 185)$ on the sum row). Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: sums-law-of-large-numbers-and-binomial-approximation-6
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk to compare quartiles and interquartile ranges on the mean scale versus the sum scale for Section 7.3's US robbery interarrival study (mu = 2.0 minutes, sigma = 0.5 minutes, n = 100): compute center, spread, q25, median, q75, iqr, two_sd_above, and prob_175_to_185 (equal to P(1.75 < Xbar < 1.85) on the mean row and P(175 < sum < 185) on the sum row). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: sums-law-of-large-numbers-and-binomial-approximation-6-answer
+#| echo: true
+tibble(
+  scale = c("Sample mean (minutes)", "Sample sum (minutes)"),
+  center = c(2.0, 100 * 2.0),
+  spread = c(0.5 / sqrt(100), sqrt(100) * 0.5),
+  low = c(1.75, 175),
+  high = c(1.85, 185)
+) |>
+  mutate(
+    q25 = qnorm(0.25, mean = center, sd = spread),
+    median = qnorm(0.50, mean = center, sd = spread),
+    q75 = qnorm(0.75, mean = center, sd = spread),
+    iqr = q75 - q25,
+    two_sd_above = center + 2 * spread,
+    prob_175_to_185 = pnorm(high, mean = center, sd = spread) - pnorm(low, mean = center, sd = spread)
+  )
+```
+
+###
+
+Because $\Sigma X = n \bar{X}$, every quantile and spread of the `100`-robbery total is exactly `100` times its sample-mean counterpart: `q25` scales from `1.97` to `196.6` minutes, `q75` from `2.03` to `203.4` minutes, `iqr` from `0.0674` to `6.74` minutes, and both equivalent intervals (`1.75` to `1.85` mean minutes and `175` to `185` total minutes) share the exact same probability `0.00135`.
+
+### Exercise 7
+
+Analyze the 35 US semiconductor closing stock prices from Section 7.3's homework (`8.625, 30.25, 27.625, 46.75, 32.875, 18.25, 5, 0.125, 2.9375, 6.875, 28.25, 24.25, 21, 1.5, 30.25, 71, 43.5, 49.25, 2.5625, 31, 16.5, 9.5, 18.5, 18, 9, 10.5, 16.625, 1.25, 18, 12.87, 7, 12.875, 2.875, 60.25, 29.25`). Replace the code in that chunk so that, with random seed `1`, it computes `n_stocks`, `mean_price`, `sd_price`, `median_price`, and across `2,000` random 5-stock averages (with replacement) `sim_mean_n5`, `sim_sd_n5`, and `clt_se_n5` (`sd_price` divided by $\sqrt{5}$). Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: sums-law-of-large-numbers-and-binomial-approximation-7
+#| echo: false
+learnr2::question(
+  "Analyze the 35 US semiconductor closing stock prices from Section 7.3's homework (8.625, 30.25, 27.625, 46.75, 32.875, 18.25, 5, 0.125, 2.9375, 6.875, 28.25, 24.25, 21, 1.5, 30.25, 71, 43.5, 49.25, 2.5625, 31, 16.5, 9.5, 18.5, 18, 9, 10.5, 16.625, 1.25, 18, 12.87, 7, 12.875, 2.875, 60.25, 29.25). Replace the code in that chunk so that, with random seed 1, it computes n_stocks, mean_price, sd_price, median_price, and across 2,000 random 5-stock averages (with replacement) sim_mean_n5, sim_sd_n5, and clt_se_n5 (sd_price divided by sqrt of 5). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: sums-law-of-large-numbers-and-binomial-approximation-7-answer
+#| echo: true
+set.seed(1)
+semi_prices <- c(
+  8.625, 30.25, 27.625, 46.75, 32.875, 18.25, 5, 0.125, 2.9375, 6.875,
+  28.25, 24.25, 21, 1.5, 30.25, 71, 43.5, 49.25, 2.5625, 31,
+  16.5, 9.5, 18.5, 18, 9, 10.5, 16.625, 1.25, 18, 12.87,
+  7, 12.875, 2.875, 60.25, 29.25
+)
+semi_means5 <- replicate(2000, mean(sample(semi_prices, size = 5, replace = TRUE)))
+
+tibble(
+  n_stocks = length(semi_prices),
+  mean_price = mean(semi_prices),
+  sd_price = sd(semi_prices),
+  median_price = median(semi_prices),
+  sim_mean_n5 = mean(semi_means5),
+  sim_sd_n5 = sd(semi_means5),
+  clt_se_n5 = sd(semi_prices) / sqrt(5)
+)
+```
+
+###
+
+The 35 semiconductor closing prices are right-skewed with `mean_price` `\$20.71` exceeding `median_price` `\$18.00` and `sd_price` `\$17.31` (ranging up to `\$71.00`), yet averaging `5` stocks keeps the center at `\$20.70` while cutting price volatility more than in half to `\$7.71` (`clt_se_n5 = \$7.74`).
+
+### Exercise 8
+
+Evaluate Section 7.3's Historical Note on the normal approximation to the binomial distribution for a K–12 school district poll of $n = 300$ residents where $p = 0.53$ favor a K–5 charter school ($\mu = np = 159$, $\sigma = \sqrt{np(1 - p)} = 8.6447$). Replace the code in that chunk to compare `exact_binom`, the continuity-corrected normal approximation `normal_cc` (adding or subtracting `0.5` to include or exclude integer endpoints), `normal_no_cc` (without continuity correction), and the absolute errors `abs_err_cc` and `abs_err_no_cc` across all five chapter events: `"X >= 150"`, `"X <= 160"`, `"X > 155"`, `"X < 147"`, and `"X == 175"`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: sums-law-of-large-numbers-and-binomial-approximation-8
+#| echo: false
+learnr2::question(
+  "Evaluate Section 7.3's Historical Note on the normal approximation to the binomial distribution for a K-12 school district poll of n = 300 residents where p = 0.53 favor a K-5 charter school (mu = n * p = 159, sigma = sqrt of n * p * (1 - p) = 8.6447). Replace the code in that chunk to compare exact_binom, the continuity-corrected normal approximation normal_cc (adding or subtracting 0.5 to include or exclude integer endpoints), normal_no_cc (without continuity correction), and the absolute errors abs_err_cc and abs_err_no_cc across all five chapter events: \"X >= 150\", \"X <= 160\", \"X > 155\", \"X < 147\", and \"X == 175\". Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: sums-law-of-large-numbers-and-binomial-approximation-8-answer
+#| echo: true
+n_b <- 300
+p_b <- 0.53
+mu_b <- n_b * p_b
+sd_b <- sqrt(n_b * p_b * (1 - p_b))
+
+tibble(
+  event = c("X >= 150", "X <= 160", "X > 155", "X < 147", "X == 175"),
+  exact_binom = c(
+    1 - pbinom(149, size = n_b, prob = p_b),
+    pbinom(160, size = n_b, prob = p_b),
+    1 - pbinom(155, size = n_b, prob = p_b),
+    pbinom(146, size = n_b, prob = p_b),
+    dbinom(175, size = n_b, prob = p_b)
+  ),
+  normal_cc = c(
+    pnorm(149.5, mean = mu_b, sd = sd_b, lower.tail = FALSE),
+    pnorm(160.5, mean = mu_b, sd = sd_b),
+    pnorm(155.5, mean = mu_b, sd = sd_b, lower.tail = FALSE),
+    pnorm(146.5, mean = mu_b, sd = sd_b),
+    pnorm(175.5, mean = mu_b, sd = sd_b) - pnorm(174.5, mean = mu_b, sd = sd_b)
+  ),
+  normal_no_cc = c(
+    pnorm(150, mean = mu_b, sd = sd_b, lower.tail = FALSE),
+    pnorm(160, mean = mu_b, sd = sd_b),
+    pnorm(155, mean = mu_b, sd = sd_b, lower.tail = FALSE),
+    pnorm(147, mean = mu_b, sd = sd_b),
+    0
+  )
+) |>
+  mutate(
+    abs_err_cc = abs(exact_binom - normal_cc),
+    abs_err_no_cc = abs(exact_binom - normal_no_cc)
+  )
+```
+
+###
+
+Because both $np = 159$ and $n(1 - p) = 141$ sit far above `10`, the `0.5` continuity correction matches every exact binomial probability within `0.00046` (`0.8641` for $X \ge 150$, `0.5689` vs `0.5684` for $X \le 160$, `0.6572` vs `0.6576` for $X > 155$, `0.0741` vs `0.0742` for $X < 147$, and `0.00833` for $X = 175$). Omitting the `0.5` continuity correction inflates the error by `50` to `1,500` times (`0.008` to `0.022`) and assigns zero probability to exact point events like $X = 175$.
+
+### Exercise 9
+
+Illustrate the Law of Large Numbers numerically: replace the code in that chunk so that, with random seed `1`, it simulates a stream of `2,000` independent exponential overage times ($\mu = 22$ minutes), computes the running cumulative mean `cum_mean`, standard error `se` ($22 / \sqrt{n}$), 95% CLT bounds `lower_95` and `upper_95` ($22 \pm 1.96 \cdot SE$), and `half_width`, and displays the rows for `n` in `5`, `25`, `100`, `500`, and `2000`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: sums-law-of-large-numbers-and-binomial-approximation-9
+#| echo: false
+learnr2::question(
+  "Illustrate the Law of Large Numbers numerically: replace the code in that chunk so that, with random seed 1, it simulates a stream of 2,000 independent exponential overage times (mu = 22 minutes), computes the running cumulative mean cum_mean, standard error se (22 / sqrt of n), 95% CLT bounds lower_95 and upper_95 (22 +/- 1.96 * SE), and half_width, and displays the rows for n in 5, 25, 100, 500, and 2000. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: sums-law-of-large-numbers-and-binomial-approximation-9-answer
+#| echo: true
+set.seed(1)
+tibble(
+  n = 1:2000,
+  x = rexp(2000, rate = 1 / 22)
+) |>
+  mutate(
+    cum_mean = cumsum(x) / n,
+    se = 22 / sqrt(n),
+    lower_95 = 22 - 1.96 * se,
+    upper_95 = 22 + 1.96 * se,
+    half_width = 1.96 * se
+  ) |>
+  filter(n %in% c(5, 25, 100, 500, 2000))
+```
+
+###
+
+At `n = 5`, the running sample mean starts far off at `11.7` minutes inside a wide `±19.3`-minute 95% band, but as $n$ grows to `100`, `500`, and `2,000`, the 95% margin tightens from `±4.31` to `±1.93` to `±0.964` minutes, pulling `cum_mean` (`22.2` minutes at `n = 2,000`) right onto $\mu = 22$.
+
+### Exercise 10
+
+Replace the code in that chunk so that, using the same `2,000` exponential draws ($\mu = 22$, random seed `1`) filtered to `n >= 5`, it plots the running cumulative mean `cum_mean` against `n` with a shaded 95% CLT ribbon (`lower_95` to `upper_95`) and a horizontal dashed line at `22`. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: sums-law-of-large-numbers-and-binomial-approximation-10
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that, using the same 2,000 exponential draws (mu = 22, random seed 1) filtered to n >= 5, it plots the running cumulative mean cum_mean against n with a shaded 95% CLT ribbon (lower_95 to upper_95) and a horizontal dashed line at 22. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: sums-law-of-large-numbers-and-binomial-approximation-10-answer
+#| echo: true
+#| fig-alt: "Line chart of the running sample mean across sample sizes n from 5 to 2,000 for exponential draws with true mean 22 minutes, surrounded by a funnel-shaped light-blue 95% CLT band. Wide swings between 11 and 26 minutes below n = 100 dampen steadily inside the narrowing funnel until the curve tracks tightly near the dashed horizontal line at 22 minutes."
+set.seed(1)
+tibble(
+  n = 1:2000,
+  x = rexp(2000, rate = 1 / 22)
+) |>
+  mutate(
+    cum_mean = cumsum(x) / n,
+    se = 22 / sqrt(n),
+    lower_95 = 22 - 1.96 * se,
+    upper_95 = 22 + 1.96 * se
+  ) |>
+  filter(n >= 5) |>
+  ggplot(aes(x = n, y = cum_mean)) +
+  geom_ribbon(aes(ymin = lower_95, ymax = upper_95), fill = "lightblue", alpha = 0.45) +
+  geom_hline(yintercept = 22, linetype = "dashed") +
+  geom_line(color = "steelblue")
+```
+
+###
+
+The funnel-shaped $22 \pm 1.96 \times 22 / \sqrt{n}$ envelope shows directly how the Central Limit Theorem powers the Law of Large Numbers: shrinking standard error forces sample averages toward $\mu$ at a predictable $1 / \sqrt{n}$ rate, with the steepest gains occurring over the first few hundred observations.
+
+### Exercise 11
+
+Replace the code in that chunk to build a polished visual comparison of the exact `Binomial(300, 0.53)` distribution (`x` from `130` to `188`, coloring bars by whether `x >= 150` or `x < 150`) and the overlaid `Normal(159, 8.6447)` density curve for the K–5 charter-school poll. Add a vertical dashed line at the continuity-corrected cutoff `149.5`, format y-axis probabilities as percentages, apply a minimal theme, and include a clear title, a subtitle citing the `86.4%` (`0.8641`) match at $X \ge 150$, axis and legend titles, and a source caption. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: sums-law-of-large-numbers-and-binomial-approximation-11
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk to build a polished visual comparison of the exact Binomial(300, 0.53) distribution (x from 130 to 188, coloring bars by whether x >= 150 or x < 150) and the overlaid Normal(159, 8.6447) density curve for the K-5 charter-school poll. Add a vertical dashed line at the continuity-corrected cutoff 149.5, format y-axis probabilities as percentages, apply a minimal theme, and include a clear title, a subtitle citing the 86.4% (0.8641) match at X >= 150, axis and legend titles, and a source caption. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: sums-law-of-large-numbers-and-binomial-approximation-11-answer
+#| echo: true
+#| fig-alt: "Bar chart of the exact Binomial(300, 0.53) probability mass function from 130 to 188 supporters with a smooth Normal(159, 8.64) curve overlaid and a dashed vertical cutoff at 149.5. Bars at 150 and above are highlighted in blue and contain 86.4% of total probability, matching the area under the overlaid normal curve to the right of 149.5."
+tibble(x = 130:188) |>
+  mutate(
+    prob = dbinom(x, size = 300, prob = 0.53),
+    region = if_else(x >= 150, "At least 150 (X >= 150)", "Fewer than 150 (X < 150)")
+  ) |>
+  ggplot(aes(x = x, y = prob, fill = region)) +
+  geom_col(width = 0.85, alpha = 0.88) +
+  stat_function(
+    fun = dnorm,
+    args = list(mean = 159, sd = sqrt(300 * 0.53 * 0.47)),
+    inherit.aes = FALSE,
+    color = "#1B1B1B",
+    linewidth = 0.9
+  ) +
+  geom_vline(xintercept = 149.5, linetype = "dashed", color = "#B22222", linewidth = 0.7) +
+  scale_fill_manual(values = c("At least 150 (X >= 150)" = "#4E79A7", "Fewer than 150 (X < 150)" = "#BAB0AC")) +
+  scale_y_continuous(labels = label_percent(accuracy = 0.1)) +
+  theme_minimal() +
+  labs(
+    title = "Exact Binomial Probabilities vs. Normal Approximation (n = 300, p = 0.53)",
+    subtitle = "Starting the normal tail at 149.5 captures the full x = 150 bar, matching P(X >= 150) = 86.4% (0.8641)",
+    x = "Number of Surveyed Residents Favoring K–5 Charter School",
+    y = "Probability",
+    fill = "Poll Outcome",
+    caption = "Source: OpenStax Introductory Statistics (2nd ed.), Ch. 7 Charter School Poll Example"
+  )
+```
+
+###
+
+Placing the vertical cutoff at `149.5` rather than `150.0` visibly includes the left half of the `x = 150` histogram bar under the smooth `Normal(159, 8.64)` curve, explaining geometrically why the continuity correction eliminates almost the entire discrete-to-continuous approximation gap.
+
+### Exercise 12
+
+Commit `analysis.qmd` with the message below, and push.
+
+```default
+Complete CLT for sums and binomial approximation
+```
+
+In the bash Terminal, run `git log --oneline -3`. CP/CR.
+
+```{r}
+#| label: sums-law-of-large-numbers-and-binomial-approximation-12
+#| echo: false
+learnr2::question(
+  "Commit analysis.qmd with the message below, and push. Complete CLT for sums and binomial approximation In the bash Terminal, run git log --oneline -3. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+9d3b6e1 (HEAD -> main, origin/main) Complete CLT for sums and binomial approximation
+a4c81f2 Complete CLT for sample means analysis
+18c4d90 Initial commit
+```
+
+###
+
+Recognizing whether a problem asks about an individual value $X$, a sample mean $\bar{X}$, a sample sum $\Sigma X$, or a binomial count $X = \sum B_i$—which is itself a sum of $n$ Bernoulli `0`/`1` draws—unifies every distribution rule in Chapter 7 and sets the stage for confidence intervals in Chapter 8.
+
+## Summary
+
+This tutorial covered [Chapter 7: The Central Limit Theorem](https://openstax.org/books/introductory-statistics-2e/pages/7-introduction) from [*Introductory Statistics*](https://openstax.org/details/books/introductory-statistics-2e) (2nd edition) by Barbara Illowsky and Susan Dean. You have learned how to distinguish individual population distributions from the sampling distributions of $\bar{X} \sim N(\mu_X, \sigma_X / \sqrt{n})$ and $\Sigma X \sim N(n\mu_X, \sqrt{n}\sigma_X)$, evaluate probabilities and percentiles for means and sums across uniform, exponential, and unknown populations, visualize the Law of Large Numbers, and apply the `0.5` continuity correction to normal approximations of binomial counts.
+
+For the mathematical history of how De Moivre, Laplace, Lyapunov, and Lindeberg developed the Central Limit Theorem from binomial approximations into modern probability theory, read Hans Fischer's [*A History of the Central Limit Theorem: From Classical to Modern Probability Theory*](https://doi.org/10.1007/978-0-387-87857-7). For modern simulation-first treatments pairing bootstrap and mathematical sampling distributions in R, explore Mine Çetinkaya-Rundel and Johanna Hardin's [*Introduction to Modern Statistics*](https://openintro-ims.netlify.app/).
+
+Many sentences in this tutorial come from the chapter, used under the book's [CC BY-NC-SA 4.0 license](https://creativecommons.org/licenses/by-nc-sa/4.0/).
+
+### Exercise 1
+
+Render one last time. Commit and push.
+
+Open your repo on GitHub, click `analysis.qmd`, and paste the URL of that page below.
+
+```{r}
+#| label: summary-1
+#| echo: false
+learnr2::question(
+  "Render one last time. Commit and push. Open your repo on GitHub, click analysis.qmd, and paste the URL of that page below.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+Your answer should look like `https://github.com/your-github-username/central-limit-theorem/blob/main/analysis.qmd`.
+
+###
+
+Keeping all simulation seeds, distribution parameters, and plots in a version-controlled Quarto source file ensures anyone can reproduce your exact sampling distributions and probability checks from scratch.
+
+### Exercise 2
+
+Publish your analysis to GitHub Pages. In a bash Terminal, run:
+
+```bash
+quarto publish gh-pages analysis.qmd
+```
+
+Paste the URL of your published page.
+
+```{r}
+#| label: summary-2
+#| echo: false
+learnr2::question(
+  "Publish your analysis to GitHub Pages. In a bash Terminal, run: quarto publish gh-pages analysis.qmd Paste the URL of your published page.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+Your answer should look like `https://your-github-username.github.io/central-limit-theorem/`.
+
+###
+
+In Chapter 8, you will invert the normal sampling distribution $\bar{X} \sim N(\mu, \sigma / \sqrt{n})$ around an observed sample mean or sample proportion to construct confidence intervals for unknown population parameters.
+
+## Your Answers
+
+```{r}
+#| label: your-answers-1
+#| echo: false
+learnr2::question(
+  "How many minutes, approximately, did it take you to complete this
+  tutorial? For example, an hour and a half would be 90 minutes.",
+  type = "reflection_editable",
+  validate = "integer"
+)
+```
+
+```{r}
+#| label: your-answers-2
+#| echo: false
+learnr2::download_answers_button(filename_prefix = "central-limit-theorem")
+```

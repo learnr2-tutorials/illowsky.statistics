@@ -1,0 +1,1124 @@
+---
+title: "Sampling and Data"
+subtitle: "Populations and samples, random sampling designs, frequency tables, levels of measurement, and randomized experiments."
+format: live-html
+engine: knitr
+toc: true
+toc-depth: 2
+learnr2:
+  ordering: 1
+---
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+```{r}
+#| label: setup
+#| include: false
+knitr::opts_chunk$set(out.width = "90%")
+library(tidyverse)
+library(openintro)
+library(scales)
+```
+
+## Student Information
+
+```{r}
+#| label: student-information-1
+#| echo: false
+learnr2::student_info()
+```
+
+## Introduction
+
+This tutorial covers [Chapter 1: Sampling and Data](https://openstax.org/books/introductory-statistics-2e/pages/1-introduction) from [*Introductory Statistics*](https://openstax.org/details/books/introductory-statistics-2e) (2nd edition) by Barbara Illowsky and Susan Dean. You will learn how to distinguish populations from samples and parameters from statistics, compare random sampling methods against biased convenience samples, construct frequency and cumulative relative frequency tables across the four levels of measurement, and evaluate randomized double-blind experiments.
+
+### Exercise 1
+
+You should be doing this tutorial in a repo named `sampling-and-data`. If you are not, create one and then connect to it.
+
+Create a new file, `analysis.qmd`, with the title `"Sampling and Data"` and your name as the author. In a bash Terminal, render it:
+
+```bash
+quarto render analysis.qmd
+```
+
+Open `analysis.html` with Live Server (right-click it in the Explorer → **Open with Live Server**) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to "Render" when we want you to take these steps.
+
+Create a `.gitignore` with `analysis_files` followed by a blank line. Commit and push. Use AI however you like.
+
+If `show_file()` fails, it is probably because you have not yet loaded `library(learnr2)` in the R Terminal.
+
+In the R Terminal, run `show_file(".gitignore")`. CP/CR.
+
+```{r}
+#| label: introduction-1
+#| echo: false
+learnr2::question(
+  "You should be doing this tutorial in a repo named sampling-and-data. If you are not, create one and then connect to it. Create a new file, analysis.qmd, with the title \"Sampling and Data\" and your name as the author. In a bash Terminal, render it: quarto render analysis.qmd Open analysis.html with Live Server (right-click it in the Explorer → Open with Live Server) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to \"Render\" when we want you to take these steps. Create a .gitignore with analysis_files followed by a blank line. Commit and push. Use AI however you like. If show_file() fails, it is probably because you have not yet loaded library(learnr2) in the R Terminal. In the R Terminal, run show_file(\".gitignore\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+analysis_files
+```
+
+###
+
+The science of statistics deals with the collection, analysis, interpretation, and presentation of *data*. Organizing and summarizing data through graphs and averages is *descriptive statistics*, whereas using probability to draw conclusions from good data is *inferential statistics*.
+
+### Exercise 2
+
+Add a chunk to `analysis.qmd` that loads **[tidyverse](https://www.tidyverse.org/)**, **[openintro](https://openintrostat.github.io/openintro/)**, and **[scales](https://scales.r-lib.org/)**, with `#| message: false` so startup messages stay out of the rendered page. Add `execute: echo: false` to the YAML header. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: introduction-2
+#| echo: false
+learnr2::question(
+  "Add a chunk to analysis.qmd that loads tidyverse, openintro, and scales, with #| message: false so startup messages stay out of the rendered page. Add execute: echo: false to the YAML header. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+#| message: false
+library(tidyverse)
+library(openintro)
+library(scales)
+```
+
+###
+
+**openintro** supplies survey and clinical-trial datasets such as `acs12` and `sinusitis`, while **tidyverse** and **scales** handle random sampling, frequency tables, and percentage formatting in R.
+
+### Exercise 3
+
+In the R Terminal, run `?acs12`. CP/CR.
+
+```{r}
+#| label: introduction-3
+#| echo: false
+learnr2::question(
+  "In the R Terminal, run ?acs12. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+Description:
+
+     Results from the US Census American Community Survey, 2012.
+
+Usage:
+
+     acs12
+
+Format:
+
+     A data frame with 2000 observations on the following 13 variables.
+
+     income
+          Annual income.
+
+     employment
+          Employment status.
+
+     hrs_work
+          Hours worked per week.
+```
+
+###
+
+All U.S. residents in 2012 make up the *population*, and the 2,000 surveyed residents in `acs12` form a *sample* studied to gain information about that population. A numerical characteristic of the whole population is a *parameter*, whereas the matching number calculated from the sample is a *statistic* that estimates it.
+
+## Populations, Sampling Methods, and Variation
+
+Examining an entire population usually takes too much time and money, so statisticians rely on random sampling to select a *representative sample*. This section explores probability as long-run regularity, compares random and biased sampling designs on `acs12`, and evaluates college enrollment and ethnicity tables from De Anza College and Foothill College.
+
+### Exercise 1
+
+Add a chunk to `analysis.qmd` that prints `acs12`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: populations-sampling-methods-and-variation-1
+#| echo: false
+learnr2::question(
+  "Add a chunk to analysis.qmd that prints acs12. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: populations-sampling-methods-and-variation-1-answer
+#| echo: true
+acs12
+```
+
+###
+
+Each of the 2,000 rows records actual values (*data*) of 13 *variables*. Columns such as `employment`, `race`, and `edu` hold *qualitative* (categorical) data, whereas numbers obtained by counting are *quantitative discrete* data and measurements of time or weight on a continuous scale are *quantitative continuous* data.
+
+### Exercise 2
+
+Probability studies randomness by linking uncertain short-run outcomes to regular long-run patterns, as in Section 1.1's coin-tossing experiments. Replace the code in that chunk so that, with random seed `1`, it simulates tossing a fair coin `4`, `40`, `400`, `2000`, and `24000` times and produces a table with `tosses`, `heads`, `prop_heads`, and `abs_error` (the absolute difference between `prop_heads` and `0.5`). Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: populations-sampling-methods-and-variation-2
+#| echo: false
+learnr2::question(
+  "Probability studies randomness by linking uncertain short-run outcomes to regular long-run patterns, as in Section 1.1's coin-tossing experiments. Replace the code in that chunk so that, with random seed 1, it simulates tossing a fair coin 4, 40, 400, 2000, and 24000 times and produces a table with tosses, heads, prop_heads, and abs_error (the absolute difference between prop_heads and 0.5). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: populations-sampling-methods-and-variation-2-answer
+#| echo: true
+set.seed(1)
+tibble(tosses = c(4, 40, 400, 2000, 24000)) |>
+  rowwise() |>
+  mutate(
+    heads = sum(sample(c(0L, 1L), size = tosses, replace = TRUE)),
+    prop_heads = heads / tosses,
+    abs_error = abs(prop_heads - 0.5)
+  ) |>
+  ungroup()
+```
+
+###
+
+Four tosses produce only 1 head (`0.25`, off by `0.25`), whereas 2,000 tosses land at `0.504` (`1,008` heads) and 24,000 tosses land at `0.494` (`11,866` heads), echoing the textbook author's `996 / 2,000 = 0.498` and Karl Pearson's `12,012 / 24,000 = 0.5005`. A handful of repetitions is unpredictable, yet large numbers of repetitions settle close to the theoretical *probability* of `0.5`.
+
+### Exercise 3
+
+Define a complete target group of employed workers in `acs12` so we know the exact benchmark *mean* and *proportion* before testing different sampling methods. Replace the code in that chunk so that it filters `acs12` to rows where `employment` equals `"employed"` and neither `hrs_work` nor `edu` is missing, and summarizes worker count `N`, mean weekly hours `mean_hrs`, standard deviation `sd_hrs`, and `prop_college` (the share whose `edu` is `"college"` or `"grad"`). Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: populations-sampling-methods-and-variation-3
+#| echo: false
+learnr2::question(
+  "Define a complete target group of employed workers in acs12 so we know the exact benchmark mean and proportion before testing different sampling methods. Replace the code in that chunk so that it filters acs12 to rows where employment equals \"employed\" and neither hrs_work nor edu is missing, and summarizes worker count N, mean weekly hours mean_hrs, standard deviation sd_hrs, and prop_college (the share whose edu is \"college\" or \"grad\"). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: populations-sampling-methods-and-variation-3-answer
+#| echo: true
+acs12 |>
+  filter(employment == "employed", !is.na(hrs_work), !is.na(edu)) |>
+  summarize(
+    N = n(),
+    mean_hrs = mean(hrs_work),
+    sd_hrs = sd(hrs_work),
+    prop_college = mean(edu %in% c("college", "grad"))
+  )
+```
+
+###
+
+Across all 843 employed respondents with complete records, mean weekly work time is `38.9` hours (`sd_hrs = 12.9`) and `40.3%` (`0.403`) hold a college or graduate degree. Treating those 843 workers as a known target *population* lets us see directly how closely sample *statistics* estimate true *parameters*.
+
+### Exercise 4
+
+Compare a *simple random sample* without replacement against a non-random *convenience sample* made up of the highest-paid workers. Replace the code in that chunk so that, starting from those 843 employed workers in `acs12`, it stacks the full 843-worker population, a simple random sample of `100` workers drawn with random seed `1`, and the top `100` workers sorted from highest `income` to lowest, then summarizes `n`, `mean_hrs`, and `prop_college` for each `source`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: populations-sampling-methods-and-variation-4
+#| echo: false
+learnr2::question(
+  "Compare a simple random sample without replacement against a non-random convenience sample made up of the highest-paid workers. Replace the code in that chunk so that, starting from those 843 employed workers in acs12, it stacks the full 843-worker population, a simple random sample of 100 workers drawn with random seed 1, and the top 100 workers sorted from highest income to lowest, then summarizes n, mean_hrs, and prop_college for each source. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: populations-sampling-methods-and-variation-4-answer
+#| echo: true
+workers <- acs12 |>
+  filter(employment == "employed", !is.na(hrs_work), !is.na(edu))
+
+set.seed(1)
+bind_rows(
+  `Population (Employed)` = workers,
+  `Simple Random (n = 100)` = slice_sample(workers, n = 100),
+  `Top-Income Convenience (n = 100)` = workers |> arrange(desc(income)) |> slice_head(n = 100),
+  .id = "source"
+) |>
+  summarize(
+    n = n(),
+    mean_hrs = mean(hrs_work),
+    prop_college = mean(edu %in% c("college", "grad")),
+    .by = source
+  )
+```
+
+###
+
+In a *simple random sample*, every subset of 100 workers is equally likely, yielding `38.4` hours and `45.0%` college attainment—close to the true `38.9` hours and `40.3%`. By contrast, the top-income convenience group jumps to `46.6` hours and `80.0%` college attainment, illustrating *sampling bias* when members of a population do not share an equal chance of selection.
+
+### Exercise 5
+
+Compare *simple random sampling* with proportional *stratified sampling*, which divides the population into groups (*strata*) and samples a proportionate share from each stratum. Replace the code in that chunk so that, with random seed `1`, it repeats 500 simple random samples of `100` workers and 500 stratified samples taking proportion `100 / 843` from each `edu` level among the employed `acs12` workers, then summarizes `reps`, `avg_mean_hrs`, `sd_mean_hrs`, and `sd_prop_college` by `design`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: populations-sampling-methods-and-variation-5
+#| echo: false
+learnr2::question(
+  "Compare simple random sampling with proportional stratified sampling, which divides the population into groups (strata) and samples a proportionate share from each stratum. Replace the code in that chunk so that, with random seed 1, it repeats 500 simple random samples of 100 workers and 500 stratified samples taking proportion 100 / 843 from each edu level among the employed acs12 workers, then summarizes reps, avg_mean_hrs, sd_mean_hrs, and sd_prop_college by design. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: populations-sampling-methods-and-variation-5-answer
+#| echo: true
+workers <- acs12 |>
+  filter(employment == "employed", !is.na(hrs_work), !is.na(edu))
+
+set.seed(1)
+bind_rows(
+  map_dfr(1:500, \(i) {
+    s <- slice_sample(workers, n = 100)
+    tibble(
+      design = "Simple random",
+      mean_hrs = mean(s$hrs_work),
+      prop_college = mean(s$edu %in% c("college", "grad"))
+    )
+  }),
+  map_dfr(1:500, \(i) {
+    s <- slice_sample(workers, prop = 100 / nrow(workers), by = edu)
+    tibble(
+      design = "Stratified by edu",
+      mean_hrs = mean(s$hrs_work),
+      prop_college = mean(s$edu %in% c("college", "grad"))
+    )
+  })
+) |>
+  summarize(
+    reps = n(),
+    avg_mean_hrs = mean(mean_hrs),
+    sd_mean_hrs = sd(mean_hrs),
+    sd_prop_college = sd(prop_college),
+    .by = design
+  )
+```
+
+###
+
+Both probability designs are unbiased around `38.9` hours, while stratifying by `edu` eliminates sample-to-sample drift in education shares (`sd_prop_college` drops from `0.0470` to `0`). Two companion random methods in Section 1.2 are *cluster sampling*, which randomly picks whole groups such as departments and surveys every member inside them, and *systematic sampling*, which chooses a random start and selects every $k$th listing thereafter.
+
+### Exercise 6
+
+Test Section 1.2's rule that larger random samples have smaller *sampling error*. Replace the code in that chunk so that, with random seed `1`, it draws 500 simple random samples without replacement at each sample size `25`, `100`, and `400` from the employed `acs12` workers' `hrs_work` values, and summarizes `mean_estimate` and `sampling_sd` (the standard deviation of the 500 sample means) for each `n`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: populations-sampling-methods-and-variation-6
+#| echo: false
+learnr2::question(
+  "Test Section 1.2's rule that larger random samples have smaller sampling error. Replace the code in that chunk so that, with random seed 1, it draws 500 simple random samples without replacement at each sample size 25, 100, and 400 from the employed acs12 workers' hrs_work values, and summarizes mean_estimate and sampling_sd (the standard deviation of the 500 sample means) for each n. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: populations-sampling-methods-and-variation-6-answer
+#| echo: true
+workers <- acs12 |>
+  filter(employment == "employed", !is.na(hrs_work), !is.na(edu))
+
+set.seed(1)
+expand_grid(n = c(25, 100, 400), rep = 1:500) |>
+  mutate(sample_mean = map_dbl(n, \(sz) mean(sample(workers$hrs_work, size = sz, replace = FALSE)))) |>
+  summarize(
+    mean_estimate = mean(sample_mean),
+    sampling_sd = sd(sample_mean),
+    .by = n
+  )
+```
+
+###
+
+Quadrupling sample size from `25` to `100` halves `sampling_sd` from `2.45` hours to `1.23` hours, and sampling `400` of the `843` workers shrinks it further to `0.456` hours. Chance variation from drawing a subset is *sampling error*, whereas factors outside the sampling process—such as a broken counting device or skipped interviews—cause *nonsampling errors*.
+
+### Exercise 7
+
+Percentages are essential when comparing qualitative data across groups with unequal totals, as in Section 1.2's Spring Quarter comparison of De Anza College and Foothill College. Replace the code in that chunk so that it creates a tibble for De Anza (`9200` `"Full-time"`, `13296` `"Part-time"`) and Foothill (`4059` `"Full-time"`, `10124` `"Part-time"`), and calculates `college_total` and `percent` within each college. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: populations-sampling-methods-and-variation-7
+#| echo: false
+learnr2::question(
+  "Percentages are essential when comparing qualitative data across groups with unequal totals, as in Section 1.2's Spring Quarter comparison of De Anza College and Foothill College. Replace the code in that chunk so that it creates a tibble for De Anza (9200 \"Full-time\", 13296 \"Part-time\") and Foothill (4059 \"Full-time\", 10124 \"Part-time\"), and calculates college_total and percent within each college. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: populations-sampling-methods-and-variation-7-answer
+#| echo: true
+tibble(
+  college = c("De Anza", "De Anza", "Foothill", "Foothill"),
+  status = c("Full-time", "Part-time", "Full-time", "Part-time"),
+  students = c(9200, 13296, 4059, 10124)
+) |>
+  mutate(
+    college_total = sum(students),
+    percent = 100 * students / college_total,
+    .by = college
+  )
+```
+
+###
+
+Although De Anza enrolls more part-time students in raw count (`13,296` versus `10,124`), Foothill has a much larger percentage of part-time students (`71.4%` of `14,183` versus `59.1%` of `22,496`). Comparing counts without relative percentages hides that difference whenever group totals are unequal.
+
+### Exercise 8
+
+Audit Section 1.2's Fall Term ethnicity table at De Anza College (`24,382` total students), where an initial summary omitted the `"Other/Unknown"` category. Replace the code in that chunk so that it enters the seven listed counts (`Asian` `8794`, `Black` `1412`, `Filipino` `1298`, `Hispanic/Latino` `4180`, `Native American` `146`, `Pacific Islander` `236`, `White` `5978`), appends `"Other/Unknown"` as the remaining students out of `24382`, computes `percent`, and sorts from largest `students` count to smallest. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: populations-sampling-methods-and-variation-8
+#| echo: false
+learnr2::question(
+  "Audit Section 1.2's Fall Term ethnicity table at De Anza College (24,382 total students), where an initial summary omitted the \"Other/Unknown\" category. Replace the code in that chunk so that it enters the seven listed counts (Asian 8794, Black 1412, Filipino 1298, Hispanic/Latino 4180, Native American 146, Pacific Islander 236, White 5978), appends \"Other/Unknown\" as the remaining students out of 24382, computes percent, and sorts from largest students count to smallest. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: populations-sampling-methods-and-variation-8-answer
+#| echo: true
+de_anza_reported <- tibble(
+  ethnicity = c(
+    "Asian", "Black", "Filipino", "Hispanic/Latino",
+    "Native American", "Pacific Islander", "White"
+  ),
+  students = c(8794, 1412, 1298, 4180, 146, 236, 5978)
+)
+
+bind_rows(
+  de_anza_reported,
+  tibble(ethnicity = "Other/Unknown", students = 24382 - sum(de_anza_reported$students))
+) |>
+  mutate(percent = 100 * students / sum(students)) |>
+  arrange(desc(students))
+```
+
+###
+
+The seven reported groups sum to `22,044` (`90.4%`), and restoring `"Other/Unknown"` (`2,338` students, `9.59%`) reveals the fourth-largest group on campus—larger than `Black` (`5.79%`), `Filipino` (`5.32%`), `Pacific Islander` (`0.97%`), and `Native American` (`0.60%`). Pie charts are invalid whenever categories are missing or overlap (such as De Anza's `40.9%` full-time, `48.6%` transfer-bound, and `61.0%` under age 25, which sum to `150.5%`), so bar graphs are required instead.
+
+### Exercise 9
+
+Replace the code in that chunk with an unsorted vertical bar graph of all eight De Anza College ethnicity categories (`ethnicity` on the x-axis and `percent` on the y-axis) to see how alphabetical order displays the distribution. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: populations-sampling-methods-and-variation-9
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with an unsorted vertical bar graph of all eight De Anza College ethnicity categories (ethnicity on the x-axis and percent on the y-axis) to see how alphabetical order displays the distribution. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: populations-sampling-methods-and-variation-9-answer
+#| echo: true
+#| fig-alt: "Vertical bar chart of De Anza College student enrollment percentages across eight alphabetically ordered ethnicity categories. Bars jump unevenly from Asian (36.1%) down to Black (5.8%) and Filipino (5.3%), up to Hispanic/Latino (17.1%), down to Native American (0.6%), and back up to Other/Unknown (9.6%) and White (24.5%)."
+de_anza_reported <- tibble(
+  ethnicity = c(
+    "Asian", "Black", "Filipino", "Hispanic/Latino",
+    "Native American", "Pacific Islander", "White"
+  ),
+  students = c(8794, 1412, 1298, 4180, 146, 236, 5978)
+)
+
+bind_rows(
+  de_anza_reported,
+  tibble(ethnicity = "Other/Unknown", students = 24382 - sum(de_anza_reported$students))
+) |>
+  mutate(percent = 100 * students / sum(students)) |>
+  ggplot(aes(x = ethnicity, y = percent)) +
+  geom_col()
+```
+
+###
+
+Alphabetical bars scatter large and small shares across the horizontal axis and crowd long category names, making intermediate groups harder to rank by eye. Sorting the bars by category size turns a bar graph into a *Pareto chart* that is much easier to read.
+
+### Exercise 10
+
+Improve the plot into a horizontal *Pareto chart* of De Anza College's `24,382` students with categories ordered from largest percentage at the top to smallest at the bottom. Highlight `"Other/Unknown"` in a distinct orange shade against steel-blue bars for the seven named groups, label each bar on the right with its percentage rounded to one decimal place, format the x-axis with percent signs, hide the redundant fill legend, and add a title, a subtitle stating the main finding, human-readable axis labels, and a source caption with a minimal theme. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: populations-sampling-methods-and-variation-10
+#| echo: false
+learnr2::question(
+  "Improve the plot into a horizontal Pareto chart of De Anza College's 24,382 students with categories ordered from largest percentage at the top to smallest at the bottom. Highlight \"Other/Unknown\" in a distinct orange shade against steel-blue bars for the seven named groups, label each bar on the right with its percentage rounded to one decimal place, format the x-axis with percent signs, hide the redundant fill legend, and add a title, a subtitle stating the main finding, human-readable axis labels, and a source caption with a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: populations-sampling-methods-and-variation-10-answer
+#| echo: true
+#| fig-alt: "Horizontal Pareto bar chart of De Anza College Fall Term enrollment shares across eight categories totaling 24,382 students, sorted from Asian (36.1%), White (24.5%), and Hispanic/Latino (17.1%) at the top down to Native American (0.6%) at the bottom. Highlighted in orange, the restored Other/Unknown group accounts for 9.6% of enrollment, ranking fourth ahead of Black (5.8%) and Filipino (5.3%)."
+de_anza_reported <- tibble(
+  ethnicity = c(
+    "Asian", "Black", "Filipino", "Hispanic/Latino",
+    "Native American", "Pacific Islander", "White"
+  ),
+  students = c(8794, 1412, 1298, 4180, 146, 236, 5978)
+)
+
+bind_rows(
+  de_anza_reported,
+  tibble(ethnicity = "Other/Unknown", students = 24382 - sum(de_anza_reported$students))
+) |>
+  mutate(
+    percent = 100 * students / sum(students),
+    ethnicity = fct_reorder(ethnicity, percent),
+    group_type = if_else(ethnicity == "Other/Unknown", "Unreported", "Reported")
+  ) |>
+  ggplot(aes(x = percent, y = ethnicity, fill = group_type)) +
+  geom_col(width = 0.72, show.legend = FALSE) +
+  geom_text(
+    aes(label = label_percent(accuracy = 0.1, scale = 1)(percent)),
+    hjust = -0.15,
+    size = 3.4
+  ) +
+  scale_x_continuous(
+    labels = label_percent(scale = 1),
+    expand = expansion(mult = c(0, 0.15))
+  ) +
+  scale_fill_manual(values = c("Reported" = "#2b6cb0", "Unreported" = "#dd6b20")) +
+  theme_minimal() +
+  labs(
+    title = "De Anza College Fall Enrollment by Ethnicity (Pareto Chart)",
+    subtitle = "Restoring Other/Unknown (9.6%) reveals the fourth-largest student group on campus",
+    x = "Share of Total Enrollment",
+    y = NULL,
+    caption = "Source: OpenStax Introductory Statistics (24,382 Fall Term students)"
+  )
+```
+
+###
+
+Ordering bars from largest to smallest immediately shows that `Asian` (`36.1%`), `White` (`24.5%`), `Hispanic/Latino` (`17.1%`), and `Other/Unknown` (`9.6%`) account for `87.3%` of all students. Including missing or declined responses keeps every percentage anchored to the true `24,382`-student denominator.
+
+### Exercise 11
+
+Commit `analysis.qmd` with the message below, and push.
+
+```default
+Compare random sampling designs and De Anza Pareto chart
+```
+
+In the bash Terminal, run `git log --oneline -3`. CP/CR.
+
+```{r}
+#| label: populations-sampling-methods-and-variation-11
+#| echo: false
+learnr2::question(
+  "Commit analysis.qmd with the message below, and push. Compare random sampling designs and De Anza Pareto chart In the bash Terminal, run git log --oneline -3. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+a4c91e2 (HEAD -> main, origin/main) Compare random sampling designs and De Anza Pareto chart
+3b18d04 Initial commit
+```
+
+###
+
+Critical evaluation of any observational study checks for *self-selected samples* (such as voluntary call-in polls), *non-response* bias, *undue influence* in question wording, self-funded conflicts of interest, and *confounding* when multiple factors act together on the outcome.
+
+## Frequency Tables, Measurement Scales, and Experimental Design
+
+Once data are collected, statisticians classify each variable's *level of measurement* and organize values into *frequency*, *relative frequency*, and *cumulative relative frequency* tables. When the goal is to establish cause and effect rather than association, researchers conduct randomized, *placebo*-controlled, *double-blind* experiments under ethical oversight.
+
+### Exercise 1
+
+Section 1.3 states a practical rounding rule: round only the final answer, carrying one more decimal place than was present in the original data. Start a new chunk in `analysis.qmd` that enters the 50 U.S. state mean commute times in minutes (`24.0, 24.3, 25.9, 18.9, 27.5, 17.9, 21.8, 20.9, 16.7, 27.3, 18.2, 24.7, 20.0, 22.6, 23.9, 18.0, 31.4, 22.3, 24.0, 25.5, 24.7, 24.6, 28.1, 24.9, 22.6, 23.6, 23.4, 25.7, 24.8, 25.5, 21.2, 25.7, 23.1, 23.0, 23.9, 26.0, 16.3, 23.1, 21.4, 21.5, 27.0, 27.0, 18.6, 31.7, 23.3, 30.1, 22.9, 23.3, 21.7, 18.6`) and summarizes `states`, formatted `total_minutes`, `unrounded_mean` to three decimal places, and `rounded_mean` to two decimal places. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: frequency-tables-measurement-scales-and-experimental-design-1
+#| echo: false
+learnr2::question(
+  "Section 1.3 states a practical rounding rule: round only the final answer, carrying one more decimal place than was present in the original data. Start a new chunk in analysis.qmd that enters the 50 U.S. state mean commute times in minutes (24.0, 24.3, 25.9, 18.9, 27.5, 17.9, 21.8, 20.9, 16.7, 27.3, 18.2, 24.7, 20.0, 22.6, 23.9, 18.0, 31.4, 22.3, 24.0, 25.5, 24.7, 24.6, 28.1, 24.9, 22.6, 23.6, 23.4, 25.7, 24.8, 25.5, 21.2, 25.7, 23.1, 23.0, 23.9, 26.0, 16.3, 23.1, 21.4, 21.5, 27.0, 27.0, 18.6, 31.7, 23.3, 30.1, 22.9, 23.3, 21.7, 18.6) and summarizes states, formatted total_minutes, unrounded_mean to three decimal places, and rounded_mean to two decimal places. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: frequency-tables-measurement-scales-and-experimental-design-1-answer
+#| echo: true
+state_commutes <- c(
+  24.0, 24.3, 25.9, 18.9, 27.5, 17.9, 21.8, 20.9, 16.7, 27.3,
+  18.2, 24.7, 20.0, 22.6, 23.9, 18.0, 31.4, 22.3, 24.0, 25.5,
+  24.7, 24.6, 28.1, 24.9, 22.6, 23.6, 23.4, 25.7, 24.8, 25.5,
+  21.2, 25.7, 23.1, 23.0, 23.9, 26.0, 16.3, 23.1, 21.4, 21.5,
+  27.0, 27.0, 18.6, 31.7, 23.3, 30.1, 22.9, 23.3, 21.7, 18.6
+)
+
+tibble(
+  states = length(state_commutes),
+  total_minutes = label_comma(accuracy = 0.1)(sum(state_commutes)),
+  unrounded_mean = label_number(accuracy = 0.001)(mean(state_commutes)),
+  rounded_mean = label_number(accuracy = 0.01)(mean(state_commutes))
+)
+```
+
+###
+
+The 50 state values sum to `1,173.1` minutes and divide by `50` to yield `23.462`, which rounds to `23.46` minutes—one decimal place beyond the tenths-of-a-minute measurements. Travel time lies on the *ratio scale* because `0` minutes is a true minimum and ratios are meaningful, unlike Celsius or Fahrenheit temperatures on the *interval scale* where `0` degrees is not absolute zero.
+
+### Exercise 2
+
+Build Section 1.3's frequency table for the 20 students asked how many hours per day they work (`5, 6, 3, 3, 2, 4, 7, 5, 2, 3, 5, 6, 5, 4, 4, 3, 5, 2, 5, 3`). Replace the code in that chunk so that it counts `frequency` for each `hours` value in ascending order and adds `rel_freq` and `cum_rel_freq`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: frequency-tables-measurement-scales-and-experimental-design-2
+#| echo: false
+learnr2::question(
+  "Build Section 1.3's frequency table for the 20 students asked how many hours per day they work (5, 6, 3, 3, 2, 4, 7, 5, 2, 3, 5, 6, 5, 4, 4, 3, 5, 2, 5, 3). Replace the code in that chunk so that it counts frequency for each hours value in ascending order and adds rel_freq and cum_rel_freq. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: frequency-tables-measurement-scales-and-experimental-design-2-answer
+#| echo: true
+tibble(hours = c(5, 6, 3, 3, 2, 4, 7, 5, 2, 3, 5, 6, 5, 4, 4, 3, 5, 2, 5, 3)) |>
+  count(hours, name = "frequency") |>
+  mutate(
+    rel_freq = frequency / sum(frequency),
+    cum_rel_freq = cumsum(rel_freq)
+  )
+```
+
+###
+
+Six of the 20 students work `5` hours (`rel_freq = 0.30`), and *cumulative relative frequency* sums all rows up to each value so `0.85` (`85%`) work `5` hours or less while the final entry reaches `1.00`.
+
+### Exercise 3
+
+Audit Section 1.3's 19-person commuting distance problem (`2, 5, 7, 3, 2, 10, 18, 15, 20, 7, 10, 18, 5, 12, 13, 12, 4, 5, 10` miles), where a hand-built table in the chapter contained deliberate counting mistakes. Replace the code in that chunk so that it builds the exact `miles`, `frequency`, `rel_freq`, and `cum_rel_freq` table from all 19 responses and prints every row. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: frequency-tables-measurement-scales-and-experimental-design-3
+#| echo: false
+learnr2::question(
+  "Audit Section 1.3's 19-person commuting distance problem (2, 5, 7, 3, 2, 10, 18, 15, 20, 7, 10, 18, 5, 12, 13, 12, 4, 5, 10 miles), where a hand-built table in the chapter contained deliberate counting mistakes. Replace the code in that chunk so that it builds the exact miles, frequency, rel_freq, and cum_rel_freq table from all 19 responses and prints every row. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: frequency-tables-measurement-scales-and-experimental-design-3-answer
+#| echo: true
+tibble(
+  miles = c(2, 5, 7, 3, 2, 10, 18, 15, 20, 7, 10, 18, 5, 12, 13, 12, 4, 5, 10)
+) |>
+  count(miles, name = "frequency") |>
+  mutate(
+    rel_freq = frequency / sum(frequency),
+    cum_rel_freq = cumsum(rel_freq)
+  ) |>
+  print(n = Inf)
+```
+
+###
+
+Tabulating directly in R catches both errors from the chapter's buggy table: `18` miles occurs twice rather than once (so frequencies sum to `19`, raising `cum_rel_freq` at `18` miles to `18 / 19 = 0.947`), and `3` of the `19` people (`15.8%`, not `3%`) commute `3` miles or less (`cum_rel_freq = 0.158`). Twelve of the 19 commuters (`0.632`) travel fewer than `12` miles, while `7 / 19` (`0.368`) travel `12` miles or more.
+
+### Exercise 4
+
+Analyze Section 1.3's National Hurricane Center record of all 273 mainland U.S. direct hurricane hits from 1851 to 2004 across strength categories `1` through `5` (`109, 72, 71, 18, 3`). Replace the code in that chunk so that it creates a tibble with `category` and `direct_hits` and computes `rel_freq` and `cum_rel_freq`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: frequency-tables-measurement-scales-and-experimental-design-4
+#| echo: false
+learnr2::question(
+  "Analyze Section 1.3's National Hurricane Center record of all 273 mainland U.S. direct hurricane hits from 1851 to 2004 across strength categories 1 through 5 (109, 72, 71, 18, 3). Replace the code in that chunk so that it creates a tibble with category and direct_hits and computes rel_freq and cum_rel_freq. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: frequency-tables-measurement-scales-and-experimental-design-4-answer
+#| echo: true
+tibble(
+  category = 1:5,
+  direct_hits = c(109, 72, 71, 18, 3)
+) |>
+  mutate(
+    rel_freq = direct_hits / sum(direct_hits),
+    cum_rel_freq = cumsum(rel_freq)
+  )
+```
+
+###
+
+Hurricane category ratings (`1` to `5`) are *ordinal scale* data: they rank storm severity in a definite order, unlike unordered *nominal scale* labels such as favorite foods, yet arithmetic differences between category numbers are not equal physical jumps. Category 4 hurricanes represent `6.59%` (`18 / 273 = 0.0659`) of direct hits, and `92.3%` (`0.923`) were at most Category 3.
+
+### Exercise 5
+
+Construct Section 1.3's grouped frequency table for the heights (in inches) of 100 semiprofessional soccer players across eight two-inch intervals (`"59.95-61.95"` through `"73.95-75.95"` with counts `5, 3, 15, 40, 17, 12, 7, 1`). Replace the code in that chunk so that it stores `height_interval`, interval `midpoint` (`60.95` to `74.95` in steps of `2`), and `frequency`, then adds `rel_freq` and `cum_rel_freq`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: frequency-tables-measurement-scales-and-experimental-design-5
+#| echo: false
+learnr2::question(
+  "Construct Section 1.3's grouped frequency table for the heights (in inches) of 100 semiprofessional soccer players across eight two-inch intervals (\"59.95-61.95\" through \"73.95-75.95\" with counts 5, 3, 15, 40, 17, 12, 7, 1). Replace the code in that chunk so that it stores height_interval, interval midpoint (60.95 to 74.95 in steps of 2), and frequency, then adds rel_freq and cum_rel_freq. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: frequency-tables-measurement-scales-and-experimental-design-5-answer
+#| echo: true
+tibble(
+  height_interval = c(
+    "59.95-61.95", "61.95-63.95", "63.95-65.95", "65.95-67.95",
+    "67.95-69.95", "69.95-71.95", "71.95-73.95", "73.95-75.95"
+  ),
+  midpoint = seq(60.95, 74.95, by = 2),
+  frequency = c(5, 3, 15, 40, 17, 12, 7, 1)
+) |>
+  mutate(
+    rel_freq = frequency / sum(frequency),
+    cum_rel_freq = cumsum(rel_freq)
+  )
+```
+
+###
+
+Setting interval boundaries at `.95` guarantees that continuous heights measured to tenths of an inch fall strictly inside one interval rather than on a boundary. From the third row, `23%` (`0.23`) of players are under `65.95` inches tall, `77%` (`1 - 0.23`) are over `65.95` inches tall, and `29%` (`0.17 + 0.12`) stand between `67.95` and `71.95` inches.
+
+### Exercise 6
+
+Replace the code in that chunk with a connected line-and-point plot comparing `rel_freq` and `cum_rel_freq` across the eight interval `midpoint` values for the 100 soccer players. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: frequency-tables-measurement-scales-and-experimental-design-6
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk with a connected line-and-point plot comparing rel_freq and cum_rel_freq across the eight interval midpoint values for the 100 soccer players. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: frequency-tables-measurement-scales-and-experimental-design-6-answer
+#| echo: true
+#| fig-alt: "Connected line-and-point chart plotting relative frequency and cumulative relative frequency across eight two-inch height midpoints from 60.95 to 74.95 inches for 100 soccer players. Relative frequency rises to a sharp peak of 0.40 at 66.95 inches before falling to 0.01, whereas cumulative relative frequency climbs monotonically in an S-curve from 0.05 to 1.00."
+tibble(
+  midpoint = seq(60.95, 74.95, by = 2),
+  frequency = c(5, 3, 15, 40, 17, 12, 7, 1)
+) |>
+  mutate(
+    `Relative frequency` = frequency / sum(frequency),
+    `Cumulative relative frequency` = cumsum(`Relative frequency`)
+  ) |>
+  pivot_longer(
+    cols = c(`Relative frequency`, `Cumulative relative frequency`),
+    names_to = "series",
+    values_to = "proportion"
+  ) |>
+  ggplot(aes(x = midpoint, y = proportion, color = series)) +
+  geom_line(linewidth = 0.9) +
+  geom_point(size = 2.4)
+```
+
+###
+
+Relative frequency rises to `0.40` at the modal `65.95-67.95` inch interval (`midpoint = 66.95`) and then drops toward zero, whereas cumulative relative frequency never decreases, jumping fastest across that central interval from `0.23` to `0.63` before reaching `1.00`.
+
+### Exercise 7
+
+Compare the two 40-patient cohorts in Section 1.1's respiratory virus drug study, which recorded days from starting treatment until symptoms were alleviated for Researcher A (`3, 4, 11, 15, 16, 17, 22, 44, 37, 16, 14, 24, 25, 15, 26, 27, 33, 29, 35, 44, 13, 21, 22, 10, 12, 8, 40, 32, 26, 27, 31, 34, 29, 17, 8, 24, 18, 47, 33, 34`) and Researcher B (`3, 14, 11, 5, 16, 17, 28, 41, 31, 18, 14, 14, 26, 25, 21, 22, 31, 2, 35, 44, 23, 21, 21, 16, 12, 18, 41, 22, 16, 25, 33, 34, 29, 13, 18, 24, 23, 42, 33, 29`). Replace the code in that chunk so that it summarizes `n`, `mean_days`, `sd_days`, `median_days`, and `prop_within_14` (alleviated in `14` days or fewer) for each `researcher`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: frequency-tables-measurement-scales-and-experimental-design-7
+#| echo: false
+learnr2::question(
+  "Compare the two 40-patient cohorts in Section 1.1's respiratory virus drug study, which recorded days from starting treatment until symptoms were alleviated for Researcher A (3, 4, 11, 15, 16, 17, 22, 44, 37, 16, 14, 24, 25, 15, 26, 27, 33, 29, 35, 44, 13, 21, 22, 10, 12, 8, 40, 32, 26, 27, 31, 34, 29, 17, 8, 24, 18, 47, 33, 34) and Researcher B (3, 14, 11, 5, 16, 17, 28, 41, 31, 18, 14, 14, 26, 25, 21, 22, 31, 2, 35, 44, 23, 21, 21, 16, 12, 18, 41, 22, 16, 25, 33, 34, 29, 13, 18, 24, 23, 42, 33, 29). Replace the code in that chunk so that it summarizes n, mean_days, sd_days, median_days, and prop_within_14 (alleviated in 14 days or fewer) for each researcher. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: frequency-tables-measurement-scales-and-experimental-design-7-answer
+#| echo: true
+tibble(
+  researcher = rep(c("Researcher A", "Researcher B"), each = 40),
+  days = c(
+    3, 4, 11, 15, 16, 17, 22, 44, 37, 16, 14, 24, 25, 15, 26, 27, 33, 29, 35, 44,
+    13, 21, 22, 10, 12, 8, 40, 32, 26, 27, 31, 34, 29, 17, 8, 24, 18, 47, 33, 34,
+    3, 14, 11, 5, 16, 17, 28, 41, 31, 18, 14, 14, 26, 25, 21, 22, 31, 2, 35, 44,
+    23, 21, 21, 16, 12, 18, 41, 22, 16, 25, 33, 34, 29, 13, 18, 24, 23, 42, 33, 29
+  )
+) |>
+  summarize(
+    n = n(),
+    mean_days = mean(days),
+    sd_days = sd(days),
+    median_days = median(days),
+    prop_within_14 = mean(days <= 14),
+    .by = researcher
+  )
+```
+
+###
+
+Researcher A's cohort averaged `23.6` days (`median = 24`) and Researcher B's averaged `22.8` days (`median = 22`), with `22.5%` (`9 / 40`) recovering within 14 days in both samples. Despite that consistency, giving the new drug to everyone without an untreated comparison group cannot prove the drug caused recovery, because respiratory infections resolve on their own and patient expectations influence symptom reporting.
+
+### Exercise 8
+
+Examine a true randomized *double-blind*, *placebo*-controlled clinical experiment in `sinusitis`, which tested a 10-day course of amoxicillin against an identical-looking placebo in 166 adults with acute sinusitis. Replace the code in that chunk so that it prints `sinusitis`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: frequency-tables-measurement-scales-and-experimental-design-8
+#| echo: false
+learnr2::question(
+  "Examine a true randomized double-blind, placebo-controlled clinical experiment in sinusitis, which tested a 10-day course of amoxicillin against an identical-looking placebo in 166 adults with acute sinusitis. Replace the code in that chunk so that it prints sinusitis. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: frequency-tables-measurement-scales-and-experimental-design-8-answer
+#| echo: true
+sinusitis
+```
+
+###
+
+Using Section 1.4's design vocabulary, the 166 adults are the *experimental units*, `group` is the *explanatory variable* with two *treatments* (`"treatment"` antibiotic and `"control"` placebo), and `self_reported_improvement` is the *response variable*. *Random assignment* spreads potential *lurking variables*—such as baseline symptom severity, rest, and hydration—equally between the two groups.
+
+### Exercise 9
+
+Summarize outcomes in `sinusitis` to see why Section 1.4 requires both a *control group* and *blinding*. Replace the code in that chunk so that it counts every combination of `group` and `self_reported_improvement` in `sinusitis` and adds `group_total` and `rel_freq` within each `group`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: frequency-tables-measurement-scales-and-experimental-design-9
+#| echo: false
+learnr2::question(
+  "Summarize outcomes in sinusitis to see why Section 1.4 requires both a control group and blinding. Replace the code in that chunk so that it counts every combination of group and self_reported_improvement in sinusitis and adds group_total and rel_freq within each group. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: frequency-tables-measurement-scales-and-experimental-design-9-answer
+#| echo: true
+sinusitis |>
+  count(group, self_reported_improvement) |>
+  mutate(
+    group_total = sum(n),
+    rel_freq = n / group_total,
+    .by = group
+  )
+```
+
+###
+
+In the antibiotic `"treatment"` group, `66` of `85` patients (`77.6%`) reported improvement—a number that would look persuasive on its own—yet `65` of `81` patients (`80.2%`) in the `"control"` group improved while taking an inactive *placebo*! Because neither patients nor clinicians knew who received the active drug (*double-blind* design), the trial isolated the power of suggestion and natural healing, proving the antibiotic did not outperform placebo.
+
+### Exercise 10
+
+Improve your visual summary into a grouped bar chart comparing outcome percentages (`"Improved"` versus `"No Improvement"`) side by side for `"Antibiotic (n = 85)"` and `"Placebo Control (n = 81)"` in `sinusitis`. Format the y-axis as percentages, label each bar with its percentage rounded to one decimal place, add a title, a subtitle stating the main finding, human-readable axis and legend labels, and a source caption, and apply a minimal theme. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: frequency-tables-measurement-scales-and-experimental-design-10
+#| echo: false
+learnr2::question(
+  "Improve your visual summary into a grouped bar chart comparing outcome percentages (\"Improved\" versus \"No Improvement\") side by side for \"Antibiotic (n = 85)\" and \"Placebo Control (n = 81)\" in sinusitis. Format the y-axis as percentages, label each bar with its percentage rounded to one decimal place, add a title, a subtitle stating the main finding, human-readable axis and legend labels, and a source caption, and apply a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: frequency-tables-measurement-scales-and-experimental-design-10-answer
+#| echo: true
+#| fig-alt: "Grouped bar chart of patient outcomes in a 166-adult double-blind sinusitis trial comparing Antibiotic (n = 85) and Placebo Control (n = 81). Self-reported improvement reaches 77.6% in the antibiotic group and 80.2% in the placebo control group, while no-improvement rates sit at 22.4% and 19.8% respectively."
+sinusitis |>
+  mutate(
+    arm = if_else(
+      group == "treatment",
+      "Antibiotic (n = 85)",
+      "Placebo Control (n = 81)"
+    ),
+    outcome = if_else(
+      self_reported_improvement == "yes",
+      "Improved",
+      "No Improvement"
+    )
+  ) |>
+  count(arm, outcome) |>
+  mutate(prop = n / sum(n), .by = arm) |>
+  ggplot(aes(x = outcome, y = prop, fill = arm)) +
+  geom_col(position = position_dodge(width = 0.78), width = 0.68) +
+  geom_text(
+    aes(label = label_percent(accuracy = 0.1)(prop)),
+    position = position_dodge(width = 0.78),
+    vjust = -0.5,
+    size = 3.5
+  ) +
+  scale_y_continuous(
+    labels = label_percent(),
+    expand = expansion(mult = c(0, 0.15))
+  ) +
+  scale_fill_manual(
+    values = c("Antibiotic (n = 85)" = "#2b6cb0", "Placebo Control (n = 81)" = "#718096")
+  ) +
+  theme_minimal() +
+  labs(
+    title = "Double-Blind Acute Sinusitis Trial: Antibiotic vs. Placebo",
+    subtitle = "Placebo patients improved just as often (80.2%) as patients given amoxicillin (77.6%)",
+    x = "Self-Reported Day-7 Outcome",
+    y = "Share of Patients in Group",
+    fill = "Assigned Treatment",
+    caption = "Source: OpenIntro sinusitis dataset (Garbutt et al., 2012, 166 adults)"
+  )
+```
+
+###
+
+Plotting exact group percentages on a zero-anchored vertical axis prevents misleading visual distortion and makes the `-2.6` percentage-point gap (`77.6%` minus `80.2%`) unmistakable. Every medical trial with human participants must also be approved in advance by an *Institutional Review Board (IRB)* that enforces minimized risk, written *informed consent*, and strict data privacy.
+
+### Exercise 11
+
+Commit `analysis.qmd` with the message below, and push.
+
+```default
+Build frequency tables and evaluate double-blind sinusitis trial
+```
+
+In the bash Terminal, run `git log --oneline -3`. CP/CR.
+
+```{r}
+#| label: frequency-tables-measurement-scales-and-experimental-design-11
+#| echo: false
+learnr2::question(
+  "Commit analysis.qmd with the message below, and push. Build frequency tables and evaluate double-blind sinusitis trial In the bash Terminal, run git log --oneline -3. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+c71e509 (HEAD -> main, origin/main) Build frequency tables and evaluate double-blind sinusitis trial
+a4c91e2 Compare random sampling designs and De Anza Pareto chart
+3b18d04 Initial commit
+```
+
+###
+
+Ethical vigilance extends beyond IRB consent rules to honest data collection and reporting: fabricating datasets, skipping inconvenient households, or stopping collection early once results look favorable—practices exposed in high-profile retractions such as Diederik Stapel's—invalidates every downstream statistical conclusion.
+
+## Summary
+
+This tutorial covered [Chapter 1: Sampling and Data](https://openstax.org/books/introductory-statistics-2e/pages/1-introduction) from [*Introductory Statistics*](https://openstax.org/details/books/introductory-statistics-2e) (2nd edition) by Barbara Illowsky and Susan Dean. You have learned how populations, samples, parameters, and statistics relate, how simple random and stratified sampling avoid convenience bias and shrink sampling error as sample size grows, how frequency and cumulative relative frequency tables summarize data across nominal, ordinal, interval, and ratio scales, and how randomized double-blind placebo-controlled trials isolate causal treatment effects.
+
+For the clinical study behind the `sinusitis` dataset, read Garbutt et al.'s 2012 [randomized trial of amoxicillin for acute rhinosinusitis](https://doi.org/10.1001/jama.2012.138) in *JAMA*. For professional standards on study integrity, data privacy, and transparent reporting, consult the American Statistical Association's [Ethical Guidelines for Statistical Practice](https://www.amstat.org/your-career/ethical-guidelines-for-statistical-practice).
+
+Many sentences in this tutorial come from the chapter, used under the book's [CC BY-NC-SA 4.0 license](https://creativecommons.org/licenses/by-nc-sa/4.0/).
+
+### Exercise 1
+
+Render one last time. Commit and push.
+
+Open your repo on GitHub, click `analysis.qmd`, and paste the URL of that page below.
+
+```{r}
+#| label: summary-1
+#| echo: false
+learnr2::question(
+  "Render one last time. Commit and push. Open your repo on GitHub, click analysis.qmd, and paste the URL of that page below.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+Your answer should look like `https://github.com/your-github-username/sampling-and-data/blob/main/analysis.qmd`.
+
+###
+
+Your finished document brings together random-sampling simulations on `acs12`, a Pareto chart of De Anza College enrollment, ungrouped and grouped frequency tables, and a visual analysis of the `sinusitis` double-blind clinical trial.
+
+### Exercise 2
+
+Publish your analysis to GitHub Pages. In a bash Terminal, run:
+
+```bash
+quarto publish gh-pages analysis.qmd
+```
+
+Paste the URL of your published page.
+
+```{r}
+#| label: summary-2
+#| echo: false
+learnr2::question(
+  "Publish your analysis to GitHub Pages. In a bash Terminal, run: quarto publish gh-pages analysis.qmd Paste the URL of your published page.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+Your answer should look like `https://your-github-username.github.io/sampling-and-data/`.
+
+###
+
+Good statistical inference always starts upstream with representative random sampling or randomized, double-blind experimental design, long before any formula or test is computed.
+
+## Your Answers
+
+```{r}
+#| label: your-answers-1
+#| echo: false
+learnr2::question(
+  "How many minutes, approximately, did it take you to complete this
+  tutorial? For example, an hour and a half would be 90 minutes.",
+  type = "reflection_editable",
+  validate = "integer"
+)
+```
+
+```{r}
+#| label: your-answers-2
+#| echo: false
+learnr2::download_answers_button(filename_prefix = "sampling-and-data")
+```

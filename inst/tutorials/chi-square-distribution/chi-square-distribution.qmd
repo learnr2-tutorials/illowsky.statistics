@@ -1,0 +1,1145 @@
+---
+title: "The Chi-Square Distribution"
+subtitle: "Chi-square curves, goodness-of-fit tests, two-way tests of independence and homogeneity, and single-variance tests."
+format: live-html
+engine: knitr
+toc: true
+toc-depth: 2
+learnr2:
+  ordering: 11
+---
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+```{r}
+#| label: setup
+#| include: false
+knitr::opts_chunk$set(out.width = "90%")
+library(tidyverse)
+library(broom)
+library(scales)
+```
+
+## Student Information
+
+```{r}
+#| label: student-information-1
+#| echo: false
+learnr2::student_info()
+```
+
+## Introduction
+
+This tutorial covers [Chapter 11: The Chi-Square Distribution](https://openstax.org/books/introductory-statistics-2e/pages/11-introduction) from [*Introductory Statistics*](https://openstax.org/details/books/introductory-statistics-2e) (2nd edition) by Barbara Illowsky and Susan Dean. You will learn how degrees of freedom shape the right-skewed chi-square distribution, how to evaluate one-way and two-way categorical tables with goodness-of-fit, independence, and homogeneity tests, and how to test hypotheses about a single normal population's variance.
+
+### Exercise 1
+
+You should be doing this tutorial in a repo named `chi-square-distribution`. If you are not, create one and then connect to it.
+
+Create a new file, `analysis.qmd`, with the title `"The Chi-Square Distribution"` and your name as the author. In a bash Terminal, render it:
+
+```bash
+quarto render analysis.qmd
+```
+
+Open `analysis.html` with Live Server (right-click it in the Explorer → **Open with Live Server**) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to "Render" when we want you to take these steps.
+
+Create a `.gitignore` with `analysis_files` followed by a blank line. Commit and push. Use AI however you like.
+
+If `show_file()` fails, it is probably because you have not yet loaded `library(learnr2)` in the R Terminal.
+
+In the R Terminal, run `show_file(".gitignore")`. CP/CR.
+
+```{r}
+#| label: introduction-1
+#| echo: false
+learnr2::question(
+  "You should be doing this tutorial in a repo named chi-square-distribution. If you are not, create one and then connect to it. Create a new file, analysis.qmd, with the title \"The Chi-Square Distribution\" and your name as the author. In a bash Terminal, render it: quarto render analysis.qmd Open analysis.html with Live Server (right-click it in the Explorer → Open with Live Server) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to \"Render\" when we want you to take these steps. Create a .gitignore with analysis_files followed by a blank line. Commit and push. Use AI however you like. If show_file() fails, it is probably because you have not yet loaded library(learnr2) in the R Terminal. In the R Terminal, run show_file(\".gitignore\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+analysis_files
+```
+
+###
+
+A random variable $X \sim \chi^2_{df}$ equals the sum of $df$ independent squared standard normal variables, $Z_1^2 + Z_2^2 + \dots + Z_{df}^2$, so its realizations are always zero or positive.
+
+### Exercise 2
+
+Add a chunk to `analysis.qmd` that loads **[tidyverse](https://www.tidyverse.org/)**, **[broom](https://broom.tidymodels.org/)**, and **[scales](https://scales.r-lib.org/)**, with `#| message: false` so startup messages stay out of the rendered page. Add `execute: echo: false` to the YAML header. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: introduction-2
+#| echo: false
+learnr2::question(
+  "Add a chunk to analysis.qmd that loads tidyverse, broom, and scales, with #| message: false so startup messages stay out of the rendered page. Add execute: echo: false to the YAML header. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+#| message: false
+library(tidyverse)
+library(broom)
+library(scales)
+```
+
+###
+
+Where the textbook demonstrates TI-83/84 matrix and list menus, R computes exact chi-square tail probabilities, expected cell counts, and tidy hypothesis-test summaries directly from reproducible data frames.
+
+## Chi-Square Curves and Goodness-of-Fit Tests
+
+Every chi-square distribution $\chi^2_{df}$ has population mean $\mu = df$, standard deviation $\sigma = \sqrt{2 \cdot df}$, and a right-skewed density that approaches a normal curve once $df > 90$. This section explores those distributional properties and applies the right-tailed goodness-of-fit statistic $\sum (O - E)^2 / E$ on $df = k - 1$ to test whether categorical counts match a specified target distribution.
+
+### Exercise 1
+
+Add a chunk to `analysis.qmd` that creates a table for `df` equal to `2`, `5`, `15`, `25`, `90`, and `1000`, and computes the theoretical mean `mean_chisq` ($df$), standard deviation `sd_chisq` ($\sqrt{2 \cdot df}$), median `median_chisq` (the 50th percentile of $\chi^2_{df}$), and 95th percentile `q95_chisq`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: chi-square-curves-and-goodness-of-fit-tests-1
+#| echo: false
+learnr2::question(
+  "Add a chunk to analysis.qmd that creates a table for df equal to 2, 5, 15, 25, 90, and 1000, and computes the theoretical mean mean_chisq (df), standard deviation sd_chisq (square root of 2 * df), median median_chisq (the 50th percentile), and 95th percentile q95_chisq. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: chi-square-curves-and-goodness-of-fit-tests-1-answer
+#| echo: true
+tibble(df = c(2, 5, 15, 25, 90, 1000)) |>
+  mutate(
+    mean_chisq = df,
+    sd_chisq = sqrt(2 * df),
+    median_chisq = qchisq(0.5, df = df),
+    q95_chisq = qchisq(0.95, df = df)
+  )
+```
+
+###
+
+At `df = 25`, the population mean is `25` and the standard deviation is `7.07` (not twice the mean), while right skewness pulls every mean roughly `0.67` units above its median (`25` vs `24.3` at `df = 25`, and `2` vs `1.39` at `df = 2`).
+
+### Exercise 2
+
+Verify the sum-of-squared-normals definition from Section 11.1 by simulation. Replace the code in that chunk so that, with random seed `1`, it simulates `2,000` sums of `k` squared independent standard normal draws for `k = 5` and `k = 100`, returning `df`, simulated mean `sim_mean`, theoretical mean `theo_mean`, simulated standard deviation `sim_sd`, theoretical standard deviation `theo_sd`, and `prop_above_mean` (the fraction of draws greater than `k`). Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: chi-square-curves-and-goodness-of-fit-tests-2
+#| echo: false
+learnr2::question(
+  "Verify the sum-of-squared-normals definition from Section 11.1 by simulation. Replace the code in that chunk so that, with random seed 1, it simulates 2,000 sums of k squared independent standard normal draws for k = 5 and k = 100, returning df, simulated mean sim_mean, theoretical mean theo_mean, simulated standard deviation sim_sd, theoretical standard deviation theo_sd, and prop_above_mean (the fraction of draws greater than k). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: chi-square-curves-and-goodness-of-fit-tests-2-answer
+#| echo: true
+set.seed(1)
+map(c(5, 100), \(k) {
+  draws <- replicate(2000, sum(rnorm(k)^2))
+  tibble(
+    df = k,
+    sim_mean = mean(draws),
+    theo_mean = k,
+    sim_sd = sd(draws),
+    theo_sd = sqrt(2 * k),
+    prop_above_mean = mean(draws > k)
+  )
+}) |>
+  list_rbind()
+```
+
+###
+
+Both simulated means (`5.12` and `100.0`) and standard deviations (`3.18` and `13.9`) closely match $\mu = df$ and $\sigma = \sqrt{2 \cdot df}$, while `prop_above_mean` rises from `0.428` at `df = 5` to `0.496` at `df = 100` as the curve becomes nearly symmetric.
+
+### Exercise 3
+
+Check Section 11.1's normal-approximation threshold ($df > 90$). Replace the code in that chunk so that for `df` equal to `5`, `90`, and `1000`, it computes `cutoff_1sd` ($df + \sqrt{2 \cdot df}$, one standard deviation above the mean), the exact chi-square upper-tail probability `exact_upper_prob` above `cutoff_1sd`, the normal upper-tail approximation `normal_approx_prob` with mean `df` and standard deviation $\sqrt{2 \cdot df}$, and their absolute discrepancy `abs_diff`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: chi-square-curves-and-goodness-of-fit-tests-3
+#| echo: false
+learnr2::question(
+  "Check Section 11.1's normal-approximation threshold (df > 90). Replace the code in that chunk so that for df equal to 5, 90, and 1000, it computes cutoff_1sd (df + square root of 2 * df, one standard deviation above the mean), the exact chi-square upper-tail probability exact_upper_prob above cutoff_1sd, the normal upper-tail approximation normal_approx_prob with mean df and standard deviation square root of 2 * df, and their absolute discrepancy abs_diff. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: chi-square-curves-and-goodness-of-fit-tests-3-answer
+#| echo: true
+tibble(df = c(5, 90, 1000)) |>
+  mutate(
+    cutoff_1sd = df + sqrt(2 * df),
+    exact_upper_prob = pchisq(cutoff_1sd, df = df, lower.tail = FALSE),
+    normal_approx_prob = pnorm(cutoff_1sd, mean = df, sd = sqrt(2 * df), lower.tail = FALSE),
+    abs_diff = abs(exact_upper_prob - normal_approx_prob)
+  )
+```
+
+###
+
+At `df = 5`, the exact upper-tail area (`0.148`) differs from the normal approximation (`0.159`) by `0.0111`, whereas by `df = 90` the gap shrinks to `0.000811` and by `df = 1000` ($\sigma = 44.7$) it is down to `0.0000782`.
+
+### Exercise 4
+
+Visualize how degrees of freedom reshape the chi-square curve. Replace the code in that chunk so that it evaluates chi-square densities across a grid of `x` values from `0.05` to `35` for `df` equal to `2`, `5`, `10`, and `15`, and plots smooth density curves colored by `df` as an ordered category. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: chi-square-curves-and-goodness-of-fit-tests-4
+#| echo: false
+learnr2::question(
+  "Visualize how degrees of freedom reshape the chi-square curve. Replace the code in that chunk so that it evaluates chi-square densities across a grid of x values from 0.05 to 35 for df equal to 2, 5, 10, and 15, and plots smooth density curves colored by df as an ordered category. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: chi-square-curves-and-goodness-of-fit-tests-4-answer
+#| echo: true
+#| fig-alt: "Line chart of four chi-square probability density curves over x from 0.05 to 35 for degrees of freedom 2, 5, 10, and 15. At df = 2 the density starts at 0.5 near zero and decays exponentially, whereas higher df curves peak near df - 2 (at x = 3, 8, and 13) and flatten into broader, less skewed mounds."
+expand_grid(
+  df = c(2, 5, 10, 15),
+  x = seq(0.05, 35, length.out = 400)
+) |>
+  mutate(
+    density = dchisq(x, df = df),
+    df_label = factor(paste("df =", df), levels = paste("df =", c(2, 5, 10, 15)))
+  ) |>
+  ggplot(aes(x = x, y = density, color = df_label)) +
+  geom_line(linewidth = 1) +
+  labs(
+    title = "Chi-Square Density Curves Across Degrees of Freedom",
+    x = "Chi-square value (x)",
+    y = "Probability density",
+    color = "Distribution"
+  ) +
+  theme_minimal()
+```
+
+###
+
+When `df = 2`, the chi-square curve follows an exponential decay starting at `0.50` at the origin, while for `df >= 3` the peak sits at $df - 2$ (just to the left of $\mu = df$) and spreads rightward as $\sigma = \sqrt{2 \cdot df}$ grows.
+
+### Exercise 5
+
+Turn to Section 11.2's college mathematics absenteeism study of `100` students across five absence brackets (`"0-2"`, `"3-5"`, `"6-8"`, `"9-11"`, `"12+"`), where faculty expected counts `50, 30, 12, 6, 2` and observed survey counts were `35, 40, 20, 1, 4`. Replace the code in that chunk so that it builds this 5-row table (`absences`, `expected`, `observed`) and adds a logical column `meets_min_5` checking whether each cell's expected count is at least `5`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: chi-square-curves-and-goodness-of-fit-tests-5
+#| echo: false
+learnr2::question(
+  "Turn to Section 11.2's college mathematics absenteeism study of 100 students across five absence brackets (\"0-2\", \"3-5\", \"6-8\", \"9-11\", \"12+\"), where faculty expected counts 50, 30, 12, 6, 2 and observed survey counts were 35, 40, 20, 1, 4. Replace the code in that chunk so that it builds this 5-row table (absences, expected, observed) and adds a logical column meets_min_5 checking whether each cell's expected count is at least 5. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: chi-square-curves-and-goodness-of-fit-tests-5-answer
+#| echo: true
+tibble(
+  absences = c("0-2", "3-5", "6-8", "9-11", "12+"),
+  expected = c(50, 30, 12, 6, 2),
+  observed = c(35, 40, 20, 1, 4)
+) |>
+  mutate(meets_min_5 = expected >= 5)
+```
+
+###
+
+Every chi-square goodness-of-fit cell requires an *expected* count of at least `5`: `"9-11"` passes (`expected = 6`) despite having `observed = 1`, whereas `"12+"` fails (`expected = 2`) and must be merged with an adjacent bracket before testing.
+
+### Exercise 6
+
+Collapse `"9-11"` and `"12+"` into a combined `"9+"` category in that absenteeism table, sum `expected` and `observed` within each of the four resulting groups, and summarize `min_expected`, the goodness-of-fit statistic `chisq` ($\sum (O - E)^2 / E$), `df` ($k - 1$), and the right-tailed chi-square `p_value`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: chi-square-curves-and-goodness-of-fit-tests-6
+#| echo: false
+learnr2::question(
+  "Collapse \"9-11\" and \"12+\" into a combined \"9+\" category in that absenteeism table, sum expected and observed within each of the four resulting groups, and summarize min_expected, the goodness-of-fit statistic chisq, df (k - 1), and the right-tailed chi-square p_value. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: chi-square-curves-and-goodness-of-fit-tests-6-answer
+#| echo: true
+tibble(
+  absences = c("0-2", "3-5", "6-8", "9-11", "12+"),
+  expected = c(50, 30, 12, 6, 2),
+  observed = c(35, 40, 20, 1, 4)
+) |>
+  mutate(group = if_else(absences %in% c("9-11", "12+"), "9+", absences)) |>
+  summarize(
+    expected = sum(expected),
+    observed = sum(observed),
+    .by = group
+  ) |>
+  summarize(
+    min_expected = min(expected),
+    chisq = sum((observed - expected)^2 / expected),
+    df = n() - 1,
+    p_value = pchisq(chisq, df = df, lower.tail = FALSE)
+  )
+```
+
+###
+
+Merging the upper tail lifts `min_expected` to `8` across `4` categories (`df = 3`), and $\chi^2 = 14.3$ yields `p_value = 0.00253 < 0.05`, rejecting faculty perception because substantially more students missed `3-8` classes (`60` observed vs `42` expected) than anticipated.
+
+### Exercise 7
+
+Test a uniform null hypothesis on Section 11.2's weekday employee-absence survey, where `60` managers reported peak absences on `"Monday"` (`15`), `"Tuesday"` (`12`), `"Wednesday"` (`9`), `"Thursday"` (`9`), and `"Friday"` (`15`). Replace the code in that chunk so that it computes equal daily `expected` counts, `diff = observed - expected`, and `chisq_contrib = diff^2 / expected`, then summarizes `chisq`, `df`, and the right-tailed `p_value`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: chi-square-curves-and-goodness-of-fit-tests-7
+#| echo: false
+learnr2::question(
+  "Test a uniform null hypothesis on Section 11.2's weekday employee-absence survey, where 60 managers reported peak absences on \"Monday\" (15), \"Tuesday\" (12), \"Wednesday\" (9), \"Thursday\" (9), and \"Friday\" (15). Replace the code in that chunk so that it computes equal daily expected counts, diff = observed - expected, and chisq_contrib = diff^2 / expected, then summarizes chisq, df, and the right-tailed p_value. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: chi-square-curves-and-goodness-of-fit-tests-7-answer
+#| echo: true
+tibble(
+  day = c("Monday", "Tuesday", "Wednesday", "Thursday", "Friday"),
+  observed = c(15, 12, 9, 9, 15)
+) |>
+  mutate(
+    expected = sum(observed) / n(),
+    diff = observed - expected,
+    chisq_contrib = diff^2 / expected
+  ) |>
+  summarize(
+    chisq = sum(chisq_contrib),
+    df = n() - 1,
+    p_value = pchisq(chisq, df = df, lower.tail = FALSE)
+  )
+```
+
+###
+
+Under a uniform five-day work week each day has `12` expected peak-absence reports, and the modest Monday/Friday excesses (`+3`) and midweek dips (`-3`) sum to $\chi^2 = 3.00$ on `df = 4` (`p_value = 0.558`), well within ordinary sampling variation at $\alpha = 0.05$.
+
+### Exercise 8
+
+Examine Section 11.2's streaming-services study comparing `600` far-western U.S. families (`observed` counts `66, 119, 340, 60, 15` across `"0"`, `"1"`, `"2"`, `"3"`, `"4+"` subscriptions) against U.S. national proportions `nat_prop` (`0.10, 0.16, 0.55, 0.11, 0.08`). Replace the code in that chunk so that it builds this 5-row table and computes `expected` (`600 * nat_prop`) and `chisq_contrib` (`(observed - expected)^2 / expected`) for every subscription count. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: chi-square-curves-and-goodness-of-fit-tests-8
+#| echo: false
+learnr2::question(
+  "Examine Section 11.2's streaming-services study comparing 600 far-western U.S. families (observed counts 66, 119, 340, 60, 15 across \"0\", \"1\", \"2\", \"3\", \"4+\" subscriptions) against U.S. national proportions nat_prop (0.10, 0.16, 0.55, 0.11, 0.08). Replace the code in that chunk so that it builds this 5-row table and computes expected (600 * nat_prop) and chisq_contrib ((observed - expected)^2 / expected) for every subscription count. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: chi-square-curves-and-goodness-of-fit-tests-8-answer
+#| echo: true
+tibble(
+  services = c("0", "1", "2", "3", "4+"),
+  nat_prop = c(0.10, 0.16, 0.55, 0.11, 0.08),
+  observed = c(66, 119, 340, 60, 15)
+) |>
+  mutate(
+    expected = sum(observed) * nat_prop,
+    chisq_contrib = (observed - expected)^2 / expected
+  )
+```
+
+###
+
+Every expected count (`60, 96, 330, 66, 48`) easily clears `5`, and two cells dominate the discrepancy: far fewer western households carry `"4+"` streaming services (`15` observed vs `48` expected, contributing `22.7`) while more carry `"1"` service (`119` vs `96`, contributing `5.51`).
+
+### Exercise 9
+
+Run a chi-square goodness-of-fit test on those far-western streaming counts (`66, 119, 340, 60, 15`) against the national probability vector (`0.10, 0.16, 0.55, 0.11, 0.08`) and display the tidy one-row test summary (`statistic`, `p.value`, `parameter`, `method`). Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: chi-square-curves-and-goodness-of-fit-tests-9
+#| echo: false
+learnr2::question(
+  "Run a chi-square goodness-of-fit test on those far-western streaming counts (66, 119, 340, 60, 15) against the national probability vector (0.10, 0.16, 0.55, 0.11, 0.08) and display the tidy one-row test summary (statistic, p.value, parameter, method). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: chi-square-curves-and-goodness-of-fit-tests-9-answer
+#| echo: true
+chisq.test(
+  x = c(66, 119, 340, 60, 15),
+  p = c(0.10, 0.16, 0.55, 0.11, 0.08)
+) |>
+  tidy()
+```
+
+###
+
+Note that `parameter` equals `4` ($5 - 1$ categories, never $600 - 1$), and $\chi^2 = 29.6$ yields `p.value = 0.00000578 < 0.01`, providing decisive evidence at the 1% significance level that far-western streaming subscriptions differ from the U.S. national distribution.
+
+### Exercise 10
+
+Evaluate Section 11.2's two-coin fairness experiment (`100` tosses yielding `23` zero-head outcomes `TT`, `57` single-head outcomes `HT` or `TH`, and `20` two-head outcomes `HH`) against the fair binomial distribution (`0.25, 0.50, 0.25`), returning the tidy chi-square goodness-of-fit summary. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: chi-square-curves-and-goodness-of-fit-tests-10
+#| echo: false
+learnr2::question(
+  "Evaluate Section 11.2's two-coin fairness experiment (100 tosses yielding 23 zero-head outcomes TT, 57 single-head outcomes HT or TH, and 20 two-head outcomes HH) against the fair binomial distribution (0.25, 0.50, 0.25), returning the tidy chi-square goodness-of-fit summary. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: chi-square-curves-and-goodness-of-fit-tests-10-answer
+#| echo: true
+chisq.test(
+  x = c(23, 57, 20),
+  p = c(0.25, 0.50, 0.25)
+) |>
+  tidy()
+```
+
+###
+
+Comparing observed head counts (`23, 57, 20`) against expected fair-coin counts (`25, 50, 25`) produces $\chi^2 = 2.14$ on `parameter = 2` (`p.value = 0.343 > 0.05`), so there is insufficient evidence to conclude that the two coins are unfair.
+
+### Exercise 11
+
+Create a polished side-by-side bar chart comparing the Far Western sample proportions (`n = 600` families) and the U.S. National benchmark proportions across `"0"`, `"1"`, `"2"`, `"3"`, and `"4+"` streaming services, formatting the vertical axis as percentages and adding a clear title, subtitle reporting the goodness-of-fit test result, and source caption. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: chi-square-curves-and-goodness-of-fit-tests-11
+#| echo: false
+learnr2::question(
+  "Create a polished side-by-side bar chart comparing the Far Western sample proportions (n = 600 families) and the U.S. National benchmark proportions across \"0\", \"1\", \"2\", \"3\", and \"4+\" streaming services, formatting the vertical axis as percentages and adding a clear title, subtitle reporting the goodness-of-fit test result, and source caption. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: chi-square-curves-and-goodness-of-fit-tests-11-answer
+#| echo: true
+#| fig-alt: "Side-by-side bar chart comparing U.S. National benchmark percentages and Far Western sample percentages across 0, 1, 2, 3, and 4+ household streaming services. Both groups peak near 55% to 57% at 2 services, but Far Western families have noticeably fewer 4+ subscriptions (2.5% vs 8.0%) and more 1-service households (19.8% vs 16.0%)."
+tibble(
+  services = factor(c("0", "1", "2", "3", "4+"), levels = c("0", "1", "2", "3", "4+")),
+  `U.S. National Benchmark` = c(0.10, 0.16, 0.55, 0.11, 0.08),
+  `Far Western Sample (n = 600)` = c(66, 119, 340, 60, 15) / 600
+) |>
+  pivot_longer(-services, names_to = "distribution", values_to = "share") |>
+  ggplot(aes(x = services, y = share, fill = distribution)) +
+  geom_col(position = position_dodge(width = 0.75), width = 0.68) +
+  scale_y_continuous(labels = label_percent(accuracy = 1)) +
+  scale_fill_manual(values = c("#4E79A7", "#F28E2B")) +
+  labs(
+    title = "Far Western Families Hold Fewer Four-Plus Streaming Bundles Than the U.S.",
+    subtitle = "Chi-square goodness-of-fit test: X-squared = 29.65, df = 4, p < 0.001",
+    x = "Number of household streaming services",
+    y = "Share of families",
+    fill = NULL,
+    caption = "Source: OpenStax Introductory Statistics (2e), Chapter 11."
+  ) +
+  theme_minimal() +
+  theme(legend.position = "top")
+```
+
+###
+
+Side-by-side proportions reveal why the overall test rejects so strongly: `"2"` subscriptions dominates both distributions (`56.7%` vs `55.0%`), whereas `"4+"` subscriptions occurs at less than a third of the national rate (`2.5%` vs `8.0%`).
+
+### Exercise 12
+
+Commit your changes to `analysis.qmd` and push to GitHub using a commit message such as:
+
+```default
+Complete chi-square curves and goodness-of-fit section
+```
+
+In the bash Terminal, run `git log --oneline -3`. CP/CR.
+
+```{r}
+#| label: chi-square-curves-and-goodness-of-fit-tests-12
+#| echo: false
+learnr2::question(
+  "Commit your changes to analysis.qmd and push to GitHub using a commit message such as: Complete chi-square curves and goodness-of-fit section In the bash Terminal, run git log --oneline -3. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+c81d4e2 Complete chi-square curves and goodness-of-fit section
+7a20b91 Load tidyverse, broom, and scales in analysis.qmd
+3e91f04 Initial commit with analysis.qmd and .gitignore
+```
+
+###
+
+Goodness-of-fit tests compare one sample's counts against an externally specified distribution, setting the stage for two-way contingency tables where expected counts are estimated directly from row and column totals.
+
+## Contingency Tables and Single-Variance Tests
+
+Two-way chi-square tests use expected counts $E = (\text{row total} \times \text{column total}) / \text{table total}$ and $df = (R - 1)(C - 1)$ either to test whether two factors in one population are independent or to test whether separate populations share a homogeneous distribution. When the underlying population is normal, the chi-square statistic $(n - 1)s^2 / \sigma_0^2$ on $df = n - 1$ also tests left-, right-, or two-tailed claims about a single population variance.
+
+### Exercise 1
+
+Add a chunk to `analysis.qmd` that enters Section 11.3's adult volunteer contingency table (`839` volunteers across `"Community College"`, `"Four-Year College"`, and `"Nonstudents"` by `"1-3 Hours"` = `111, 96, 91`, `"4-6 Hours"` = `96, 133, 150`, and `"7-9 Hours"` = `48, 61, 53`), reshapes it to long form, computes `row_total`, `col_total`, `expected`, and `chisq_contrib = (observed - expected)^2 / expected`, and arranges rows from largest `chisq_contrib` to smallest. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: contingency-tables-and-single-variance-tests-1
+#| echo: false
+learnr2::question(
+  "Add a chunk to analysis.qmd that enters Section 11.3's adult volunteer contingency table (839 volunteers across \"Community College\", \"Four-Year College\", and \"Nonstudents\" by \"1-3 Hours\" = 111, 96, 91, \"4-6 Hours\" = 96, 133, 150, and \"7-9 Hours\" = 48, 61, 53), reshapes it to long form, computes row_total, col_total, expected, and chisq_contrib = (observed - expected)^2 / expected, and arranges rows from largest chisq_contrib to smallest. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: contingency-tables-and-single-variance-tests-1-answer
+#| echo: true
+tribble(
+  ~volunteer_type, ~`1-3 Hours`, ~`4-6 Hours`, ~`7-9 Hours`,
+  "Community College", 111, 96, 48,
+  "Four-Year College", 96, 133, 61,
+  "Nonstudents", 91, 150, 53
+) |>
+  pivot_longer(-volunteer_type, names_to = "hours", values_to = "observed") |>
+  mutate(row_total = sum(observed), .by = volunteer_type) |>
+  mutate(col_total = sum(observed), .by = hours) |>
+  mutate(
+    expected = row_total * col_total / sum(observed),
+    chisq_contrib = (observed - expected)^2 / expected
+  ) |>
+  arrange(desc(chisq_contrib))
+```
+
+###
+
+Under independence, the top-left cell expects `255 * 298 / 839 = 90.6` community-college volunteers working `1-3 Hours`, so observing `111` contributes `4.61`—the largest single cell contribution in the $3 \times 3$ table.
+
+### Exercise 2
+
+Replace the code in that chunk so that it summarizes that nine-cell volunteer table into `min_expected`, `chisq`, `df` ($(R - 1)(C - 1)$), and the right-tailed `p_value`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: contingency-tables-and-single-variance-tests-2
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it summarizes that nine-cell volunteer table into min_expected, chisq, df ((R - 1)(C - 1)), and the right-tailed p_value. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: contingency-tables-and-single-variance-tests-2-answer
+#| echo: true
+tribble(
+  ~volunteer_type, ~`1-3 Hours`, ~`4-6 Hours`, ~`7-9 Hours`,
+  "Community College", 111, 96, 48,
+  "Four-Year College", 96, 133, 61,
+  "Nonstudents", 91, 150, 53
+) |>
+  pivot_longer(-volunteer_type, names_to = "hours", values_to = "observed") |>
+  mutate(row_total = sum(observed), .by = volunteer_type) |>
+  mutate(col_total = sum(observed), .by = hours) |>
+  mutate(expected = row_total * col_total / sum(observed)) |>
+  summarize(
+    min_expected = min(expected),
+    chisq = sum((observed - expected)^2 / expected),
+    df = (n_distinct(volunteer_type) - 1) * (n_distinct(hours) - 1),
+    p_value = pchisq(chisq, df = df, lower.tail = FALSE)
+  )
+```
+
+###
+
+Every expected count is at least `49.2`, and $\chi^2 = 13.0$ on `df = 4` gives `p_value = 0.0113 < 0.05`, rejecting independence between volunteer category and weekly hours served.
+
+### Exercise 3
+
+Evaluate Section 11.3's De Anza College survey of `400` students cross-tabulated by academic need (`"High Need"`, `"Medium Need"`, `"Low Need"`) and five anxiety levels (`"High"` = `35, 18, 4`, `"Med-high"` = `42, 48, 5`, `"Medium"` = `53, 63, 11`, `"Med-low"` = `15, 33, 15`, `"Low"` = `10, 31, 17`). Replace the code in that chunk so that it computes `min_observed`, `min_expected`, `chisq`, `df`, and `p_value`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: contingency-tables-and-single-variance-tests-3
+#| echo: false
+learnr2::question(
+  "Evaluate Section 11.3's De Anza College survey of 400 students cross-tabulated by academic need (\"High Need\", \"Medium Need\", \"Low Need\") and five anxiety levels (\"High\" = 35, 18, 4, \"Med-high\" = 42, 48, 5, \"Medium\" = 53, 63, 11, \"Med-low\" = 15, 33, 15, \"Low\" = 10, 31, 17). Replace the code in that chunk so that it computes min_observed, min_expected, chisq, df, and p_value. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: contingency-tables-and-single-variance-tests-3-answer
+#| echo: true
+tribble(
+  ~need, ~High, ~`Med-high`, ~Medium, ~`Med-low`, ~Low,
+  "High Need", 35, 42, 53, 15, 10,
+  "Medium Need", 18, 48, 63, 33, 31,
+  "Low Need", 4, 5, 11, 15, 17
+) |>
+  pivot_longer(-need, names_to = "anxiety", values_to = "observed") |>
+  mutate(row_total = sum(observed), .by = need) |>
+  mutate(col_total = sum(observed), .by = anxiety) |>
+  mutate(expected = row_total * col_total / sum(observed)) |>
+  summarize(
+    min_observed = min(observed),
+    min_expected = min(expected),
+    chisq = sum((observed - expected)^2 / expected),
+    df = (n_distinct(need) - 1) * (n_distinct(anxiety) - 1),
+    p_value = pchisq(chisq, df = df, lower.tail = FALSE)
+  )
+```
+
+###
+
+Although the Low Need / High Anxiety cell has `min_observed = 4`, its expected count under independence is `52 * 57 / 400 = 7.41 >= 5`, validating $\chi^2 = 48.4$ on `df = 8` (`p_value = 8.21e-8`) and confirming strong dependence between anxiety and perceived need to succeed.
+
+### Exercise 4
+
+Turn to Section 11.4's tests for homogeneity across two sampled populations: college living arrangements (`250` men: `72, 84, 49, 45` vs `300` women: `91, 86, 88, 35` across `"Dormitory"`, `"Apartment"`, `"With Parents"`, `"Other"`) and city council voter polls around an earthquake (`Before`: `167, 128, 135` vs `After`: `214, 197, 225` across `"Perez"`, `"Chung"`, `"Stevens"`). Replace the code in that chunk so that it runs Pearson's chi-square test without continuity correction on each matrix and combines both tidy summaries with a `study` label column. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: contingency-tables-and-single-variance-tests-4
+#| echo: false
+learnr2::question(
+  "Turn to Section 11.4's tests for homogeneity across two sampled populations: college living arrangements (250 men: 72, 84, 49, 45 vs 300 women: 91, 86, 88, 35 across \"Dormitory\", \"Apartment\", \"With Parents\", \"Other\") and city council voter polls around an earthquake (Before: 167, 128, 135 vs After: 214, 197, 225 across \"Perez\", \"Chung\", \"Stevens\"). Replace the code in that chunk so that it runs Pearson's chi-square test without continuity correction on each matrix and combines both tidy summaries with a study label column. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: contingency-tables-and-single-variance-tests-4-answer
+#| echo: true
+living_mat <- rbind(Men = c(72, 84, 49, 45), Women = c(91, 86, 88, 35))
+quake_mat <- rbind(Before = c(167, 128, 135), After = c(214, 197, 225))
+
+bind_rows(
+  tidy(chisq.test(living_mat, correct = FALSE)) |> mutate(study = "College living arrangements"),
+  tidy(chisq.test(quake_mat, correct = FALSE)) |> mutate(study = "Earthquake voter poll")
+) |>
+  select(study, statistic, parameter, p.value)
+```
+
+###
+
+At $\alpha = 0.05$, we reject homogeneity for college living arrangements ($\chi^2 = 10.1$, `df = 3`, `p.value = 0.0175`) because male and female housing distributions differ, whereas pre- and post-earthquake candidate shares remain statistically indistinguishable ($\chi^2 = 3.26$, `df = 2`, `p.value = 0.196`).
+
+### Exercise 5
+
+Inspect *how* male and female students' housing distributions differ after rejecting homogeneity. Replace the code in that chunk so that it computes within-gender proportions across `"Dormitory"`, `"Apartment"`, `"With Parents"`, and `"Other"`, reshapes `Men` and `Women` into columns, and adds `diff_women_minus_men = Women - Men`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: contingency-tables-and-single-variance-tests-5
+#| echo: false
+learnr2::question(
+  "Inspect how male and female students' housing distributions differ after rejecting homogeneity. Replace the code in that chunk so that it computes within-gender proportions across \"Dormitory\", \"Apartment\", \"With Parents\", and \"Other\", reshapes Men and Women into columns, and adds diff_women_minus_men = Women - Men. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: contingency-tables-and-single-variance-tests-5-answer
+#| echo: true
+tribble(
+  ~group, ~Dormitory, ~Apartment, ~`With Parents`, ~Other,
+  "Men", 72, 84, 49, 45,
+  "Women", 91, 86, 88, 35
+) |>
+  pivot_longer(-group, names_to = "arrangement", values_to = "count") |>
+  mutate(prop = count / sum(count), .by = group) |>
+  select(-count) |>
+  pivot_wider(names_from = group, values_from = prop) |>
+  mutate(diff_women_minus_men = Women - Men)
+```
+
+###
+
+While dormitory residence is nearly identical (`30.3%` of women vs `28.8%` of men), women live with parents roughly `9.7` percentage points more often (`29.3%` vs `19.6%`) and choose `"Other"` or `"Apartment"` arrangements `6.3` and `4.9` points less often.
+
+### Exercise 6
+
+Return to the adult volunteer contingency table and compute signed Pearson residuals $(O - E) / \sqrt{E}$ reshaped back across `"1-3 Hours"`, `"4-6 Hours"`, and `"7-9 Hours"` so you can read both the sign and strength of every cell's departure from independence. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: contingency-tables-and-single-variance-tests-6
+#| echo: false
+learnr2::question(
+  "Return to the adult volunteer contingency table and compute signed Pearson residuals (observed - expected) / square root of expected reshaped back across \"1-3 Hours\", \"4-6 Hours\", and \"7-9 Hours\" so you can read both the sign and strength of every cell's departure from independence. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: contingency-tables-and-single-variance-tests-6-answer
+#| echo: true
+tribble(
+  ~volunteer_type, ~`1-3 Hours`, ~`4-6 Hours`, ~`7-9 Hours`,
+  "Community College", 111, 96, 48,
+  "Four-Year College", 96, 133, 61,
+  "Nonstudents", 91, 150, 53
+) |>
+  pivot_longer(-volunteer_type, names_to = "hours", values_to = "observed") |>
+  mutate(row_total = sum(observed), .by = volunteer_type) |>
+  mutate(col_total = sum(observed), .by = hours) |>
+  mutate(
+    expected = row_total * col_total / sum(observed),
+    pearson_resid = (observed - expected) / sqrt(expected)
+  ) |>
+  select(volunteer_type, hours, pearson_resid) |>
+  pivot_wider(names_from = hours, values_from = pearson_resid)
+```
+
+###
+
+Squaring all nine Pearson residuals recovers $\chi^2 = 13.0$, and their signs pinpoint the pattern: community-college volunteers cluster in `1-3 Hours` (`+2.15`) rather than `4-6 Hours` (`-1.79`), whereas nonstudents shift in the opposite direction (`-1.31` and `+1.49`).
+
+### Exercise 7
+
+Move to Section 11.6's chi-square tests of a single variance ($\chi^2 = (n - 1)s^2 / \sigma_0^2$ on $df = n - 1$). Replace the code in that chunk so that it evaluates two waiting-time studies: `"Post office single line"` (`n = 25`, `s = 3.5`, `sigma0 = 7.2`, `"left"` tail testing $H_a: \sigma^2 < 7.2^2$) and `"Doctor office waits"` (`n = 30`, `s = 4.1`, `sigma0 = 3.4`, `"right"` tail testing $H_a: \sigma^2 > 3.4^2$), computing `df`, `chisq`, and the directional `p_value`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: contingency-tables-and-single-variance-tests-7
+#| echo: false
+learnr2::question(
+  "Move to Section 11.6's chi-square tests of a single variance (chisq = (n - 1) * s^2 / sigma0^2 on df = n - 1). Replace the code in that chunk so that it evaluates two waiting-time studies: \"Post office single line\" (n = 25, s = 3.5, sigma0 = 7.2, \"left\" tail testing H_a: sigma^2 < 7.2^2) and \"Doctor office waits\" (n = 30, s = 4.1, sigma0 = 3.4, \"right\" tail testing H_a: sigma^2 > 3.4^2), computing df, chisq, and the directional p_value. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: contingency-tables-and-single-variance-tests-7-answer
+#| echo: true
+tibble(
+  study = c("Post office single line", "Doctor office waits"),
+  n = c(25, 30),
+  s = c(3.5, 4.1),
+  sigma0 = c(7.2, 3.4),
+  tail = c("left", "right")
+) |>
+  mutate(
+    df = n - 1,
+    chisq = df * s^2 / sigma0^2,
+    p_value = if_else(
+      tail == "left",
+      pchisq(chisq, df = df, lower.tail = TRUE),
+      pchisq(chisq, df = df, lower.tail = FALSE)
+    )
+  )
+```
+
+###
+
+Unlike contingency-table tests that are always right-tailed, single-variance tests can be left-tailed: the post office's single queue drops $s$ from `7.2` to `3.5` minutes ($\chi^2 = 5.67$ on `df = 24`, left-tail `p_value = 0.0000421 < 0.05`), whereas the doctor's office right-tail test narrowly misses 5% significance ($\chi^2 = 42.2$ on `df = 29`, `p_value = 0.0542`).
+
+### Exercise 8
+
+Test single-variance claims directly from raw observations in two Chapter 11 studies: retail laptop prices across `8` stores (`1299, 1229.99, 1193.08, 1279, 1224.95, 1229.99, 1269.95, 1249` testing right-tailed $H_a: \sigma > \$25$) and fish counts across `15` twenty-gallon aquariums (`11, 10, 9, 10, 10, 11, 11, 10, 12, 9, 7, 9, 11, 10, 11` testing two-tailed $H_a: \sigma \neq 2$). Replace the code in that chunk so that it computes `n`, `sample_sd`, `df`, `chisq`, and `p_value` (using twice the smaller tail probability for the two-tailed test). Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: contingency-tables-and-single-variance-tests-8
+#| echo: false
+learnr2::question(
+  "Test single-variance claims directly from raw observations in two Chapter 11 studies: retail laptop prices across 8 stores (1299, 1229.99, 1193.08, 1279, 1224.95, 1229.99, 1269.95, 1249 testing right-tailed H_a: sigma > 25 dollars) and fish counts across 15 twenty-gallon aquariums (11, 10, 9, 10, 10, 11, 11, 10, 12, 9, 7, 9, 11, 10, 11 testing two-tailed H_a: sigma != 2). Replace the code in that chunk so that it computes n, sample_sd, df, chisq, and p_value (using twice the smaller tail probability for the two-tailed test). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: contingency-tables-and-single-variance-tests-8-answer
+#| echo: true
+prices <- c(1299, 1229.99, 1193.08, 1279, 1224.95, 1229.99, 1269.95, 1249)
+tanks <- c(11, 10, 9, 10, 10, 11, 11, 10, 12, 9, 7, 9, 11, 10, 11)
+
+tibble(
+  study = c("Computer prices (right-tailed)", "Aquarium fish counts (two-tailed)"),
+  n = c(length(prices), length(tanks)),
+  sample_sd = c(sd(prices), sd(tanks)),
+  sigma0 = c(25, 2)
+) |>
+  mutate(
+    df = n - 1,
+    chisq = df * sample_sd^2 / sigma0^2,
+    p_value = c(
+      pchisq(chisq[1], df = df[1], lower.tail = FALSE),
+      2 * min(pchisq(chisq[2], df = df[2]), pchisq(chisq[2], df = df[2], lower.tail = FALSE))
+    )
+  )
+```
+
+###
+
+Even though the `8` store prices have `sample_sd = 34.3` (`\$34.29` vs `\$25`), `df = 7` leaves $\chi^2 = 13.2$ short of 5% significance (`p_value = 0.0681`), whereas `15` aquariums with `sample_sd = 1.22` (`df = 14`, $\chi^2 = 5.23$) reject $\sigma = 2$ two-sided (`p_value = 0.0354`) because tank counts vary much less than claimed.
+
+### Exercise 9
+
+Plot the null $\chi^2_{24}$ density curve from `x = 0` to `x = 55` for the post office waiting-time variance test (`df = 24`), adding vertical dashed lines at the observed left-tail test statistic (`5.67`) and the null distribution mean (`24`). Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: contingency-tables-and-single-variance-tests-9
+#| echo: false
+learnr2::question(
+  "Plot the null chi-square density curve on 24 degrees of freedom from x = 0 to x = 55 for the post office waiting-time variance test (df = 24), adding vertical dashed lines at the observed left-tail test statistic (5.67) and the null distribution mean (24). Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: contingency-tables-and-single-variance-tests-9-answer
+#| echo: true
+#| fig-alt: "Density plot of the chi-square distribution with 24 degrees of freedom over x from 0 to 55, peaking near x = 22 with a dashed gray line at the null mean of 24. A dashed red vertical line at the observed test statistic x = 5.67 sits far out in the extreme left tail where cumulative probability is 0.000042."
+tibble(x = seq(0, 55, length.out = 400)) |>
+  mutate(density = dchisq(x, df = 24)) |>
+  ggplot(aes(x = x, y = density)) +
+  geom_line(linewidth = 1, color = "#2C3E50") +
+  geom_vline(xintercept = 24, linetype = "dashed", color = "gray45") +
+  geom_vline(xintercept = 5.67, linetype = "dashed", color = "#C0392B", linewidth = 0.9) +
+  labs(
+    title = "Post Office Single-Line Variance Test on Chi-Square (df = 24)",
+    subtitle = "Observed statistic 5.67 (red) lies far in the left tail below null mean 24 (gray)",
+    x = "Chi-square statistic ((n - 1) * s^2 / sigma0^2)",
+    y = "Probability density"
+  ) +
+  theme_minimal()
+```
+
+###
+
+Because $(n - 1)s^2 / \sigma_0^2$ equals `df` when $s = \sigma_0$, values near `24` support the historical `7.2`-minute standard deviation, whereas `5.67` sits so deep in the left tail that almost no density remains to its left (`p = 0.0000421`).
+
+### Exercise 10
+
+Summarize all three categorical chi-square applications from Chapter 11 side by side in one comparison table (`test_type`, `study`, `statistic`, `df`, `p_value`) covering the streaming goodness-of-fit test, the volunteer-hours test of independence, and the college living-arrangements test for homogeneity. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: contingency-tables-and-single-variance-tests-10
+#| echo: false
+learnr2::question(
+  "Summarize all three categorical chi-square applications from Chapter 11 side by side in one comparison table (test_type, study, statistic, df, p_value) covering the streaming goodness-of-fit test, the volunteer-hours test of independence, and the college living-arrangements test for homogeneity. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: contingency-tables-and-single-variance-tests-10-answer
+#| echo: true
+vol_mat <- rbind(c(111, 96, 48), c(96, 133, 61), c(91, 150, 53))
+liv_mat <- rbind(c(72, 84, 49, 45), c(91, 86, 88, 35))
+
+bind_rows(
+  tidy(chisq.test(c(66, 119, 340, 60, 15), p = c(0.10, 0.16, 0.55, 0.11, 0.08))) |>
+    mutate(test_type = "Goodness-of-fit", study = "Far Western streaming"),
+  tidy(chisq.test(vol_mat, correct = FALSE)) |>
+    mutate(test_type = "Independence", study = "Volunteer hours by type"),
+  tidy(chisq.test(liv_mat, correct = FALSE)) |>
+    mutate(test_type = "Homogeneity", study = "College living arrangements")
+) |>
+  select(test_type, study, statistic, df = parameter, p_value = p.value)
+```
+
+###
+
+All three categorical tests sum $(O - E)^2 / E$ in the right tail and require expected counts of at least `5`, differing only in study design: one sample vs known proportions (`df = 4`), two factors in one sample (`df = 4`), or one factor across separate populations (`df = 3`).
+
+### Exercise 11
+
+Create a polished side-by-side bar chart comparing the conditional living-arrangement percentages of college `"Men"` (`n = 250`) and `"Women"` (`n = 300`) across `"Dormitory"`, `"Apartment"`, `"With Parents"`, and `"Other"`, with percentage axis labels, a clear title highlighting the largest housing gap, a subtitle reporting the homogeneity test, and a source caption. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: contingency-tables-and-single-variance-tests-11
+#| echo: false
+learnr2::question(
+  "Create a polished side-by-side bar chart comparing the conditional living-arrangement percentages of college \"Men\" (n = 250) and \"Women\" (n = 300) across \"Dormitory\", \"Apartment\", \"With Parents\", and \"Other\", with percentage axis labels, a clear title highlighting the largest housing gap, a subtitle reporting the homogeneity test, and a source caption. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: contingency-tables-and-single-variance-tests-11-answer
+#| echo: true
+#| fig-alt: "Side-by-side bar chart comparing the percentage of college men (n = 250) and college women (n = 300) living in a Dormitory, Apartment, With Parents, or Other housing. Women are substantially more likely to live With Parents (29.3% vs 19.6%), while men have higher shares in Apartment (33.6% vs 28.7%) and Other arrangements (18.0% vs 11.7%)."
+tribble(
+  ~group, ~Dormitory, ~Apartment, ~`With Parents`, ~Other,
+  "Men (n = 250)", 72, 84, 49, 45,
+  "Women (n = 300)", 91, 86, 88, 35
+) |>
+  pivot_longer(-group, names_to = "arrangement", values_to = "count") |>
+  mutate(
+    share = count / sum(count),
+    .by = group
+  ) |>
+  mutate(
+    arrangement = factor(
+      arrangement,
+      levels = c("Apartment", "Dormitory", "With Parents", "Other")
+    )
+  ) |>
+  ggplot(aes(x = arrangement, y = share, fill = group)) +
+  geom_col(position = position_dodge(width = 0.75), width = 0.68) +
+  scale_y_continuous(labels = label_percent(accuracy = 1)) +
+  scale_fill_manual(values = c("#59A14F", "#B07AA1")) +
+  labs(
+    title = "College Women Live With Parents More Often Than College Men",
+    subtitle = "Chi-square test for homogeneity: X-squared = 10.13, df = 3, p = 0.0175",
+    x = "Student living arrangement",
+    y = "Percentage within gender",
+    fill = NULL,
+    caption = "Source: OpenStax Introductory Statistics (2e), Chapter 11."
+  ) +
+  theme_minimal() +
+  theme(legend.position = "top")
+```
+
+###
+
+Plotting within-group percentages complements the omnibus homogeneity test: while $\chi^2 = 10.13$ (`p = 0.0175`) establishes that the two populations differ overall, the chart shows that living `"With Parents"` (`29.3%` vs `19.6%`) drives most of that separation.
+
+### Exercise 12
+
+Commit your changes to `analysis.qmd` and push to GitHub using a commit message such as:
+
+```default
+Complete contingency tables and single-variance tests
+```
+
+In the bash Terminal, run `git log --oneline -3`. CP/CR.
+
+```{r}
+#| label: contingency-tables-and-single-variance-tests-12
+#| echo: false
+learnr2::question(
+  "Commit your changes to analysis.qmd and push to GitHub using a commit message such as: Complete contingency tables and single-variance tests In the bash Terminal, run git log --oneline -3. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+9f42a18 Complete contingency tables and single-variance tests
+c81d4e2 Complete chi-square curves and goodness-of-fit section
+7a20b91 Load tidyverse, broom, and scales in analysis.qmd
+```
+
+###
+
+Whether testing categorical distributions or normal population variance, checking model conditions—expected cell counts of at least `5` for contingency tables and underlying normality for $(n - 1)s^2 / \sigma_0^2$—is essential before trusting chi-square tail areas.
+
+## Summary
+
+This tutorial covered [Chapter 11: The Chi-Square Distribution](https://openstax.org/books/introductory-statistics-2e/pages/11-introduction) from [*Introductory Statistics*](https://openstax.org/details/books/introductory-statistics-2e) (2nd edition) by Barbara Illowsky and Susan Dean. You have learned how degrees of freedom govern the mean, standard deviation, and skewness of $\chi^2_{df}$, how to check the minimum-expected-count rule and collapse sparse categories, how to conduct and distinguish goodness-of-fit, independence, and homogeneity tests in R, and how to test one- and two-sided claims about a single normal variance.
+
+For deeper coverage of contingency-table modeling, standardized residuals, and log-linear models, see Alan Agresti's [*An Introduction to Categorical Data Analysis*](https://alanagresti.com/books/) and the [**infer** package guide to chi-square tests](https://infer.tidymodels.org/articles/chisq_test.html).
+
+Many sentences in this tutorial come from the chapter, used under the book's [CC BY-NC-SA 4.0 license](https://creativecommons.org/licenses/by-nc-sa/4.0/).
+
+### Exercise 1
+
+Render one last time. Commit and push.
+
+Open your repo on GitHub, click `analysis.qmd`, and paste the URL of that page below.
+
+```{r}
+#| label: summary-1
+#| echo: false
+learnr2::question(
+  "Render one last time. Commit and push. Open your repo on GitHub, click analysis.qmd, and paste the URL of that page below.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+Your answer should look like `https://github.com/your-github-username/chi-square-distribution/blob/main/analysis.qmd`.
+
+###
+
+Storing your data tables, expected-count checks, and test outputs directly in `analysis.qmd` lets any reader reproduce every chi-square statistic and p-value without re-entering numbers into calculator matrices.
+
+### Exercise 2
+
+Publish your analysis to GitHub Pages. In a bash Terminal, run:
+
+```bash
+quarto publish gh-pages analysis.qmd
+```
+
+Paste the URL of your published page.
+
+```{r}
+#| label: summary-2
+#| echo: false
+learnr2::question(
+  "Publish your analysis to GitHub Pages. In a bash Terminal, run: quarto publish gh-pages analysis.qmd Paste the URL of your published page.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+Your answer should look like `https://your-github-username.github.io/chi-square-distribution/`.
+
+###
+
+In the next chapters, ratios of two independent chi-square variables scaled by their degrees of freedom form the $F$ distribution used in linear regression and one-way analysis of variance.
+
+## Your Answers
+
+```{r}
+#| label: your-answers-1
+#| echo: false
+learnr2::question(
+  "How many minutes, approximately, did it take you to complete this
+  tutorial? For example, an hour and a half would be 90 minutes.",
+  type = "reflection_editable",
+  validate = "integer"
+)
+```
+
+```{r}
+#| label: your-answers-2
+#| echo: false
+learnr2::download_answers_button(filename_prefix = "chi-square-distribution")
+```

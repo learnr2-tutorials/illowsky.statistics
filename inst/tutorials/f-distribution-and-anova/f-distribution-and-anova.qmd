@@ -1,0 +1,1269 @@
+---
+title: "F Distribution and One-Way ANOVA"
+subtitle: "Variance decomposition, one-way ANOVA F-tests, F-distribution properties, and tests of two variances."
+format: live-html
+engine: knitr
+toc: true
+toc-depth: 2
+learnr2:
+  ordering: 13
+---
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+```{r}
+#| label: setup
+#| include: false
+knitr::opts_chunk$set(out.width = "90%")
+library(tidyverse)
+library(broom)
+```
+
+## Student Information
+
+```{r}
+#| label: student-information-1
+#| echo: false
+learnr2::student_info()
+```
+
+## Introduction
+
+This tutorial covers [Chapter 13: F Distribution and One-Way ANOVA](https://openstax.org/books/introductory-statistics-2e/pages/13-introduction) from [*Introductory Statistics*](https://openstax.org/details/books/introductory-statistics-2e) (2nd edition) by Barbara Illowsky and Susan Dean. You will learn how to decompose between-group and within-group variation for one-way analysis of variance, evaluate right-skewed $F$ distributions across numerator and denominator degrees of freedom, and conduct hypothesis tests comparing two population variances.
+
+### Exercise 1
+
+You should be doing this tutorial in a repo named `f-distribution-and-anova`. If you are not, create one and then connect to it.
+
+Create a new file, `analysis.qmd`, with the title `"F Distribution and One-Way ANOVA"` and your name as the author. In a bash Terminal, render it:
+
+```bash
+quarto render analysis.qmd
+```
+
+Open `analysis.html` with Live Server (right-click it in the Explorer → **Open with Live Server**) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to "Render" when we want you to take these steps.
+
+Create a `.gitignore` with `analysis_files` followed by a blank line. Commit and push. Use AI however you like.
+
+If `show_file()` fails, it is probably because you have not yet loaded `library(learnr2)` in the R Terminal.
+
+In the R Terminal, run `show_file(".gitignore")`. CP/CR.
+
+```{r}
+#| label: introduction-1
+#| echo: false
+learnr2::question(
+  "You should be doing this tutorial in a repo named f-distribution-and-anova. If you are not, create one and then connect to it. Create a new file, analysis.qmd, with the title \"F Distribution and One-Way ANOVA\" and your name as the author. In a bash Terminal, render it: quarto render analysis.qmd Open analysis.html with Live Server (right-click it in the Explorer → Open with Live Server) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to \"Render\" when we want you to take these steps. Create a .gitignore with analysis_files followed by a blank line. Commit and push. Use AI however you like. If show_file() fails, it is probably because you have not yet loaded library(learnr2) in the R Terminal. In the R Terminal, run show_file(\".gitignore\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+analysis_files
+```
+
+###
+
+One-way analysis of variance tests whether $k \ge 3$ population means $\mu_1, \mu_2, \dots, \mu_k$ are all equal against the alternative that at least one pair differs ($\mu_i \neq \mu_j$). Rather than comparing pairs one at a time, ANOVA compares variation *between* group means to variation *within* groups using a single right-tailed $F$-ratio.
+
+### Exercise 2
+
+Add a chunk to `analysis.qmd` that loads **[tidyverse](https://www.tidyverse.org/)** and **[broom](https://broom.tidymodels.org/)**, with `#| message: false` so startup messages stay out of the rendered page. Add `execute: echo: false` to the YAML header. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: introduction-2
+#| echo: false
+learnr2::question(
+  "Add a chunk to analysis.qmd that loads tidyverse and broom, with #| message: false so startup messages stay out of the rendered page. Add execute: echo: false to the YAML header. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+#| message: false
+library(tidyverse)
+library(broom)
+```
+
+###
+
+Base R fits one-way ANOVA models with `aov()` and two-sample variance ratios with `var.test()`, while **broom** converts both model outputs into clean tibbles with `tidy()`.
+
+## One-way ANOVA and variance decomposition
+
+A one-way ANOVA requires five conditions: normal populations, independent random samples, equal population standard deviations, a categorical factor, and a numerical response. When $H_0: \mu_1 = \dots = \mu_k$ holds, the between-group mean square $MS_{\text{between}} = SS_{\text{between}} / (k - 1)$ and within-group mean square $MS_{\text{within}} = SS_{\text{within}} / (n - k)$ both estimate the common variance $\sigma^2$, so their ratio $F = MS_{\text{between}} / MS_{\text{within}}$ follows $F_{k - 1, n - k}$ near `1`.
+
+### Exercise 1
+
+Section 13.2 notes that running separate pairwise $t$-tests across $k$ groups inflates the chance of a Type I error. Add a chunk to `analysis.qmd` that, with random seed `1`, simulates `2,000` null experiments of `5` groups (`10` standard normal observations per group, where all population means equal `0`) and computes `anova_fwer` (the proportion of experiments where the one-way ANOVA $F$-test rejects at $\alpha = 0.05$) alongside `pairwise_fwer` (the proportion where at least one of the 10 unadjusted two-sample pooled $t$-tests rejects at $\alpha = 0.05$). Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: one-way-anova-and-variance-decomposition-1
+#| echo: false
+learnr2::question(
+  "Section 13.2 notes that running separate pairwise t-tests across k groups inflates the chance of a Type I error. Add a chunk to analysis.qmd that, with random seed 1, simulates 2,000 null experiments of 5 groups (10 standard normal observations per group, where all population means equal 0) and computes anova_fwer (the proportion of experiments where the one-way ANOVA F-test rejects at alpha = 0.05) alongside pairwise_fwer (the proportion where at least one of the 10 unadjusted two-sample pooled t-tests rejects at alpha = 0.05). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: one-way-anova-and-variance-decomposition-1-answer
+#| echo: true
+set.seed(1)
+replicate(2000, {
+  x <- matrix(rnorm(50), nrow = 10, ncol = 5)
+  means <- colMeans(x)
+  vars <- apply(x, 2, var)
+  p_anova <- pf(10 * var(means) / mean(vars), df1 = 4, df2 = 45, lower.tail = FALSE)
+  t_mat <- abs(outer(means, means, "-") / sqrt(outer(vars, vars, "+") / 10))
+  p_pair <- 2 * pt(max(t_mat[upper.tri(t_mat)]), df = 18, lower.tail = FALSE)
+  c(anova_reject = p_anova < 0.05, pairwise_reject = p_pair < 0.05)
+}) |>
+  t() |>
+  as_tibble() |>
+  summarize(
+    anova_fwer = mean(anova_reject),
+    pairwise_fwer = mean(pairwise_reject)
+  )
+```
+
+###
+
+When all five group means are genuinely identical, a single one-way ANOVA rejects in `4.75%` of simulations (matching the nominal `5%` level), whereas hunting across all 10 unadjusted pairwise $t$-tests produces a false positive `28.2%` of the time.
+
+### Exercise 2
+
+Examine the unbalanced weight-loss study from Section 13.2, which recorded weight losses for `"Plan 1"` (`5, 4.5, 4, 3`), `"Plan 2"` (`3.5, 7, 4.5`), and `"Plan 3"` (`8, 4, 3.5`). Replace the code in that chunk so that it builds this 10-row tibble and computes total sample size `n`, group count `k`, `ss_between`, `ss_within`, `ss_total`, `df_between`, `df_within`, `ms_between`, `ms_within`, `f_stat`, and the upper-tail `p_value` from $F_{k - 1, n - k}$. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: one-way-anova-and-variance-decomposition-2
+#| echo: false
+learnr2::question(
+  "Examine the unbalanced weight-loss study from Section 13.2, which recorded weight losses for \"Plan 1\" (5, 4.5, 4, 3), \"Plan 2\" (3.5, 7, 4.5), and \"Plan 3\" (8, 4, 3.5). Replace the code in that chunk so that it builds this 10-row tibble and computes total sample size n, group count k, ss_between, ss_within, ss_total, df_between, df_within, ms_between, ms_within, f_stat, and the upper-tail p_value from F with k - 1 and n - k degrees of freedom. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: one-way-anova-and-variance-decomposition-2-answer
+#| echo: true
+tibble(
+  plan = c(rep("Plan 1", 4), rep("Plan 2", 3), rep("Plan 3", 3)),
+  weight_loss = c(5, 4.5, 4, 3, 3.5, 7, 4.5, 8, 4, 3.5)
+) |>
+  mutate(grand_mean = mean(weight_loss)) |>
+  mutate(group_mean = mean(weight_loss), .by = plan) |>
+  summarize(
+    n = n(),
+    k = n_distinct(plan),
+    ss_between = sum((group_mean - grand_mean)^2),
+    ss_within = sum((weight_loss - group_mean)^2),
+    ss_total = sum((weight_loss - grand_mean)^2),
+    df_between = k - 1,
+    df_within = n - k,
+    ms_between = ss_between / df_between,
+    ms_within = ss_within / df_within,
+    f_stat = ms_between / ms_within,
+    p_value = pf(f_stat, df1 = df_between, df2 = df_within, lower.tail = FALSE)
+  )
+```
+
+###
+
+Total variation (`23.1`) splits cleanly into `ss_between = 2.25` ($df = 2$, `ms_between = 1.12`) and `ss_within = 20.9` ($df = 7$, `ms_within = 2.98`), giving $F = 0.377$ and $p = 0.699$—far too small to distinguish the three diet plans from within-group noise.
+
+### Exercise 3
+
+When every group has the same sample size $n_g$ (a *balanced design*), Section 13.2 shows that $MS_{\text{between}} = n_g s_{\bar{x}}^2$ and $MS_{\text{within}} = s_{\text{pooled}}^2$, the simple mean of the group variances. Replace the code in that chunk so that it enters the fourth-grade bean-plant heights (in inches) from Section 13.3—`"Tommy"` (`24, 21, 23, 30, 23`), `"Tara"` (`25, 31, 23, 20, 28`), and `"Nick"` (`23, 27, 22, 30, 20`)—computes each student's mean and variance, and uses the balanced shortcut to find `var_of_means`, `ms_between`, `ms_within`, `f_stat`, and `p_value` on $F_{2, 12}$. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: one-way-anova-and-variance-decomposition-3
+#| echo: false
+learnr2::question(
+  "When every group has the same sample size n_g (a balanced design), Section 13.2 shows that MS_between = n_g * s_xbar^2 and MS_within = s_pooled^2, the simple mean of the group variances. Replace the code in that chunk so that it enters the fourth-grade bean-plant heights (in inches) from Section 13.3—\"Tommy\" (24, 21, 23, 30, 23), \"Tara\" (25, 31, 23, 20, 28), and \"Nick\" (23, 27, 22, 30, 20)—computes each student's mean and variance, and uses the balanced shortcut to find var_of_means, ms_between, ms_within, f_stat, and p_value on F with 2 and 12 degrees of freedom. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: one-way-anova-and-variance-decomposition-3-answer
+#| echo: true
+tibble(
+  student = rep(c("Tommy", "Tara", "Nick"), each = 5),
+  height_in = c(24, 21, 23, 30, 23, 25, 31, 23, 20, 28, 23, 27, 22, 30, 20)
+) |>
+  summarize(
+    n_group = n(),
+    mean_in = mean(height_in),
+    var_in = var(height_in),
+    .by = student
+  ) |>
+  summarize(
+    n_per_group = first(n_group),
+    var_of_means = var(mean_in),
+    ms_between = n_per_group * var_of_means,
+    ms_within = mean(var_in),
+    f_stat = ms_between / ms_within,
+    p_value = pf(f_stat, df1 = 2, df2 = 12, lower.tail = FALSE)
+  )
+```
+
+###
+
+The three group means (`24.2`, `25.4`, and `24.4` inches) have variance `0.413`, so `ms_between = 5 * 0.413 = 2.07` against `ms_within = 15.4`, producing $F = 0.134$ ($p = 0.876$) and failing to reject equal mean plant height at $\alpha = 0.03$.
+
+### Exercise 4
+
+Turn to the Marist College slicing-tomato experiment from Sections 13.2 and 13.3, where 15 tomato plants (3 per treatment) grew under five soil covers: `"Bare"` (`2625, 2997, 4915`), `"Ground Cover"` (`5348, 5682, 5482`), `"Plastic"` (`6583, 8560, 3830`), `"Straw"` (`7285, 6897, 9230`), and `"Compost"` (`6277, 7818, 8677`). Replace the code in that chunk so that it builds this 15-row tibble and computes `n`, `mean_grams`, `sd_grams`, and `var_grams` for each `mulch` treatment. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: one-way-anova-and-variance-decomposition-4
+#| echo: false
+learnr2::question(
+  "Turn to the Marist College slicing-tomato experiment from Sections 13.2 and 13.3, where 15 tomato plants (3 per treatment) grew under five soil covers: \"Bare\" (2625, 2997, 4915), \"Ground Cover\" (5348, 5682, 5482), \"Plastic\" (6583, 8560, 3830), \"Straw\" (7285, 6897, 9230), and \"Compost\" (6277, 7818, 8677). Replace the code in that chunk so that it builds this 15-row tibble and computes n, mean_grams, sd_grams, and var_grams for each mulch treatment. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: one-way-anova-and-variance-decomposition-4-answer
+#| echo: true
+tibble(
+  mulch = rep(c("Bare", "Ground Cover", "Plastic", "Straw", "Compost"), each = 3),
+  grams = c(
+    2625, 2997, 4915,
+    5348, 5682, 5482,
+    6583, 8560, 3830,
+    7285, 6897, 9230,
+    6277, 7818, 8677
+  )
+) |>
+  summarize(
+    n = n(),
+    mean_grams = mean(grams),
+    sd_grams = sd(grams),
+    var_grams = var(grams),
+    .by = mulch
+  )
+```
+
+###
+
+Mean tomato yield more than doubles from `"Bare"` soil (`3,512` grams) to `"Compost"` (`7,591` grams) and `"Straw"` (`7,804` grams), though with only `3` plants per group the sample standard deviations range widely from `168` grams (`"Ground Cover"`) to `2,376` grams (`"Plastic"`).
+
+### Exercise 5
+
+Fit a one-way ANOVA of `grams` on `mulch` for the 15 Marist College tomato plants and tidy the ANOVA table with **broom**. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: one-way-anova-and-variance-decomposition-5
+#| echo: false
+learnr2::question(
+  "Fit a one-way ANOVA of grams on mulch for the 15 Marist College tomato plants and tidy the ANOVA table with broom. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: one-way-anova-and-variance-decomposition-5-answer
+#| echo: true
+tibble(
+  mulch = rep(c("Bare", "Ground Cover", "Plastic", "Straw", "Compost"), each = 3),
+  grams = c(
+    2625, 2997, 4915,
+    5348, 5682, 5482,
+    6583, 8560, 3830,
+    7285, 6897, 9230,
+    6277, 7818, 8677
+  )
+) |>
+  aov(grams ~ mulch, data = _) |>
+  tidy()
+```
+
+###
+
+Between-mulch variation (`sumsq = 36,648,561` on $df = 4$, `meansq = 9,162,140`) is `4.48` times larger than residual plant-to-plant variation (`sumsq = 20,446,726` on $df = 10$, `meansq = 2,044,673`), yielding $p = 0.0248 < 0.05$ and rejecting equal mean tomato yields across the five soil covers.
+
+### Exercise 6
+
+Archaeologists analyzed the silver content (in percent) of 27 Byzantine coins minted in Cyprus across four coinages of King Manuel I Komnenus (1145–1180 AD), reported in Section 13.4 from Hand et al. (1994): `"First"` (`5.9, 6.8, 6.4, 7.0, 6.6, 7.7, 7.2, 6.9, 6.2`), `"Second"` (`6.9, 9.0, 6.6, 8.1, 9.3, 9.2, 8.6`), `"Third"` (`4.9, 5.5, 4.6, 4.5`), and `"Fourth"` (`5.3, 5.6, 5.5, 5.1, 6.2, 5.8, 5.8`). Replace the code in that chunk so that it fits a one-way ANOVA of `silver_pct` on `coinage` for this unbalanced 27-coin dataset and tidies the ANOVA table. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: one-way-anova-and-variance-decomposition-6
+#| echo: false
+learnr2::question(
+  "Archaeologists analyzed the silver content (in percent) of 27 Byzantine coins minted in Cyprus across four coinages of King Manuel I Komnenus (1145–1180 AD), reported in Section 13.4 from Hand et al. (1994): \"First\" (5.9, 6.8, 6.4, 7.0, 6.6, 7.7, 7.2, 6.9, 6.2), \"Second\" (6.9, 9.0, 6.6, 8.1, 9.3, 9.2, 8.6), \"Third\" (4.9, 5.5, 4.6, 4.5), and \"Fourth\" (5.3, 5.6, 5.5, 5.1, 6.2, 5.8, 5.8). Replace the code in that chunk so that it fits a one-way ANOVA of silver_pct on coinage for this unbalanced 27-coin dataset and tidies the ANOVA table. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: one-way-anova-and-variance-decomposition-6-answer
+#| echo: true
+tibble(
+  coinage = c(
+    rep("First", 9),
+    rep("Second", 7),
+    rep("Third", 4),
+    rep("Fourth", 7)
+  ),
+  silver_pct = c(
+    5.9, 6.8, 6.4, 7.0, 6.6, 7.7, 7.2, 6.9, 6.2,
+    6.9, 9.0, 6.6, 8.1, 9.3, 9.2, 8.6,
+    4.9, 5.5, 4.6, 4.5,
+    5.3, 5.6, 5.5, 5.1, 6.2, 5.8, 5.8
+  )
+) |>
+  aov(silver_pct ~ coinage, data = _) |>
+  tidy()
+```
+
+###
+
+With $MS_{\text{between}} = 12.6$ ($df = 3$) against $MS_{\text{within}} = 0.479$ ($df = 23$), $F = 26.3$ ($p = 1.31 \times 10^{-7}$) gives overwhelming evidence that silver purity shifted sharply across Manuel I's reign as later issues debased the coinage from roughly `7%–8%` silver down to `5%`.
+
+### Exercise 7
+
+Examine Section 13.3's genetics experiment on fruit-fly fecundity (Hand et al., 1994), which recorded average daily eggs laid over the first 14 days of life for 75 female fruit flies (25 per strain):
+- `"RS"` (bred for DDT resistance): `12.8, 21.6, 14.8, 23.1, 34.6, 19.7, 22.6, 29.6, 16.4, 20.3, 29.3, 14.9, 27.3, 22.4, 27.5, 20.3, 38.7, 26.4, 23.7, 26.1, 29.5, 38.6, 44.4, 23.2, 23.6`
+- `"SS"` (bred for DDT susceptibility): `38.4, 32.9, 48.5, 20.9, 11.6, 22.3, 30.2, 33.4, 26.7, 39.0, 12.8, 14.6, 12.2, 23.1, 29.4, 16.0, 20.1, 23.3, 22.9, 22.5, 15.1, 31.0, 16.9, 16.1, 10.8`
+- `"NS"` (non-selected control): `35.4, 27.4, 19.3, 41.8, 20.3, 37.6, 36.9, 37.3, 28.2, 23.4, 33.7, 29.2, 41.7, 22.6, 40.4, 34.4, 30.4, 14.9, 51.8, 33.8, 37.9, 29.5, 42.4, 36.6, 47.4`
+
+Replace the code in that chunk so that it constructs this 75-row tibble (`strain` and `eggs`) and computes `n`, `mean_eggs`, `sd_eggs`, standard error `se_eggs`, and 95% $t$-confidence interval bounds (`lower_95` and `upper_95`) for each `strain`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: one-way-anova-and-variance-decomposition-7
+#| echo: false
+learnr2::question(
+  "Examine Section 13.3's genetics experiment on fruit-fly fecundity (Hand et al., 1994), which recorded average daily eggs laid over the first 14 days of life for 75 female fruit flies (25 per strain): \"RS\" (12.8, 21.6, 14.8, 23.1, 34.6, 19.7, 22.6, 29.6, 16.4, 20.3, 29.3, 14.9, 27.3, 22.4, 27.5, 20.3, 38.7, 26.4, 23.7, 26.1, 29.5, 38.6, 44.4, 23.2, 23.6), \"SS\" (38.4, 32.9, 48.5, 20.9, 11.6, 22.3, 30.2, 33.4, 26.7, 39.0, 12.8, 14.6, 12.2, 23.1, 29.4, 16.0, 20.1, 23.3, 22.9, 22.5, 15.1, 31.0, 16.9, 16.1, 10.8), and \"NS\" (35.4, 27.4, 19.3, 41.8, 20.3, 37.6, 36.9, 37.3, 28.2, 23.4, 33.7, 29.2, 41.7, 22.6, 40.4, 34.4, 30.4, 14.9, 51.8, 33.8, 37.9, 29.5, 42.4, 36.6, 47.4). Replace the code in that chunk so that it constructs this 75-row tibble (strain and eggs) and computes n, mean_eggs, sd_eggs, standard error se_eggs, and 95% t-confidence interval bounds (lower_95 and upper_95) for each strain. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: one-way-anova-and-variance-decomposition-7-answer
+#| echo: true
+tibble(
+  strain = rep(c("RS", "SS", "NS"), each = 25),
+  eggs = c(
+    12.8, 21.6, 14.8, 23.1, 34.6, 19.7, 22.6, 29.6, 16.4, 20.3,
+    29.3, 14.9, 27.3, 22.4, 27.5, 20.3, 38.7, 26.4, 23.7, 26.1,
+    29.5, 38.6, 44.4, 23.2, 23.6,
+    38.4, 32.9, 48.5, 20.9, 11.6, 22.3, 30.2, 33.4, 26.7, 39.0,
+    12.8, 14.6, 12.2, 23.1, 29.4, 16.0, 20.1, 23.3, 22.9, 22.5,
+    15.1, 31.0, 16.9, 16.1, 10.8,
+    35.4, 27.4, 19.3, 41.8, 20.3, 37.6, 36.9, 37.3, 28.2, 23.4,
+    33.7, 29.2, 41.7, 22.6, 40.4, 34.4, 30.4, 14.9, 51.8, 33.8,
+    37.9, 29.5, 42.4, 36.6, 47.4
+  )
+) |>
+  summarize(
+    n = n(),
+    mean_eggs = mean(eggs),
+    sd_eggs = sd(eggs),
+    se_eggs = sd_eggs / sqrt(n),
+    lower_95 = mean_eggs - qt(0.975, df = n - 1) * se_eggs,
+    upper_95 = mean_eggs + qt(0.975, df = n - 1) * se_eggs,
+    .by = strain
+  )
+```
+
+###
+
+Within-strain standard deviations sit close together (`7.77`, `9.77`, and `8.94` eggs per day), satisfying the equal-variance condition, while the control `"NS"` 95% confidence interval (`29.7` to `37.1`) does not even overlap the intervals for `"RS"` (`22.0` to `28.5`) or `"SS"` (`19.6` to `27.7`).
+
+### Exercise 8
+
+Fit a one-way ANOVA of `eggs` on `strain` for the 75 fruit flies to test equality of mean daily egg production at the $\alpha = 0.01$ significance level, and tidy the result. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: one-way-anova-and-variance-decomposition-8
+#| echo: false
+learnr2::question(
+  "Fit a one-way ANOVA of eggs on strain for the 75 fruit flies to test equality of mean daily egg production at the alpha = 0.01 significance level, and tidy the result. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: one-way-anova-and-variance-decomposition-8-answer
+#| echo: true
+tibble(
+  strain = rep(c("RS", "SS", "NS"), each = 25),
+  eggs = c(
+    12.8, 21.6, 14.8, 23.1, 34.6, 19.7, 22.6, 29.6, 16.4, 20.3,
+    29.3, 14.9, 27.3, 22.4, 27.5, 20.3, 38.7, 26.4, 23.7, 26.1,
+    29.5, 38.6, 44.4, 23.2, 23.6,
+    38.4, 32.9, 48.5, 20.9, 11.6, 22.3, 30.2, 33.4, 26.7, 39.0,
+    12.8, 14.6, 12.2, 23.1, 29.4, 16.0, 20.1, 23.3, 22.9, 22.5,
+    15.1, 31.0, 16.9, 16.1, 10.8,
+    35.4, 27.4, 19.3, 41.8, 20.3, 37.6, 36.9, 37.3, 28.2, 23.4,
+    33.7, 29.2, 41.7, 22.6, 40.4, 34.4, 30.4, 14.9, 51.8, 33.8,
+    37.9, 29.5, 42.4, 36.6, 47.4
+  )
+) |>
+  aov(eggs ~ strain, data = _) |>
+  tidy()
+```
+
+###
+
+On $df = (2, 72)$, $MS_{\text{between}} = 681$ divided by $MS_{\text{within}} = 78.6$ gives $F = 8.67$ and $p = 0.000424 < 0.01$, rejecting the null hypothesis of equal fecundity across the three fruit-fly lines.
+
+### Exercise 9
+
+Rejecting $H_0$ in a one-way ANOVA shows that *at least two* means differ, not *which* pairs differ. Replace the code in that chunk so that it runs Welch two-sample $t$-tests across all three fruit-fly pairs (`"RS vs NS"`, `"SS vs NS"`, and `"RS vs SS"`), reporting the mean difference `estimate`, `statistic`, `parameter`, unadjusted `p.value`, and Bonferroni-adjusted `p_bonf` (multiplied by `3` and capped at `1`). Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: one-way-anova-and-variance-decomposition-9
+#| echo: false
+learnr2::question(
+  "Rejecting H_0 in a one-way ANOVA shows that at least two means differ, not which pairs differ. Replace the code in that chunk so that it runs Welch two-sample t-tests across all three fruit-fly pairs (\"RS vs NS\", \"SS vs NS\", and \"RS vs SS\"), reporting the mean difference estimate, statistic, parameter, unadjusted p.value, and Bonferroni-adjusted p_bonf (multiplied by 3 and capped at 1). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: one-way-anova-and-variance-decomposition-9-answer
+#| echo: true
+flies <- tibble(
+  strain = rep(c("RS", "SS", "NS"), each = 25),
+  eggs = c(
+    12.8, 21.6, 14.8, 23.1, 34.6, 19.7, 22.6, 29.6, 16.4, 20.3,
+    29.3, 14.9, 27.3, 22.4, 27.5, 20.3, 38.7, 26.4, 23.7, 26.1,
+    29.5, 38.6, 44.4, 23.2, 23.6,
+    38.4, 32.9, 48.5, 20.9, 11.6, 22.3, 30.2, 33.4, 26.7, 39.0,
+    12.8, 14.6, 12.2, 23.1, 29.4, 16.0, 20.1, 23.3, 22.9, 22.5,
+    15.1, 31.0, 16.9, 16.1, 10.8,
+    35.4, 27.4, 19.3, 41.8, 20.3, 37.6, 36.9, 37.3, 28.2, 23.4,
+    33.7, 29.2, 41.7, 22.6, 40.4, 34.4, 30.4, 14.9, 51.8, 33.8,
+    37.9, 29.5, 42.4, 36.6, 47.4
+  )
+)
+
+tibble(
+  pair = c("RS vs NS", "SS vs NS", "RS vs SS"),
+  g1 = c("RS", "SS", "RS"),
+  g2 = c("NS", "NS", "SS")
+) |>
+  mutate(
+    res = map2(g1, g2, \(a, b) {
+      tidy(t.test(flies$eggs[flies$strain == a], flies$eggs[flies$strain == b]))
+    })
+  ) |>
+  unnest(res) |>
+  mutate(p_bonf = pmin(1, p.value * 3)) |>
+  select(pair, estimate, statistic, parameter, p.value, p_bonf)
+```
+
+###
+
+Both selectively bred lines lay significantly fewer eggs per day than the unselected `"NS"` control (`-8.12` eggs with $p = 0.00128$ for `"RS vs NS"`, and `-9.74` eggs with $p = 0.000595$ for `"SS vs NS"`, both remaining below `0.004` after Bonferroni adjustment), whereas `"RS"` and `"SS"` do not differ from each other (`+1.63` eggs, $p = 0.518$). Artificial selection in *either* direction carried a shared evolutionary cost in fecundity.
+
+### Exercise 10
+
+Replace the code in that chunk so that it plots side-by-side boxplots of daily `eggs` across the three fruit-fly `strain` groups, overlaid with individual fly observations so you can check symmetry, spread, and outliers. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: one-way-anova-and-variance-decomposition-10
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it plots side-by-side boxplots of daily eggs across the three fruit-fly strain groups, overlaid with individual fly observations so you can check symmetry, spread, and outliers. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: one-way-anova-and-variance-decomposition-10-answer
+#| echo: true
+#| fig-alt: "Boxplots with overlaid points showing daily eggs laid for 75 female fruit flies across strains NS, RS, and SS (25 flies each). The NS control group centers near 34 eggs per day, noticeably higher than RS near 24 and SS near 23, with comparable interquartile spreads of roughly 10 to 13 eggs across all three strains."
+tibble(
+  strain = rep(c("RS", "SS", "NS"), each = 25),
+  eggs = c(
+    12.8, 21.6, 14.8, 23.1, 34.6, 19.7, 22.6, 29.6, 16.4, 20.3,
+    29.3, 14.9, 27.3, 22.4, 27.5, 20.3, 38.7, 26.4, 23.7, 26.1,
+    29.5, 38.6, 44.4, 23.2, 23.6,
+    38.4, 32.9, 48.5, 20.9, 11.6, 22.3, 30.2, 33.4, 26.7, 39.0,
+    12.8, 14.6, 12.2, 23.1, 29.4, 16.0, 20.1, 23.3, 22.9, 22.5,
+    15.1, 31.0, 16.9, 16.1, 10.8,
+    35.4, 27.4, 19.3, 41.8, 20.3, 37.6, 36.9, 37.3, 28.2, 23.4,
+    33.7, 29.2, 41.7, 22.6, 40.4, 34.4, 30.4, 14.9, 51.8, 33.8,
+    37.9, 29.5, 42.4, 36.6, 47.4
+  )
+) |>
+  ggplot(aes(x = strain, y = eggs, fill = strain)) +
+  geom_boxplot(alpha = 0.5) +
+  geom_point(alpha = 0.7)
+```
+
+###
+
+All three distributions look roughly symmetric without extreme outliers and exhibit comparable vertical spread, visually confirming that the ANOVA normality and equal-variance assumptions are reasonable.
+
+### Exercise 11
+
+Polish the fruit-fly fecundity plot for publication. With random seed `1` for horizontal jitter, order the strains as `"Non-Selected Control"`, `"DDT-Resistant"`, and `"DDT-Susceptible"`, overlay jittered fly observations and diamond markers showing each strain's sample mean, hide the redundant fill legend, use a minimal theme, and add clear axis labels, a title, a subtitle reporting the one-way ANOVA result ($F = 8.67$, $p = 0.0004$) and fecundity drop under selection, and a source caption citing Hand et al. (1994) and sample size (`n = 75`). Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: one-way-anova-and-variance-decomposition-11
+#| echo: false
+learnr2::question(
+  "Polish the fruit-fly fecundity plot for publication. With random seed 1 for horizontal jitter, order the strains as \"Non-Selected Control\", \"DDT-Resistant\", and \"DDT-Susceptible\", overlay jittered fly observations and diamond markers showing each strain's sample mean, hide the redundant fill legend, use a minimal theme, and add clear axis labels, a title, a subtitle reporting the one-way ANOVA result (F = 8.67, p = 0.0004) and fecundity drop under selection, and a source caption citing Hand et al. (1994) and sample size (n = 75). Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: one-way-anova-and-variance-decomposition-11-answer
+#| echo: true
+#| fig-alt: "Boxplots with jittered observations and diamond group-mean markers comparing daily egg output across Non-Selected Control, DDT-Resistant, and DDT-Susceptible fruit-fly lines (25 females per group, n = 75). Control flies average 33.4 eggs per day compared with 25.3 for DDT-Resistant and 23.6 for DDT-Susceptible flies, visually illustrating the significant one-way ANOVA difference (F = 8.67, p = 0.0004)."
+set.seed(1)
+tibble(
+  strain = factor(
+    rep(c("DDT-Resistant", "DDT-Susceptible", "Non-Selected Control"), each = 25),
+    levels = c("Non-Selected Control", "DDT-Resistant", "DDT-Susceptible")
+  ),
+  eggs = c(
+    12.8, 21.6, 14.8, 23.1, 34.6, 19.7, 22.6, 29.6, 16.4, 20.3,
+    29.3, 14.9, 27.3, 22.4, 27.5, 20.3, 38.7, 26.4, 23.7, 26.1,
+    29.5, 38.6, 44.4, 23.2, 23.6,
+    38.4, 32.9, 48.5, 20.9, 11.6, 22.3, 30.2, 33.4, 26.7, 39.0,
+    12.8, 14.6, 12.2, 23.1, 29.4, 16.0, 20.1, 23.3, 22.9, 22.5,
+    15.1, 31.0, 16.9, 16.1, 10.8,
+    35.4, 27.4, 19.3, 41.8, 20.3, 37.6, 36.9, 37.3, 28.2, 23.4,
+    33.7, 29.2, 41.7, 22.6, 40.4, 34.4, 30.4, 14.9, 51.8, 33.8,
+    37.9, 29.5, 42.4, 36.6, 47.4
+  )
+) |>
+  ggplot(aes(x = strain, y = eggs, fill = strain)) +
+  geom_boxplot(width = 0.5, alpha = 0.45, outlier.shape = NA) +
+  geom_jitter(width = 0.14, alpha = 0.65, size = 2) +
+  stat_summary(fun = mean, geom = "point", shape = 23, size = 3.6, fill = "white", color = "black") +
+  guides(fill = "none") +
+  theme_minimal() +
+  labs(
+    title = "Daily Egg Production by Genetic Selection Line in Female Fruit Flies",
+    subtitle = "Breeding for either DDT resistance or susceptibility reduced fecundity by 8 to 10 eggs/day (ANOVA F = 8.67, p = 0.0004)",
+    x = "Fruit-Fly Selection Line",
+    y = "Eggs Laid per Day (First 14 Days)",
+    caption = "Source: Hand et al. (1994), A Handbook of Small Datasets (n = 75 flies, 25 per strain)"
+  )
+```
+
+###
+
+Placing the diamond mean markers (`33.4`, `25.3`, and `23.6` eggs per day) directly inside each boxplot mirrors Section 13.1's conceptual diagram of ANOVA: the vertical shift between the control box and the two selected boxes dwarfs the spread within each box.
+
+### Exercise 12
+
+Commit and push your work from this section with a descriptive commit message:
+
+```default
+Complete one-way ANOVA and fruit-fly fecundity analysis
+```
+
+In the bash Terminal, run `git log --oneline -3`. CP/CR.
+
+```{r}
+#| label: one-way-anova-and-variance-decomposition-12
+#| echo: false
+learnr2::question(
+  "Commit and push your work from this section with a descriptive commit message: Complete one-way ANOVA and fruit-fly fecundity analysis In the bash Terminal, run git log --oneline -3. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+a4c8d12 Complete one-way ANOVA and fruit-fly fecundity analysis
+7b2e901 Load tidyverse and broom in analysis.qmd
+1f903ca Initial commit with analysis.qmd and .gitignore
+```
+
+###
+
+Saving your polished fruit-fly visualization in `analysis.qmd` leaves the first section intact before you add a second chunk for $F$-distribution properties and two-variance hypothesis tests.
+
+## F distributions and tests of two variances
+
+Named after Ronald Fisher, an $F_{d_1, d_2}$ random variable is non-negative, right-skewed, and indexed by numerator degrees of freedom $d_1$ and denominator degrees of freedom $d_2$, with theoretical mean $d_2 / (d_2 - 2)$ whenever $d_2 > 2$. Beyond one-way ANOVA, if two independent samples of sizes $n_1$ and $n_2$ come from normal populations, the sample-variance ratio $(s_1^2 / \sigma_1^2) / (s_2^2 / \sigma_2^2)$ follows $F_{n_1 - 1, n_2 - 1}$—allowing left-tailed, right-tailed, or two-tailed tests of $H_0: \sigma_1^2 = \sigma_2^2$, though Section 13.4 warns that this variance test is fragile when normality fails.
+
+### Exercise 1
+
+Start a new chunk in `analysis.qmd` that creates a four-row summary for chapter scenarios `"Diet plans"` (`df1 = 2`, `df2 = 7`), `"Tomato mulches"` (`df1 = 4`, `df2 = 10`), `"Sorority GPAs"` (`df1 = 3`, `df2 = 16`), and `"Exam grading"` (`df1 = 29`, `df2 = 29`), computing the theoretical mean `theo_mean = df2 / (df2 - 2)`, median `median_f`, 95th percentile `crit_95`, and 99th percentile `crit_99` of each $F$ distribution. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: f-distributions-and-tests-of-two-variances-1
+#| echo: false
+learnr2::question(
+  "Start a new chunk in analysis.qmd that creates a four-row summary for chapter scenarios \"Diet plans\" (df1 = 2, df2 = 7), \"Tomato mulches\" (df1 = 4, df2 = 10), \"Sorority GPAs\" (df1 = 3, df2 = 16), and \"Exam grading\" (df1 = 29, df2 = 29), computing the theoretical mean theo_mean = df2 / (df2 - 2), median median_f, 95th percentile crit_95, and 99th percentile crit_99 of each F distribution. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: f-distributions-and-tests-of-two-variances-1-answer
+#| echo: true
+tibble(
+  scenario = c("Diet plans", "Tomato mulches", "Sorority GPAs", "Exam grading"),
+  df1 = c(2, 4, 3, 29),
+  df2 = c(7, 10, 16, 29)
+) |>
+  mutate(
+    theo_mean = df2 / (df2 - 2),
+    median_f = qf(0.50, df1 = df1, df2 = df2),
+    crit_95 = qf(0.95, df1 = df1, df2 = df2),
+    crit_99 = qf(0.99, df1 = df1, df2 = df2)
+  )
+```
+
+###
+
+Notice two consequences of right-skewness: the mean (`1.40` down to `1.07`) exceeds the median (`0.767` up to `1.000`) whenever degrees of freedom are modest, and as $(df_1, df_2)$ grow from `(2, 7)` to `(29, 29)`, the 5% upper critical value shrinks dramatically from `4.74` to `1.86`.
+
+### Exercise 2
+
+Section 13.2 notes that an $F_{1, df}$ random variable is the exact square of a Student's $t_{df}$ random variable, so one-way ANOVA generalizes the pooled two-sample $t$-test beyond two groups. Replace the code in that chunk so that it compares the `"RS"` and `"NS"` fruit-fly strains (`25` flies each) using both an equal-variance two-sample $t$-test and a one-way ANOVA, returning a one-row tibble with `t_stat`, `t_squared`, `f_stat`, `t_pvalue`, and `f_pvalue`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: f-distributions-and-tests-of-two-variances-2
+#| echo: false
+learnr2::question(
+  "Section 13.2 notes that an F random variable with 1 and df degrees of freedom is the exact square of a Student's t random variable with df degrees of freedom, so one-way ANOVA generalizes the pooled two-sample t-test beyond two groups. Replace the code in that chunk so that it compares the \"RS\" and \"NS\" fruit-fly strains (25 flies each) using both an equal-variance two-sample t-test and a one-way ANOVA, returning a one-row tibble with t_stat, t_squared, f_stat, t_pvalue, and f_pvalue. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: f-distributions-and-tests-of-two-variances-2-answer
+#| echo: true
+flies_two <- tibble(
+  strain = rep(c("RS", "NS"), each = 25),
+  eggs = c(
+    12.8, 21.6, 14.8, 23.1, 34.6, 19.7, 22.6, 29.6, 16.4, 20.3,
+    29.3, 14.9, 27.3, 22.4, 27.5, 20.3, 38.7, 26.4, 23.7, 26.1,
+    29.5, 38.6, 44.4, 23.2, 23.6,
+    35.4, 27.4, 19.3, 41.8, 20.3, 37.6, 36.9, 37.3, 28.2, 23.4,
+    33.7, 29.2, 41.7, 22.6, 40.4, 34.4, 30.4, 14.9, 51.8, 33.8,
+    37.9, 29.5, 42.4, 36.6, 47.4
+  )
+)
+
+t_res <- tidy(t.test(eggs ~ strain, data = flies_two, var.equal = TRUE))
+f_res <- tidy(aov(eggs ~ strain, data = flies_two)) |> filter(term == "strain")
+
+tibble(
+  t_stat = t_res$statistic,
+  t_squared = t_res$statistic^2,
+  f_stat = f_res$statistic,
+  t_pvalue = t_res$p.value,
+  f_pvalue = f_res$p.value
+)
+```
+
+###
+
+Squaring the pooled two-sample $t$-statistic (`3.43^2 = 11.7`) reproduces the one-way ANOVA $F$-statistic (`11.7` on $F_{1, 48}$) identically, and the two-tailed $t$ area matches the right-tailed $F$ area at $p = 0.00127$.
+
+### Exercise 3
+
+In Section 13.4's first worked example, two college math instructors each grade `30` exams (`n1 = 30`, `var1 = 52.3` and `n2 = 30`, `var2 = 89.9`) to test the left-tailed claim $H_a: \sigma_1^2 < \sigma_2^2$ at $\alpha = 0.10$. Replace the code in that chunk so that it computes `df1`, `df2`, `f_stat = var1 / var2`, the left-tailed `p_value`, the 10th-percentile critical value `crit_lower`, and `reject_h0`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: f-distributions-and-tests-of-two-variances-3
+#| echo: false
+learnr2::question(
+  "In Section 13.4's first worked example, two college math instructors each grade 30 exams (n1 = 30, var1 = 52.3 and n2 = 30, var2 = 89.9) to test the left-tailed claim H_a: sigma_1^2 < sigma_2^2 at alpha = 0.10. Replace the code in that chunk so that it computes df1, df2, f_stat = var1 / var2, the left-tailed p_value, the 10th-percentile critical value crit_lower, and reject_h0. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: f-distributions-and-tests-of-two-variances-3-answer
+#| echo: true
+tibble(
+  n1 = 30,
+  var1 = 52.3,
+  n2 = 30,
+  var2 = 89.9,
+  alpha = 0.10
+) |>
+  mutate(
+    df1 = n1 - 1,
+    df2 = n2 - 1,
+    f_stat = var1 / var2,
+    p_value = pf(f_stat, df1 = df1, df2 = df2, lower.tail = TRUE),
+    crit_lower = qf(alpha, df1 = df1, df2 = df2),
+    reject_h0 = p_value < alpha
+  )
+```
+
+###
+
+Unlike one-way ANOVA—which is always right-tailed—a variance ratio below `1` tests $H_a: \sigma_1^2 < \sigma_2^2$ in the *left* tail: `f_stat = 0.582` falls below the 10% left cutoff `0.617` on $F_{29, 29}$ with `p_value = 0.0753 < 0.10`, supporting the claim that the first instructor's grading is less variable.
+
+### Exercise 4
+
+Compare three summary-statistic variance tests from Section 13.4 in a single table:
+- `"Math instructors"`: `n1 = 30`, `var1 = 52.3`, `n2 = 30`, `var2 = 89.9`, `"left"` tail, `alpha = 0.10`
+- `"Office commuters"`: `n1 = 20`, `var1 = 12.1`, `n2 = 20`, `var2 = 16.9`, `"left"` tail, `alpha = 0.10`
+- `"Math students"`: `n1 = 15`, `var1 = 38.1^2`, `n2 = 15`, `var2 = 22.5^2`, `"right"` tail, `alpha = 0.05`
+
+Replace the code in that chunk so that it evaluates `df1`, `df2`, `f_stat`, the appropriate one-sided `p_value`, and `reject_h0` for all three studies. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: f-distributions-and-tests-of-two-variances-4
+#| echo: false
+learnr2::question(
+  "Compare three summary-statistic variance tests from Section 13.4 in a single table: \"Math instructors\" (n1 = 30, var1 = 52.3, n2 = 30, var2 = 89.9, \"left\" tail, alpha = 0.10), \"Office commuters\" (n1 = 20, var1 = 12.1, n2 = 20, var2 = 16.9, \"left\" tail, alpha = 0.10), and \"Math students\" (n1 = 15, var1 = 38.1^2, n2 = 15, var2 = 22.5^2, \"right\" tail, alpha = 0.05). Replace the code in that chunk so that it evaluates df1, df2, f_stat, the appropriate one-sided p_value, and reject_h0 for all three studies. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: f-distributions-and-tests-of-two-variances-4-answer
+#| echo: true
+tibble(
+  study = c("Math instructors", "Office commuters", "Math students"),
+  n1 = c(30, 20, 15),
+  var1 = c(52.3, 12.1, 38.1^2),
+  n2 = c(30, 20, 15),
+  var2 = c(89.9, 16.9, 22.5^2),
+  tail = c("left", "left", "right"),
+  alpha = c(0.10, 0.10, 0.05)
+) |>
+  mutate(
+    df1 = n1 - 1,
+    df2 = n2 - 1,
+    f_stat = var1 / var2,
+    p_value = if_else(
+      tail == "left",
+      pf(f_stat, df1 = df1, df2 = df2, lower.tail = TRUE),
+      pf(f_stat, df1 = df1, df2 = df2, lower.tail = FALSE)
+    ),
+    reject_h0 = p_value < alpha
+  )
+```
+
+###
+
+In `"Office commuters"`, $F = 0.716$ on $F_{19, 19}$ yields $p = 0.237 > 0.10$ (insufficient evidence of steadier commute times), whereas squaring the two math students' standard deviations (`38.1^2 / 22.5^2`) gives $F = 2.87$ on $F_{14, 14}$ with $p = 0.0291 < 0.05$.
+
+### Exercise 5
+
+In Section 13.4's nutritional experiment, Javier's five rats gained `51.2, 40.9, 37.9, 45.0, 48.6` grams and Linda's five rats gained `43.5, 39.4, 41.3, 46.0, 38.2` grams. Replace the code in that chunk (with `#| message: false`) so that it runs two-sided $F$-tests of equal variance in both group orders (`"Javier / Linda"` and `"Linda / Javier"`), tidies both outputs, and displays `order`, `estimate`, `num.df`, `den.df`, `p.value`, `conf.low`, and `conf.high`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: f-distributions-and-tests-of-two-variances-5
+#| echo: false
+learnr2::question(
+  "In Section 13.4's nutritional experiment, Javier's five rats gained 51.2, 40.9, 37.9, 45.0, 48.6 grams and Linda's five rats gained 43.5, 39.4, 41.3, 46.0, 38.2 grams. Replace the code in that chunk (with #| message: false) so that it runs two-sided F-tests of equal variance in both group orders (\"Javier / Linda\" and \"Linda / Javier\"), tidies both outputs, and displays order, estimate, num.df, den.df, p.value, conf.low, and conf.high. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: f-distributions-and-tests-of-two-variances-5-answer
+#| echo: true
+#| message: false
+javier <- c(51.2, 40.9, 37.9, 45.0, 48.6)
+linda <- c(43.5, 39.4, 41.3, 46.0, 38.2)
+
+bind_rows(
+  tidy(var.test(javier, linda)) |> mutate(order = "Javier / Linda", .before = 1),
+  tidy(var.test(linda, javier)) |> mutate(order = "Linda / Javier", .before = 1)
+) |>
+  select(order, estimate, num.df, den.df, p.value, conf.low, conf.high)
+```
+
+###
+
+Swapping the numerator and denominator inverts the variance ratio (`3.00` versus `1 / 3.00 = 0.333`) and takes the reciprocal of the confidence limits (`[0.312, 28.8]` versus `[0.0347, 3.20]`), while leaving the two-sided $p$-value identical at `0.313`—far above $\alpha = 0.10$.
+
+### Exercise 6
+
+Section 13.4 asks whether men in the New York Choral Society's lowest voice part (`"Bass 2"`, `26` singers) have different height variability than men in its highest voice part (`"Tenor 1"`, `21` singers):
+- `"Tenor 1"` heights (inches): `69, 72, 71, 66, 76, 74, 71, 66, 68, 67, 70, 65, 72, 70, 68, 64, 73, 66, 68, 67, 64`
+- `"Bass 2"` heights (inches): `72, 75, 67, 75, 74, 72, 72, 74, 72, 72, 74, 70, 66, 68, 75, 68, 70, 72, 67, 70, 70, 69, 72, 71, 74, 75`
+
+Replace the code in that chunk so that it constructs this 47-singer tibble and computes `n`, `mean_in`, `sd_in`, `var_in`, and interquartile range `iqr_in` by `voice`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: f-distributions-and-tests-of-two-variances-6
+#| echo: false
+learnr2::question(
+  "Section 13.4 asks whether men in the New York Choral Society's lowest voice part (\"Bass 2\", 26 singers) have different height variability than men in its highest voice part (\"Tenor 1\", 21 singers): \"Tenor 1\" heights (69, 72, 71, 66, 76, 74, 71, 66, 68, 67, 70, 65, 72, 70, 68, 64, 73, 66, 68, 67, 64) and \"Bass 2\" heights (72, 75, 67, 75, 74, 72, 72, 74, 72, 72, 74, 70, 66, 68, 75, 68, 70, 72, 67, 70, 70, 69, 72, 71, 74, 75). Replace the code in that chunk so that it constructs this 47-singer tibble and computes n, mean_in, sd_in, var_in, and interquartile range iqr_in by voice. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: f-distributions-and-tests-of-two-variances-6-answer
+#| echo: true
+tibble(
+  voice = c(rep("Tenor 1", 21), rep("Bass 2", 26)),
+  height_in = c(
+    69, 72, 71, 66, 76, 74, 71, 66, 68, 67, 70, 65, 72, 70, 68, 64, 73, 66, 68, 67, 64,
+    72, 75, 67, 75, 74, 72, 72, 74, 72, 72, 74, 70, 66, 68, 75, 68, 70, 72, 67, 70, 70, 69, 72, 71, 74, 75
+  )
+) |>
+  summarize(
+    n = n(),
+    mean_in = mean(height_in),
+    sd_in = sd(height_in),
+    var_in = var(height_in),
+    iqr_in = IQR(height_in),
+    .by = voice
+  )
+```
+
+###
+
+Contrary to the conjecture that deeper voices have greater height spread, `"Bass 2"` singers actually show a slightly *smaller* sample variance (`7.45` vs `11.1` square inches) while averaging `2.5` inches taller (`71.4` vs `68.9` inches).
+
+### Exercise 7
+
+Test both conjectures on the New York Choral Society heights directly. Replace the code in that chunk (with `#| message: false`) so that it tidies both the two-sided $F$-test comparing `"Bass 2"` and `"Tenor 1"` variances and the pooled two-sample $t$-test comparing `"Bass 2"` and `"Tenor 1"` mean heights, displaying `test`, `estimate`, `statistic`, `p.value`, `conf.low`, and `conf.high`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: f-distributions-and-tests-of-two-variances-7
+#| echo: false
+learnr2::question(
+  "Test both conjectures on the New York Choral Society heights directly. Replace the code in that chunk (with #| message: false) so that it tidies both the two-sided F-test comparing \"Bass 2\" and \"Tenor 1\" variances and the pooled two-sample t-test comparing \"Bass 2\" and \"Tenor 1\" mean heights, displaying test, estimate, statistic, p.value, conf.low, and conf.high. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: f-distributions-and-tests-of-two-variances-7-answer
+#| echo: true
+#| message: false
+tenor1 <- c(69, 72, 71, 66, 76, 74, 71, 66, 68, 67, 70, 65, 72, 70, 68, 64, 73, 66, 68, 67, 64)
+bass2 <- c(72, 75, 67, 75, 74, 72, 72, 74, 72, 72, 74, 70, 66, 68, 75, 68, 70, 72, 67, 70, 70, 69, 72, 71, 74, 75)
+
+bind_rows(
+  tidy(var.test(bass2, tenor1)) |> mutate(test = "Variance ratio (F)", .before = 1),
+  tidy(t.test(bass2, tenor1, var.equal = TRUE)) |> mutate(test = "Mean difference (t)", .before = 1)
+) |>
+  select(test, estimate, statistic, p.value, conf.low, conf.high)
+```
+
+###
+
+The variance ratio `0.671` on $F_{25, 20}$ is completely consistent with equal spread ($p = 0.343$, 95% CI `[0.280, 1.54]`), whereas the mean height difference of `+2.48` inches is statistically significant ($t = 2.81$, $p = 0.00736$, 95% CI `[0.701, 4.26]` inches).
+
+### Exercise 8
+
+In the gas-tax commuting survey from Sections 13.3 and 13.4, 24 drivers (8 per group) reported one-way daily commuting miles:
+- `"Working-Class"`: `17.8, 26.7, 49.4, 9.4, 65.4, 47.1, 19.5, 51.2`
+- `"Professional (Middle)"`: `16.5, 17.4, 22.0, 7.4, 9.4, 2.1, 6.4, 13.9`
+- `"Professional (Wealthy)"`: `8.5, 6.3, 4.6, 12.6, 11.0, 28.6, 15.4, 9.3`
+
+Replace the code in that chunk (with `#| message: false`) so that it tidies and stacks three tests on these data: the two-sided $F$-test comparing `"Working-Class"` and `"Professional (Middle)"` variances, the standard equal-variance one-way ANOVA across all three groups, and Welch's unequal-variance one-way test across all three groups, returning `method`, `statistic`, and `p.value`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: f-distributions-and-tests-of-two-variances-8
+#| echo: false
+learnr2::question(
+  "In the gas-tax commuting survey from Sections 13.3 and 13.4, 24 drivers (8 per group) reported one-way daily commuting miles: \"Working-Class\" (17.8, 26.7, 49.4, 9.4, 65.4, 47.1, 19.5, 51.2), \"Professional (Middle)\" (16.5, 17.4, 22.0, 7.4, 9.4, 2.1, 6.4, 13.9), and \"Professional (Wealthy)\" (8.5, 6.3, 4.6, 12.6, 11.0, 28.6, 15.4, 9.3). Replace the code in that chunk (with #| message: false) so that it tidies and stacks three tests on these data: the two-sided F-test comparing \"Working-Class\" and \"Professional (Middle)\" variances, the standard equal-variance one-way ANOVA across all three groups, and Welch's unequal-variance one-way test across all three groups, returning method, statistic, and p.value. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: f-distributions-and-tests-of-two-variances-8-answer
+#| echo: true
+#| message: false
+commute <- tibble(
+  group = rep(c("Working-Class", "Professional (Middle)", "Professional (Wealthy)"), each = 8),
+  miles = c(
+    17.8, 26.7, 49.4, 9.4, 65.4, 47.1, 19.5, 51.2,
+    16.5, 17.4, 22.0, 7.4, 9.4, 2.1, 6.4, 13.9,
+    8.5, 6.3, 4.6, 12.6, 11.0, 28.6, 15.4, 9.3
+  )
+)
+
+bind_rows(
+  tidy(var.test(
+    commute$miles[commute$group == "Working-Class"],
+    commute$miles[commute$group == "Professional (Middle)"]
+  )) |>
+    select(statistic, p.value) |>
+    mutate(method = "Two-variance F-test (Working vs Middle)", .before = 1),
+  tidy(aov(miles ~ group, data = commute)) |>
+    filter(term == "group") |>
+    select(statistic, p.value) |>
+    mutate(method = "Standard equal-variance ANOVA", .before = 1),
+  tidy(oneway.test(miles ~ group, data = commute, var.equal = FALSE)) |>
+    select(statistic, p.value) |>
+    mutate(method = "Welch unequal-variance one-way test", .before = 1)
+)
+```
+
+###
+
+Working-class commute variance (`399` square miles) is nine times the middle-income variance (`44.3` square miles, $F = 9.01$, $p = 0.00959$), violating equal variances, yet Welch's unequal-variance one-way test still confirms that mean commuting distance differs across the three income groups ($F = 5.10$, $p = 0.0234 < 0.05$).
+
+### Exercise 9
+
+Section 13.4 cautions that the $F$-test of two variances is severely sensitive to non-normality—so sensitive that many textbooks advise against using it on skewed data. Verify this warning by replacing the code in that chunk so that, with random seed `1`, it simulates `2,000` pairs of independent samples of size `30` under two distributions where both groups share the exact same population variance (`1`): `"Normal"` (standard normal) and `"Exponential"` (rate `1`). For each distribution, compute the empirical false-positive rate at $\alpha = 0.05$ for the two-sided variance $F$-test (`var_f_false_pos`) and for the equal-variance two-group ANOVA $F$-test of means (`anova_false_pos`). Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: f-distributions-and-tests-of-two-variances-9
+#| echo: false
+learnr2::question(
+  "Section 13.4 cautions that the F-test of two variances is severely sensitive to non-normality—so sensitive that many textbooks advise against using it on skewed data. Verify this warning by replacing the code in that chunk so that, with random seed 1, it simulates 2,000 pairs of independent samples of size 30 under two distributions where both groups share the exact same population variance (1): \"Normal\" (standard normal) and \"Exponential\" (rate 1). For each distribution, compute the empirical false-positive rate at alpha = 0.05 for the two-sided variance F-test (var_f_false_pos) and for the equal-variance two-group ANOVA F-test of means (anova_false_pos). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: f-distributions-and-tests-of-two-variances-9-answer
+#| echo: true
+set.seed(1)
+expand_grid(dist = c("Normal", "Exponential"), rep = 1:2000) |>
+  mutate(
+    draws = map(dist, \(d) {
+      if (d == "Normal") list(x = rnorm(30), y = rnorm(30))
+      else list(x = rexp(30, rate = 1), y = rexp(30, rate = 1))
+    }),
+    var_reject = map_lgl(draws, \(z) {
+      f <- var(z$x) / var(z$y)
+      2 * min(pf(f, 29, 29), pf(f, 29, 29, lower.tail = FALSE)) < 0.05
+    }),
+    anova_reject = map_lgl(draws, \(z) {
+      f_m <- 15 * (mean(z$x) - mean(z$y))^2 / ((var(z$x) + var(z$y)) / 2)
+      pf(f_m, 1, 58, lower.tail = FALSE) < 0.05
+    })
+  ) |>
+  summarize(
+    var_f_false_pos = mean(var_reject),
+    anova_false_pos = mean(anova_reject),
+    .by = dist
+  )
+```
+
+###
+
+Under normal data, both tests stay right on their `5%` target (`5.2%` and `4.3%`), but under right-skewed exponential data with *identical* population variances, the variance $F$-test falsely rejects `28.2%` of the time while the ANOVA $F$-test of means remains well calibrated at `3.95%` thanks to the Central Limit Theorem.
+
+### Exercise 10
+
+Explore how numerator and denominator degrees of freedom reshape the $F$ curve. Replace the code in that chunk so that it evaluates the $F$ probability density across a grid of `x` from `0.02` to `5` (step `0.02`) for four degree-of-freedom pairs—`(1, 10)`, `(2, 7)`, `(4, 10)`, and `(29, 29)`—and plots the four density curves as colored lines. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: f-distributions-and-tests-of-two-variances-10
+#| echo: false
+learnr2::question(
+  "Explore how numerator and denominator degrees of freedom reshape the F curve. Replace the code in that chunk so that it evaluates the F probability density across a grid of x from 0.02 to 5 (step 0.02) for four degree-of-freedom pairs—(1, 10), (2, 7), (4, 10), and (29, 29)—and plots the four density curves as colored lines. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: f-distributions-and-tests-of-two-variances-10-answer
+#| echo: true
+#| fig-alt: "Line chart of four F-distribution density curves over x from 0.02 to 5 for degrees of freedom (1, 10), (2, 7), (4, 10), and (29, 29). Curve (1, 10) plunges monotonically from near zero, (2, 7) starts flat near 1.0 at x = 0, (4, 10) rises to a right-skewed peak near x = 0.5, and (29, 29) forms a tall, nearly symmetric bell centered near x = 1."
+tibble(
+  curve = c("df = (1, 10)", "df = (2, 7)", "df = (4, 10)", "df = (29, 29)"),
+  df1 = c(1, 2, 4, 29),
+  df2 = c(10, 7, 10, 29)
+) |>
+  expand_grid(x = seq(0.02, 5, by = 0.02)) |>
+  mutate(density = df(x, df1 = df1, df2 = df2)) |>
+  ggplot(aes(x = x, y = density, color = curve)) +
+  geom_line(linewidth = 0.9)
+```
+
+###
+
+As Section 13.3 describes, $F$ curves transition from an exponential-like decay at $df_1 = 1$ and $df_1 = 2$ to a unimodal right-skewed hump at $df_1 = 4$, and then tighten into an almost normal bell around `1` when both degrees of freedom reach `29`.
+
+### Exercise 11
+
+Refine the $F$-distribution density plot for publication. Keep `x` from `0.05` to `4.5` so the `df = (1, 10)` vertical asymptote near zero does not squash the other curves, order the legend from `"df = (1, 10)"` through `"df = (29, 29)"`, add a dashed vertical reference line at $F = 1$ (where between-group and within-group variance estimates match), drop the y-axis label, text, and ticks (`y = NULL`), apply a minimal theme, and add a clear title, subtitle, x-axis label, legend title, and caption. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: f-distributions-and-tests-of-two-variances-11
+#| echo: false
+learnr2::question(
+  "Refine the F-distribution density plot for publication. Keep x from 0.05 to 4.5 so the df = (1, 10) vertical asymptote near zero does not squash the other curves, order the legend from \"df = (1, 10)\" through \"df = (29, 29)\", add a dashed vertical reference line at F = 1 (where between-group and within-group variance estimates match), drop the y-axis label, text, and ticks (y = NULL), apply a minimal theme, and add a clear title, subtitle, x-axis label, legend title, and caption. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: f-distributions-and-tests-of-two-variances-11-answer
+#| echo: true
+#| fig-alt: "Polished density curves of four F distributions over F from 0.05 to 4.5 with a dashed vertical reference line at F = 1. Small degrees of freedom such as df = (1, 10) and df = (2, 7) spread heavy probability mass far into the right tail past F = 4, whereas df = (29, 29) concentrates tightly and almost symmetrically around F = 1."
+tibble(
+  curve = factor(
+    c("df = (1, 10)", "df = (2, 7)", "df = (4, 10)", "df = (29, 29)"),
+    levels = c("df = (1, 10)", "df = (2, 7)", "df = (4, 10)", "df = (29, 29)")
+  ),
+  df1 = c(1, 2, 4, 29),
+  df2 = c(10, 7, 10, 29)
+) |>
+  expand_grid(x = seq(0.05, 4.5, by = 0.01)) |>
+  mutate(density = df(x, df1 = df1, df2 = df2)) |>
+  ggplot(aes(x = x, y = density, color = curve)) +
+  geom_vline(xintercept = 1, linetype = "dashed", color = "gray45") +
+  geom_line(linewidth = 1) +
+  theme_minimal() +
+  theme(
+    axis.text.y = element_blank(),
+    axis.ticks.y = element_blank()
+  ) +
+  labs(
+    title = "Shape of the F Distribution Across Degrees of Freedom",
+    subtitle = "As numerator and denominator df grow, right-skewness fades and probability concentrates near F = 1",
+    x = "F-Ratio Value",
+    y = NULL,
+    color = "Degrees of Freedom",
+    caption = "Theoretical F densities illustrating Chapter 13 scenarios, dashed line marks F = 1"
+  )
+```
+
+###
+
+Visualizing the shrinking right tail explains why `F = 4.48` rejects $H_0$ at $p = 0.0248$ on `df = (4, 10)` in the Marist tomato study while an $F$-ratio as small as `1.86` already reaches the top `5%` tail once sample sizes reach `30` per group (`df = (29, 29)`).
+
+### Exercise 12
+
+Commit and push your completed `analysis.qmd` with a clear commit message:
+
+```default
+Add F-distribution curves and two-variance tests
+```
+
+In the bash Terminal, run `git log --oneline -3`. CP/CR.
+
+```{r}
+#| label: f-distributions-and-tests-of-two-variances-12
+#| echo: false
+learnr2::question(
+  "Commit and push your completed analysis.qmd with a clear commit message: Add F-distribution curves and two-variance tests In the bash Terminal, run git log --oneline -3. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+9e14b7c Add F-distribution curves and two-variance tests
+a4c8d12 Complete one-way ANOVA and fruit-fly fecundity analysis
+7b2e901 Load tidyverse and broom in analysis.qmd
+```
+
+###
+
+Your repository now pairs a complete one-way ANOVA case study on fruit-fly genetic selection with theoretical $F$-density curves and empirical checks of two-variance $F$-tests.
+
+## Summary
+
+This tutorial covered [Chapter 13: F Distribution and One-Way ANOVA](https://openstax.org/books/introductory-statistics-2e/pages/13-introduction) from [*Introductory Statistics*](https://openstax.org/details/books/introductory-statistics-2e) (2nd edition) by Barbara Illowsky and Susan Dean. You have learned how one-way ANOVA controls Type I error across multiple groups by comparing $MS_{\text{between}}$ to $MS_{\text{within}}$, how to follow up significant omnibus $F$-tests with multiplicity-adjusted pairwise comparisons, how numerator and denominator degrees of freedom govern right-skewed $F$ distributions, and why the $F$-test of two variances requires strict normality whereas ANOVA mean comparisons remain robust.
+
+To go further into multi-factor experimental design, blocking, and robust alternatives to the classical variance $F$-test such as Levene's and Brown-Forsythe tests, explore Chapter 7 of the NIST/SEMATECH [*e-Handbook of Statistical Methods*](https://www.itl.nist.gov/div898/handbook/prc/section4/prc4.htm) and Julian Faraway's [*Linear Models with R*](https://julianfaraway.github.io/faraway/LMR/).
+
+Many sentences in this tutorial come from the chapter, used under the book's [CC BY-NC-SA 4.0 license](https://creativecommons.org/licenses/by-nc-sa/4.0/).
+
+### Exercise 1
+
+Render one last time. Commit and push.
+
+Open your repo on GitHub, click `analysis.qmd`, and paste the URL of that page below.
+
+```{r}
+#| label: summary-1
+#| echo: false
+learnr2::question(
+  "Render one last time. Commit and push. Open your repo on GitHub, click analysis.qmd, and paste the URL of that page below.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+Your answer should look like `https://github.com/your-github-username/f-distribution-and-anova/blob/main/analysis.qmd`.
+
+###
+
+Your finished `analysis.qmd` brings together variance decomposition, biological and archaeological ANOVA studies, and theoretical $F$-distribution curves in reproducible R code rather than graphing-calculator menus.
+
+### Exercise 2
+
+Publish your analysis to GitHub Pages. In a bash Terminal, run:
+
+```bash
+quarto publish gh-pages analysis.qmd
+```
+
+Paste the URL of your published page.
+
+```{r}
+#| label: summary-2
+#| echo: false
+learnr2::question(
+  "Publish your analysis to GitHub Pages. In a bash Terminal, run: quarto publish gh-pages analysis.qmd Paste the URL of your published page.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+Your answer should look like `https://your-github-username.github.io/f-distribution-and-anova/`.
+
+###
+
+Because `aov()` is built directly on `lm()` in R, everything you learned here about sum-of-squares decomposition and $F$-ratios extends seamlessly to multi-factor ANOVA and multiple linear regression.
+
+## Your Answers
+
+```{r}
+#| label: your-answers-1
+#| echo: false
+learnr2::question(
+  "How many minutes, approximately, did it take you to complete this
+  tutorial? For example, an hour and a half would be 90 minutes.",
+  type = "reflection_editable",
+  validate = "integer"
+)
+```
+
+```{r}
+#| label: your-answers-2
+#| echo: false
+learnr2::download_answers_button(filename_prefix = "f-distribution-and-anova")
+```

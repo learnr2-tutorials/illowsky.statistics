@@ -1,0 +1,1204 @@
+---
+title: "Hypothesis Testing with One Sample"
+subtitle: "Null and alternative hypotheses, Type I and Type II errors, statistical power, and one-sample Z-tests and t-tests for means and proportions."
+format: live-html
+engine: knitr
+toc: true
+toc-depth: 2
+learnr2:
+  ordering: 9
+---
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+```{r}
+#| label: setup
+#| include: false
+knitr::opts_chunk$set(out.width = "90%")
+library(tidyverse)
+library(broom)
+library(scales)
+```
+
+## Student Information
+
+```{r}
+#| label: student-information-1
+#| echo: false
+learnr2::student_info()
+```
+
+## Introduction
+
+This tutorial covers [Chapter 9: Hypothesis Testing with One Sample](https://openstax.org/books/introductory-statistics-2e/pages/9-introduction) from [*Introductory Statistics*](https://openstax.org/details/books/introductory-statistics-2e) (2nd edition) by Barbara Illowsky and Susan Dean. You will learn how to formulate null and alternative hypotheses, weigh Type I and Type II error probabilities alongside statistical power, and conduct one-sample normal $Z$-tests, Student's $t$-tests, and binomial proportion tests in R.
+
+### Exercise 1
+
+You should be doing this tutorial in a repo named `one-sample-testing`. If you are not, create one and then connect to it.
+
+Create a new file, `analysis.qmd`, with the title `"Hypothesis Testing with One Sample"` and your name as the author. In a bash Terminal, render it:
+
+```bash
+quarto render analysis.qmd
+```
+
+Open `analysis.html` with Live Server (right-click it in the Explorer → **Open with Live Server**) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to "Render" when we want you to take these steps.
+
+Create a `.gitignore` with `analysis_files` followed by a blank line. Commit and push. Use AI however you like.
+
+If `show_file()` fails, it is probably because you have not yet loaded `library(learnr2)` in the R Terminal.
+
+In the R Terminal, run `show_file(".gitignore")`. CP/CR.
+
+```{r}
+#| label: introduction-1
+#| echo: false
+learnr2::question(
+  "You should be doing this tutorial in a repo named one-sample-testing. If you are not, create one and then connect to it. Create a new file, analysis.qmd, with the title \"Hypothesis Testing with One Sample\" and your name as the author. In a bash Terminal, render it: quarto render analysis.qmd Open analysis.html with Live Server (right-click it in the Explorer → Open with Live Server) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to \"Render\" when we want you to take these steps. Create a .gitignore with analysis_files followed by a blank line. Commit and push. Use AI however you like. If show_file() fails, it is probably because you have not yet loaded library(learnr2) in the R Terminal. In the R Terminal, run show_file(\".gitignore\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+analysis_files
+```
+
+###
+
+While a confidence interval estimates an unknown population parameter with a plausible range, a hypothesis test evaluates two competing claims about that parameter—a status-quo null hypothesis $H_0$ containing equality and a contradictory alternative hypothesis $H_a$ containing $<$, $>$, or $\neq$.
+
+### Exercise 2
+
+Add a chunk to `analysis.qmd` that loads **[tidyverse](https://www.tidyverse.org/)**, **[broom](https://broom.tidymodels.org/)**, and **[scales](https://scales.r-lib.org/)**, with `#| message: false` so startup messages stay out of the rendered page. Add `execute: echo: false` to the YAML header. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: introduction-2
+#| echo: false
+learnr2::question(
+  "Add a chunk to analysis.qmd that loads tidyverse, broom, and scales, with #| message: false so startup messages stay out of the rendered page. Add execute: echo: false to the YAML header. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+#| message: false
+library(tidyverse)
+library(broom)
+library(scales)
+```
+
+###
+
+Instead of relying on graphing-calculator menus, R evaluates exact normal, Student's $t$, and binomial tail probabilities directly and uses **broom** to turn test objects into tidy one-row summary tables.
+
+## Hypothesis tests for a single mean
+
+Testing a claim about a single population mean $\mu$ uses a normal $Z$-test when the population standard deviation $\sigma$ is known and a Student's $t$-test with $df = n - 1$ when $\sigma$ must be estimated from the sample standard deviation $s$. This section works through Chapter 9's mean-testing studies, compares known-$\sigma$ and unknown-$\sigma$ inference, and quantifies Type I error $\alpha$, Type II error $\beta$, and statistical power $1 - \beta$.
+
+### Exercise 1
+
+Consider Chapter 9's swim-goggles experiment, in which eight-year-old Jeffrey had an established 25-yard freestyle mean of $\mu_0 = 16.43$ seconds with known standard deviation $\sigma = 0.8$ seconds and averaged $\bar{x} = 16.00$ seconds across $n = 15$ swims wearing new goggles ($H_0: \mu = 16.43$ versus left-tailed $H_a: \mu < 16.43$ at $\alpha = 0.05$). Add a chunk to `analysis.qmd` that builds a one-row summary with `mu0`, `sigma`, `n`, `xbar`, and `alpha`, then computes the standard error `se`, test statistic `z_stat`, left-tail critical value `z_crit`, sample-mean cutoff `xbar_crit`, `p_value`, and logical `reject_h0`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: hypothesis-tests-for-a-single-mean-1
+#| echo: false
+learnr2::question(
+  "Consider Chapter 9's swim-goggles experiment, in which eight-year-old Jeffrey had an established 25-yard freestyle mean of mu0 = 16.43 seconds with known standard deviation sigma = 0.8 seconds and averaged xbar = 16.00 seconds across n = 15 swims wearing new goggles (H0: mu = 16.43 versus left-tailed Ha: mu < 16.43 at alpha = 0.05). Add a chunk to analysis.qmd that builds a one-row summary with mu0, sigma, n, xbar, and alpha, then computes the standard error se, test statistic z_stat, left-tail critical value z_crit, sample-mean cutoff xbar_crit, p_value, and logical reject_h0. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: hypothesis-tests-for-a-single-mean-1-answer
+#| echo: true
+tibble(mu0 = 16.43, sigma = 0.8, n = 15, xbar = 16.00, alpha = 0.05) |>
+  mutate(
+    se = sigma / sqrt(n),
+    z_stat = (xbar - mu0) / se,
+    z_crit = qnorm(alpha),
+    xbar_crit = mu0 + z_crit * se,
+    p_value = pnorm(z_stat),
+    reject_h0 = p_value < alpha
+  )
+```
+
+###
+
+Under $H_0$, 15-swim averages follow $N(16.43, 0.207)$, putting $\bar{x} = 16.00$ at $z = -2.08$—past the $\alpha = 0.05$ cutoff of $z = -1.645$ (`16.09` seconds)—with a left-tail $p$-value of `0.0187` that rejects $H_0$ in favor of faster swim times.
+
+### Exercise 2
+
+Compare four known-$\sigma$ normal $Z$-tests from Chapter 9 in a single table: `"Baker bread loaves"` (`mu0 = 15.0`, `sigma = 0.5`, `n = 10`, `xbar = 17.0`, `"right"`, `alpha = 0.05`), `"Graduate student age"` (`mu0 = 31.0`, `sigma = 2.0`, `n = 15`, `xbar = 32.0`, `"right"`, `alpha = 0.01`), `"First-time burglars"` (`mu0 = 2.5`, `sigma = 1.5`, `n = 26`, `xbar = 3.0`, `"right"`, `alpha = 0.05`), and `"Jeffrey goggles swim"` (`mu0 = 16.43`, `sigma = 0.8`, `n = 15`, `xbar = 16.0`, `"left"`, `alpha = 0.05`). Replace the code in that chunk so that it computes `se`, `z_stat`, directional `p_value`, and `reject_h0` for each row. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: hypothesis-tests-for-a-single-mean-2
+#| echo: false
+learnr2::question(
+  "Compare four known-sigma normal Z-tests from Chapter 9 in a single table: \"Baker bread loaves\" (mu0 = 15.0, sigma = 0.5, n = 10, xbar = 17.0, \"right\", alpha = 0.05), \"Graduate student age\" (mu0 = 31.0, sigma = 2.0, n = 15, xbar = 32.0, \"right\", alpha = 0.01), \"First-time burglars\" (mu0 = 2.5, sigma = 1.5, n = 26, xbar = 3.0, \"right\", alpha = 0.05), and \"Jeffrey goggles swim\" (mu0 = 16.43, sigma = 0.8, n = 15, xbar = 16.0, \"left\", alpha = 0.05). Replace the code in that chunk so that it computes se, z_stat, directional p_value, and reject_h0 for each row. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: hypothesis-tests-for-a-single-mean-2-answer
+#| echo: true
+tibble(
+  study = c("Baker bread loaves", "Graduate student age", "First-time burglars", "Jeffrey goggles swim"),
+  mu0 = c(15.0, 31.0, 2.5, 16.43),
+  sigma = c(0.5, 2.0, 1.5, 0.8),
+  n = c(10, 15, 26, 15),
+  xbar = c(17.0, 32.0, 3.0, 16.0),
+  tail = c("right", "right", "right", "left"),
+  alpha = c(0.05, 0.01, 0.05, 0.05)
+) |>
+  mutate(
+    se = sigma / sqrt(n),
+    z_stat = (xbar - mu0) / se,
+    p_value = if_else(tail == "right", pnorm(z_stat, lower.tail = FALSE), pnorm(z_stat)),
+    reject_h0 = p_value < alpha
+  )
+```
+
+###
+
+Notice how the preset significance level $\alpha$ governs the decision: `"Graduate student age"` produces $z = 1.94$ and $p = 0.0264$, which would reject $H_0$ at $\alpha = 0.05$ yet fails to reject at the stricter $\alpha = 0.01$ standard.
+
+### Exercise 3
+
+In Section 9.5's college football bench-press study, a coach claimed a team mean of $\mu_0 = 275$ pounds with $\sigma = 55$ pounds, and 30 players reported maximum lifts of `205` (frequency `3`), `215` (`3`), `225` (`1`), `241` (`2`), `252` (`2`), `265` (`2`), `275` (`2`), `313` (`2`), `316` (`5`), `338` (`2`), `341` (`1`), `345` (`2`), `368` (`2`), and `385` (`1`). Replace the code in that chunk so that it expands this frequency table into 30 player rows and computes `n`, `mean_lbs`, `sd_lbs`, `median_lbs`, the right-tailed known-$\sigma$ `z_stat`, and `p_value`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: hypothesis-tests-for-a-single-mean-3
+#| echo: false
+learnr2::question(
+  "In Section 9.5's college football bench-press study, a coach claimed a team mean of mu0 = 275 pounds with sigma = 55 pounds, and 30 players reported maximum lifts of 205 (frequency 3), 215 (3), 225 (1), 241 (2), 252 (2), 265 (2), 275 (2), 313 (2), 316 (5), 338 (2), 341 (1), 345 (2), 368 (2), and 385 (1). Replace the code in that chunk so that it expands this frequency table into 30 player rows and computes n, mean_lbs, sd_lbs, median_lbs, the right-tailed known-sigma z_stat, and p_value. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: hypothesis-tests-for-a-single-mean-3-answer
+#| echo: true
+tibble(
+  weight = c(205, 215, 225, 241, 252, 265, 275, 313, 316, 338, 341, 345, 368, 385),
+  freq = c(3, 3, 1, 2, 2, 2, 2, 2, 5, 2, 1, 2, 2, 1)
+) |>
+  uncount(freq) |>
+  summarize(
+    n = n(),
+    mean_lbs = mean(weight),
+    sd_lbs = sd(weight),
+    median_lbs = median(weight),
+    z_stat = (mean_lbs - 275) / (55 / sqrt(n)),
+    p_value = pnorm(z_stat, lower.tail = FALSE)
+  )
+```
+
+###
+
+Computing directly from the 30 observations gives an exact mean of `286.17` pounds, $z = 1.112$, and $p = 0.1331$—well above $\alpha = 0.025$, so an 11.2-pound sample edge is plausibly routine sampling variation rather than proof that the team mean exceeds `275` pounds.
+
+### Exercise 4
+
+In real empirical work, the population standard deviation $\sigma$ is almost never known and must be estimated from the sample. Replace the code in that chunk so that it expands the 30 football bench-press weights and runs a right-tailed one-sample Student's $t$-test against $\mu_0 = 275$, returning a tidy one-row summary table. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: hypothesis-tests-for-a-single-mean-4
+#| echo: false
+learnr2::question(
+  "In real empirical work, the population standard deviation sigma is almost never known and must be estimated from the sample. Replace the code in that chunk so that it expands the 30 football bench-press weights and runs a right-tailed one-sample Student's t-test against mu0 = 275, returning a tidy one-row summary table. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: hypothesis-tests-for-a-single-mean-4-answer
+#| echo: true
+bench_weights <- tibble(
+  weight = c(205, 215, 225, 241, 252, 265, 275, 313, 316, 338, 341, 345, 368, 385),
+  freq = c(3, 3, 1, 2, 2, 2, 2, 2, 5, 2, 1, 2, 2, 1)
+) |>
+  uncount(freq) |>
+  pull(weight)
+
+t.test(bench_weights, mu = 275, alternative = "greater") |>
+  tidy()
+```
+
+###
+
+Replacing the assumed $\sigma = 55$ with the sample standard deviation $s = 55.89$ on $df = 29$ degrees of freedom lowers the test statistic slightly from `1.112` to `1.094` and raises the right-tail $p$-value from `0.133` to `0.141`, with a one-sided 95% lower confidence bound of `268.8` pounds.
+
+### Exercise 5
+
+Turn to Section 9.5's small-sample exam study, where an instructor tests whether the mean score on the first statistics exam exceeds $\mu_0 = 65$ at $\alpha = 0.05$ using 10 student scores: `65`, `65`, `70`, `67`, `66`, `63`, `63`, `68`, `72`, and `71`. Replace the code in that chunk so that it computes `n`, `xbar`, `s`, `se`, `df`, `t_stat`, the 95th percentile critical value `t_crit`, and right-tailed `p_value` on the Student's $t$ distribution. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: hypothesis-tests-for-a-single-mean-5
+#| echo: false
+learnr2::question(
+  "Turn to Section 9.5's small-sample exam study, where an instructor tests whether the mean score on the first statistics exam exceeds mu0 = 65 at alpha = 0.05 using 10 student scores: 65, 65, 70, 67, 66, 63, 63, 68, 72, and 71. Replace the code in that chunk so that it computes n, xbar, s, se, df, t_stat, the 95th percentile critical value t_crit, and right-tailed p_value on the Student's t distribution. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: hypothesis-tests-for-a-single-mean-5-answer
+#| echo: true
+tibble(score = c(65, 65, 70, 67, 66, 63, 63, 68, 72, 71)) |>
+  summarize(
+    n = n(),
+    xbar = mean(score),
+    s = sd(score),
+    se = s / sqrt(n),
+    df = n - 1,
+    t_stat = (xbar - 65) / se,
+    t_crit = qt(0.95, df = df),
+    p_value = pt(t_stat, df = df, lower.tail = FALSE)
+  )
+```
+
+###
+
+With $\bar{x} = 67.0$ and $s = 3.20$ across 10 students ($df = 9$), $t = 1.978$ exceeds the one-sided critical value $t_{0.95, 9} = 1.833$ and yields $p = 0.0396 < 0.05$, providing statistically significant evidence that the population mean exam score exceeds `65`.
+
+### Exercise 6
+
+Evaluate three more unknown-$\sigma$ $t$-tests from Chapter 9 side by side: `"Weekly stock change"` (10 weekly dollar changes `4, 3, 2, 3, 1, 7, 2, 1, 1, 2` tested left-tailed against $\mu_0 = 5.0$), `"Student loan repayment"` (`n = 75`, `xbar = 17.4` years, `s = 6.3` years tested two-tailed against $\mu_0 = 15.0$), and `"LTCC student sleep"` (`n = 22`, `xbar = 7.24` hours, `s = 1.93` hours tested left-tailed against $H_a: \mu < 7.0$). Replace the code in that chunk so that it computes `df`, `t_stat`, directional `p_value`, and `reject_05` for all three studies. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: hypothesis-tests-for-a-single-mean-6
+#| echo: false
+learnr2::question(
+  "Evaluate three more unknown-sigma t-tests from Chapter 9 side by side: \"Weekly stock change\" (10 weekly dollar changes 4, 3, 2, 3, 1, 7, 2, 1, 1, 2 tested left-tailed against mu0 = 5.0), \"Student loan repayment\" (n = 75, xbar = 17.4 years, s = 6.3 years tested two-tailed against mu0 = 15.0), and \"LTCC student sleep\" (n = 22, xbar = 7.24 hours, s = 1.93 hours tested left-tailed against Ha: mu < 7.0). Replace the code in that chunk so that it computes df, t_stat, directional p_value, and reject_05 for all three studies. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: hypothesis-tests-for-a-single-mean-6-answer
+#| echo: true
+stock_changes <- c(4, 3, 2, 3, 1, 7, 2, 1, 1, 2)
+
+tibble(
+  study = c("Weekly stock change", "Student loan repayment", "LTCC student sleep"),
+  n = c(length(stock_changes), 75, 22),
+  xbar = c(mean(stock_changes), 17.4, 7.24),
+  s = c(sd(stock_changes), 6.3, 1.93),
+  mu0 = c(5.0, 15.0, 7.0),
+  tail = c("left", "two", "left")
+) |>
+  mutate(
+    df = n - 1,
+    t_stat = (xbar - mu0) / (s / sqrt(n)),
+    p_value = case_when(
+      tail == "left" ~ pt(t_stat, df = df),
+      tail == "right" ~ pt(t_stat, df = df, lower.tail = FALSE),
+      tail == "two" ~ 2 * pt(abs(t_stat), df = df, lower.tail = FALSE)
+    ),
+    reject_05 = p_value < 0.05
+  )
+```
+
+###
+
+Stock growth ($\bar{x} = \$2.60$, $t = -4.13$, $p = 0.00128$) and student-loan repayment ($t = 3.30$, two-sided $p = 0.00149$) both reject $H_0$, whereas Lake Tahoe Community College students averaged `7.24` hours—above `7.0`, in the opposite direction of $H_a: \mu < 7.0$—giving $t = +0.583$ and a left-tail $p$-value of `0.717`.
+
+### Exercise 7
+
+Section 9.2 defines Type I error probability $\alpha = P(\text{reject } H_0 \mid H_0 \text{ true})$, Type II error probability $\beta = P(\text{do not reject } H_0 \mid H_0 \text{ false})$, and test power $1 - \beta$. Replace the code in that chunk so that it crosses sample sizes `n` of `10`, `15`, `30`, and `50` with significance levels `alpha` of `0.05` and `0.01` for Jeffrey's left-tailed swim test ($\mu_0 = 16.43$, $\sigma = 0.8$), computing `se`, rejection cutoff `xbar_crit`, `beta`, and `power` when his true mean with goggles is `16.00` seconds. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: hypothesis-tests-for-a-single-mean-7
+#| echo: false
+learnr2::question(
+  "Section 9.2 defines Type I error probability alpha = P(reject H0 | H0 true), Type II error probability beta = P(do not reject H0 | H0 false), and test power 1 - beta. Replace the code in that chunk so that it crosses sample sizes n of 10, 15, 30, and 50 with significance levels alpha of 0.05 and 0.01 for Jeffrey's left-tailed swim test (mu0 = 16.43, sigma = 0.8), computing se, rejection cutoff xbar_crit, beta, and power when his true mean with goggles is 16.00 seconds. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: hypothesis-tests-for-a-single-mean-7-answer
+#| echo: true
+expand_grid(
+  n = c(10, 15, 30, 50),
+  alpha = c(0.05, 0.01)
+) |>
+  mutate(
+    se = 0.8 / sqrt(n),
+    xbar_crit = 16.43 + qnorm(alpha) * se,
+    beta = pnorm(xbar_crit, mean = 16.00, sd = se, lower.tail = FALSE),
+    power = 1 - beta
+  )
+```
+
+###
+
+Tightening $\alpha$ from `0.05` to `0.01` at $n = 15$ cuts power from `66.9%` to `40.3%` (raising $\beta$ from `0.331` to `0.597`), whereas expanding the sample to $n = 30$ lifts power to `90.3%` at $\alpha = 0.05$ without inflating the Type I error rate.
+
+### Exercise 8
+
+Verify Type I error control and power for the small-sample Student's $t$-test by simulation. With random seed `1`, replace the code in that chunk so that it simulates `2,000` normal samples of size `n = 10` (`sd = 3.2`) under `"Null true (mu = 65)"` and `2,000` samples under `"Alternative true (mu = 68)"`, computes the right-tailed $t$-test $p$-value against $\mu_0 = 65$ for each sample, and summarizes `mean_p`, `reject_rate_05`, and `reject_rate_01` by scenario. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: hypothesis-tests-for-a-single-mean-8
+#| echo: false
+learnr2::question(
+  "Verify Type I error control and power for the small-sample Student's t-test by simulation. With random seed 1, replace the code in that chunk so that it simulates 2,000 normal samples of size n = 10 (sd = 3.2) under \"Null true (mu = 65)\" and 2,000 samples under \"Alternative true (mu = 68)\", computes the right-tailed t-test p-value against mu0 = 65 for each sample, and summarizes mean_p, reject_rate_05, and reject_rate_01 by scenario. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: hypothesis-tests-for-a-single-mean-8-answer
+#| echo: true
+set.seed(1)
+expand_grid(
+  scenario = c("Null true (mu = 65)", "Alternative true (mu = 68)"),
+  rep = 1:2000
+) |>
+  mutate(
+    mu_true = if_else(scenario == "Null true (mu = 65)", 65, 68),
+    p_val = map_dbl(mu_true, \(m) {
+      x <- rnorm(10, mean = m, sd = 3.2)
+      pt((mean(x) - 65) / (sd(x) / sqrt(10)), df = 9, lower.tail = FALSE)
+    })
+  ) |>
+  summarize(
+    mean_p = mean(p_val),
+    reject_rate_05 = mean(p_val < 0.05),
+    reject_rate_01 = mean(p_val < 0.01),
+    .by = scenario
+  )
+```
+
+###
+
+When $H_0$ is true, $p$-values are uniformly distributed on $[0, 1]$ (`mean_p = 0.505`) and falsely reject only `4.4%` of the time at $\alpha = 0.05$ (`0.85%` at $\alpha = 0.01$), while a 3-point shift to $\mu = 68$ achieves `85.9%` empirical power at $\alpha = 0.05$.
+
+### Exercise 9
+
+William S. Gosset ("Student") derived the $t$-distribution in 1908 to account for extra tail uncertainty when $s$ estimates $\sigma$ in small samples. Replace the code in that chunk so that it compares `df` values `2`, `5`, `9`, `29`, and `Inf` (the standard normal limit), computing `dist`, one-sided 95% and 99% critical values `crit_95_right` and `crit_99_right`, and the upper-tail probability `right_tail_at_2` beyond `2.0`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: hypothesis-tests-for-a-single-mean-9
+#| echo: false
+learnr2::question(
+  "William S. Gosset (\"Student\") derived the t-distribution in 1908 to account for extra tail uncertainty when s estimates sigma in small samples. Replace the code in that chunk so that it compares df values 2, 5, 9, 29, and Inf (the standard normal limit), computing dist, one-sided 95% and 99% critical values crit_95_right and crit_99_right, and the upper-tail probability right_tail_at_2 beyond 2.0. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: hypothesis-tests-for-a-single-mean-9-answer
+#| echo: true
+tibble(df = c(2, 5, 9, 29, Inf)) |>
+  mutate(
+    dist = if_else(is.infinite(df), "Standard normal", paste0("t (df = ", df, ")")),
+    crit_95_right = qt(0.95, df = df),
+    crit_99_right = qt(0.99, df = df),
+    right_tail_at_2 = pt(2.0, df = df, lower.tail = FALSE)
+  )
+```
+
+###
+
+A test statistic of `2.0` has a `2.28%` right-tail probability under the standard normal curve, `3.83%` at $df = 9$, and `5.10%` at $df = 5$—missing the 5% threshold when $n = 6$—before converging closely to normal cutoffs by $df = 29$.
+
+### Exercise 10
+
+Visualize how sample size governs statistical power across effect sizes in Jeffrey's left-tailed swim test ($H_0: \mu = 16.43$, $\sigma = 0.8$, $\alpha = 0.05$). Replace the code in that chunk so that it evaluates `power` across candidate true means `mu_true` from `15.60` to `16.43` seconds (in `0.01`-second steps) for sample sizes `n` of `10`, `15`, `30`, and `50`, and plots `power` against `mu_true` with one colored line per sample size. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: hypothesis-tests-for-a-single-mean-10
+#| echo: false
+learnr2::question(
+  "Visualize how sample size governs statistical power across effect sizes in Jeffrey's left-tailed swim test (H0: mu = 16.43, sigma = 0.8, alpha = 0.05). Replace the code in that chunk so that it evaluates power across candidate true means mu_true from 15.60 to 16.43 seconds (in 0.01-second steps) for sample sizes n of 10, 15, 30, and 50, and plots power against mu_true with one colored line per sample size. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: hypothesis-tests-for-a-single-mean-10-answer
+#| echo: true
+#| fig-alt: "Line chart of statistical power on the vertical axis against true mean swim time from 15.60 to 16.43 seconds on the horizontal axis for sample sizes 10, 15, 30, and 50. All four curves converge at 0.05 when the true mean equals the null value 16.43 and rise steeply toward 1.0 as true swim times get faster, with larger samples rising much earlier."
+expand_grid(
+  mu_true = seq(15.60, 16.43, by = 0.01),
+  n = c(10, 15, 30, 50)
+) |>
+  mutate(
+    se = 0.8 / sqrt(n),
+    xbar_crit = 16.43 + qnorm(0.05) * se,
+    power = pnorm(xbar_crit, mean = mu_true, sd = se)
+  ) |>
+  ggplot(aes(x = mu_true, y = power, color = factor(n))) +
+  geom_line()
+```
+
+###
+
+Every curve meets at `0.05` when $\mu = 16.43$—because rejecting at the boundary of $H_0$ is a Type I error with preset probability $\alpha = 0.05$—and steepens dramatically with larger $n$ as faster true swim times move left of `16.43`.
+
+### Exercise 11
+
+Polish the swim-test power chart for publication. Label the sample-size legend cleanly as `"n = 10"` through `"n = 50"` in numeric order, add dashed horizontal reference lines at `0.05` (the $\alpha$ floor) and `0.80` (conventional 80% target power), format the y-axis as percentages, use a minimal theme, and add a clear title, subtitle citing the exact power gain at `16.00` seconds (`52.2%` at `n = 10` to `98.4%` at `n = 50`), axis labels, and source caption. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: hypothesis-tests-for-a-single-mean-11
+#| echo: false
+learnr2::question(
+  "Polish the swim-test power chart for publication. Label the sample-size legend cleanly as \"n = 10\" through \"n = 50\" in numeric order, add dashed horizontal reference lines at 0.05 (the alpha floor) and 0.80 (conventional 80% target power), format the y-axis as percentages, use a minimal theme, and add a clear title, subtitle citing the exact power gain at 16.00 seconds (52.2% at n = 10 to 98.4% at n = 50), axis labels, and source caption. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: hypothesis-tests-for-a-single-mean-11-answer
+#| echo: true
+#| fig-alt: "Polished line chart of test power (in percent) versus true mean 25-yard freestyle time from 15.60 to 16.43 seconds for n = 10, 15, 30, and 50, with dashed horizontal lines at 5% and 80%. At a true mean of 16.00 seconds, only n = 30 (90.3%) and n = 50 (98.4%) clear the 80% power benchmark, whereas n = 10 (52.2%) and n = 15 (66.9%) fall short."
+expand_grid(
+  mu_true = seq(15.60, 16.43, by = 0.01),
+  n = c(10, 15, 30, 50)
+) |>
+  mutate(
+    se = 0.8 / sqrt(n),
+    xbar_crit = 16.43 + qnorm(0.05) * se,
+    power = pnorm(xbar_crit, mean = mu_true, sd = se),
+    sample_label = paste0("n = ", n) |> fct_inorder()
+  ) |>
+  ggplot(aes(x = mu_true, y = power, color = sample_label)) +
+  geom_hline(yintercept = c(0.05, 0.80), linetype = "dashed", color = "gray55") +
+  geom_line(linewidth = 1) +
+  scale_y_continuous(labels = scales::label_percent()) +
+  theme_minimal() +
+  labs(
+    title = "Statistical Power of a Left-Tailed Z-Test Across Sample Sizes",
+    subtitle = "At true mean 16.00 s (vs. H0: 16.43 s), power climbs from 52.2% at n = 10 to 98.4% at n = 50",
+    x = "True Mean 25-Yard Freestyle Time (Seconds)",
+    y = "Power (1 - Beta)",
+    color = "Sample Size",
+    caption = "Source: OpenStax Introductory Statistics (2e), Ch. 9 swim study (sigma = 0.8 s, alpha = 0.05)"
+  )
+```
+
+###
+
+Although Frank's 15-swim trial happened to reject $H_0$, its prior power to detect a `0.43`-second improvement was only `66.9%`—planning around `25` to `30` swims is required to guarantee at least 80% power before collecting data.
+
+### Exercise 12
+
+Commit `analysis.qmd` with the message below, and push.
+
+```default
+Analyze one-sample Z-tests, t-tests, and statistical power
+```
+
+In the bash Terminal, run `git log --oneline -3`. CP/CR.
+
+```{r}
+#| label: hypothesis-tests-for-a-single-mean-12
+#| echo: false
+learnr2::question(
+  "Commit analysis.qmd with the message below, and push. Analyze one-sample Z-tests, t-tests, and statistical power In the bash Terminal, run git log --oneline -3. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+8c41b2e (HEAD -> main, origin/main) Analyze one-sample Z-tests, t-tests, and statistical power
+3a19d04 Initial commit
+```
+
+###
+
+When each observation records a binary outcome rather than a numerical measurement, the parameter of interest shifts from a population mean $\mu$ to a population proportion $p$.
+
+## Hypothesis tests for a single proportion
+
+A hypothesis test for a single population proportion $p$ models the count of successes $X$ in $n$ independent Bernoulli trials with a binomial distribution and approximates the sample proportion $\hat{p} = X / n$ by $N\!\left(p_0, \sqrt{p_0(1 - p_0) / n}\right)$ under $H_0$ whenever $np_0 > 5$ and $n(1 - p_0) > 5$. This section evaluates Chapter 9's two-tailed, left-tailed, and right-tailed proportion studies and compares normal approximations against exact binomial tests and simulations.
+
+### Exercise 1
+
+Start a new chunk in `analysis.qmd` that checks Chapter 9's normal-approximation conditions ($np_0 > 5$ and $nq_0 > 5$, where $q_0 = 1 - p_0$) across six chapter studies plus a small 16-flea pilot bath: `"Joon brides"` (`n = 100`, `x = 53`, `p0 = 0.50`), `"Zoo field trip"` (`n = 50`, `x = 39`, `p0 = 0.85`), `"Three cell phones"` (`n = 150`, `x = 43`, `p0 = 0.30`), `"US cell ownership"` (`n = 200`, `x = 174`, `p0 = 0.92`), `"NIMH depression"` (`n = 100`, `x = 7`, `p0 = 0.095`), `"Fido flea shampoo"` (`n = 42`, `x = 17`, `p0 = 0.25`), and `"Pilot flea test"` (`n = 16`, `x = 7`, `p0 = 0.25`). Compute `phat`, `np0`, `nq0`, and logical `approx_valid`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: hypothesis-tests-for-a-single-proportion-1
+#| echo: false
+learnr2::question(
+  "Start a new chunk in analysis.qmd that checks Chapter 9's normal-approximation conditions (np0 > 5 and nq0 > 5, where q0 = 1 - p0) across six chapter studies plus a small 16-flea pilot bath: \"Joon brides\" (n = 100, x = 53, p0 = 0.50), \"Zoo field trip\" (n = 50, x = 39, p0 = 0.85), \"Three cell phones\" (n = 150, x = 43, p0 = 0.30), \"US cell ownership\" (n = 200, x = 174, p0 = 0.92), \"NIMH depression\" (n = 100, x = 7, p0 = 0.095), \"Fido flea shampoo\" (n = 42, x = 17, p0 = 0.25), and \"Pilot flea test\" (n = 16, x = 7, p0 = 0.25). Compute phat, np0, nq0, and logical approx_valid. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: hypothesis-tests-for-a-single-proportion-1-answer
+#| echo: true
+tibble(
+  study = c(
+    "Joon brides",
+    "Zoo field trip",
+    "Three cell phones",
+    "US cell ownership",
+    "NIMH depression",
+    "Fido flea shampoo",
+    "Pilot flea test"
+  ),
+  n = c(100, 50, 150, 200, 100, 42, 16),
+  x = c(53, 39, 43, 174, 7, 17, 7),
+  p0 = c(0.50, 0.85, 0.30, 0.92, 0.095, 0.25, 0.25)
+) |>
+  mutate(
+    phat = x / n,
+    np0 = n * p0,
+    nq0 = n * (1 - p0),
+    approx_valid = np0 > 5 & nq0 > 5
+  )
+```
+
+###
+
+Notice that hypothesis-test condition checks use the null value $p_0$ rather than $\hat{p}$: all six Chapter 9 studies clear both `5`-count thresholds (`nq0 = 7.5` in `"Zoo field trip"` and `np0 = 9.5` in `"NIMH depression"`), whereas the 16-flea pilot fails with `np0 = 4.0`.
+
+### Exercise 2
+
+Conduct the two-tailed normal proportion $Z$-tests ($H_0: p = p_0$ versus $H_a: p \neq p_0$) for `"Joon brides"` (`n = 100`, `x = 53`, `p0 = 0.50`, `alpha = 0.01`), `"Zoo field trip"` (`n = 50`, `x = 39`, `p0 = 0.85`, `alpha = 0.01`), and `"Three cell phones"` (`n = 150`, `x = 43`, `p0 = 0.30`, `alpha = 0.05`). Replace the code in that chunk so that it computes `phat`, null standard error `se_null`, `z_stat`, two-sided `p_value`, and `reject_h0`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: hypothesis-tests-for-a-single-proportion-2
+#| echo: false
+learnr2::question(
+  "Conduct the two-tailed normal proportion Z-tests (H0: p = p0 versus Ha: p != p0) for \"Joon brides\" (n = 100, x = 53, p0 = 0.50, alpha = 0.01), \"Zoo field trip\" (n = 50, x = 39, p0 = 0.85, alpha = 0.01), and \"Three cell phones\" (n = 150, x = 43, p0 = 0.30, alpha = 0.05). Replace the code in that chunk so that it computes phat, null standard error se_null, z_stat, two-sided p_value, and reject_h0. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: hypothesis-tests-for-a-single-proportion-2-answer
+#| echo: true
+tibble(
+  study = c("Joon brides", "Zoo field trip", "Three cell phones"),
+  n = c(100, 50, 150),
+  x = c(53, 39, 43),
+  p0 = c(0.50, 0.85, 0.30),
+  alpha = c(0.01, 0.01, 0.05)
+) |>
+  mutate(
+    phat = x / n,
+    se_null = sqrt(p0 * (1 - p0) / n),
+    z_stat = (phat - p0) / se_null,
+    p_value = 2 * pnorm(abs(z_stat), lower.tail = FALSE),
+    reject_h0 = p_value < alpha
+  )
+```
+
+###
+
+All three two-sided tests fail to reject $H_0$: observing 53% younger brides (`z = 0.60`, `p = 0.549`), 78% zoo interest (`z = -1.39`, `p = 0.166`), and 28.7% three-phone households (`z = -0.356`, `p = 0.722`) are all routine outcomes under their respective null proportions.
+
+### Exercise 3
+
+Compare R's built-in one-sample proportion test with and without Yates's continuity correction on the `"Three cell phones"` survey (`43` of `150` households against $p_0 = 0.30$). Replace the code in that chunk so that it stacks the tidy summaries of the uncorrected and continuity-corrected one-proportion tests, keeping `estimate`, `statistic`, `p.value`, `conf.low`, `conf.high`, and `method`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: hypothesis-tests-for-a-single-proportion-3
+#| echo: false
+learnr2::question(
+  "Compare R's built-in one-sample proportion test with and without Yates's continuity correction on the \"Three cell phones\" survey (43 of 150 households against p0 = 0.30). Replace the code in that chunk so that it stacks the tidy summaries of the uncorrected and continuity-corrected one-proportion tests, keeping estimate, statistic, p.value, conf.low, conf.high, and method. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: hypothesis-tests-for-a-single-proportion-3-answer
+#| echo: true
+bind_rows(
+  tidy(prop.test(x = 43, n = 150, p = 0.30, correct = FALSE)),
+  tidy(prop.test(x = 43, n = 150, p = 0.30, correct = TRUE))
+) |>
+  select(estimate, statistic, p.value, conf.low, conf.high, method)
+```
+
+###
+
+Without continuity correction, `statistic` equals $z^2 = (-0.3563)^2 = 0.127$ on 1 chi-square degree of freedom and reproduces the exact two-sided normal $p$-value of `0.722`, whereas Yates's adjustment shrinks $|x - np_0|$ by `0.5` and raises `p.value` to `0.789`.
+
+### Exercise 4
+
+Evaluate three left-tailed proportion tests ($H_0: p \ge p_0$ versus $H_a: p < p_0$ at $\alpha = 0.05$) from Chapter 9: `"US cell ownership"` (`174` owners out of `200` US adults versus $p_0 = 0.92$), `"NIMH depression"` (`7` cases out of `100` town residents versus $p_0 = 0.095$), and `"EVC midnight movie"` (`11` attendees out of `84` Evergreen Valley College students versus $p_0 = 0.20$). Replace the code in that chunk so that it computes `phat`, `se_null`, `z_stat`, left-tailed `p_value`, and `reject_h0`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: hypothesis-tests-for-a-single-proportion-4
+#| echo: false
+learnr2::question(
+  "Evaluate three left-tailed proportion tests (H0: p >= p0 versus Ha: p < p0 at alpha = 0.05) from Chapter 9: \"US cell ownership\" (174 owners out of 200 US adults versus p0 = 0.92), \"NIMH depression\" (7 cases out of 100 town residents versus p0 = 0.095), and \"EVC midnight movie\" (11 attendees out of 84 Evergreen Valley College students versus p0 = 0.20). Replace the code in that chunk so that it computes phat, se_null, z_stat, left-tailed p_value, and reject_h0. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: hypothesis-tests-for-a-single-proportion-4-answer
+#| echo: true
+tibble(
+  study = c("US cell ownership", "NIMH depression", "EVC midnight movie"),
+  n = c(200, 100, 84),
+  x = c(174, 7, 11),
+  p0 = c(0.92, 0.095, 0.20),
+  alpha = c(0.05, 0.05, 0.05)
+) |>
+  mutate(
+    phat = x / n,
+    se_null = sqrt(p0 * (1 - p0) / n),
+    z_stat = (phat - p0) / se_null,
+    p_value = pnorm(z_stat),
+    reject_h0 = p_value < alpha
+  )
+```
+
+###
+
+Only `"US cell ownership"` (`87.0%` observed versus `92.0%` claimed, $z = -2.61$, $p = 0.00457$) rejects $H_0$ at $\alpha = 0.05$, while `"EVC midnight movie"` (`13.1%`, $p = 0.0568$) lands just above the 5% threshold and `"NIMH depression"` (`7.0%`, $p = 0.197$) shows weak evidence.
+
+### Exercise 5
+
+Examine Chapter 9's two right-tailed soap and shampoo tests ($H_0: p \le p_0$ versus $H_a: p > p_0$ at preset $\alpha = 0.01$): Nicole Hart's `"Fido flea shampoo"` (`17` fleas killed out of `42` versus $p_0 = 0.25$) and `"Car soap compound"` (`20` stains washed out of `50` versus $p_0 = 0.30$). Replace the code in that chunk so that it computes `phat`, `z_stat`, right-tailed `p_value`, `reject_01`, `reject_05`, and the 95% Wald confidence interval (`ci_low` and `ci_high`), selecting those summary columns cleanly. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: hypothesis-tests-for-a-single-proportion-5
+#| echo: false
+learnr2::question(
+  "Examine Chapter 9's two right-tailed soap and shampoo tests (H0: p <= p0 versus Ha: p > p0 at preset alpha = 0.01): Nicole Hart's \"Fido flea shampoo\" (17 fleas killed out of 42 versus p0 = 0.25) and \"Car soap compound\" (20 stains washed out of 50 versus p0 = 0.30). Replace the code in that chunk so that it computes phat, z_stat, right-tailed p_value, reject_01, reject_05, and the 95% Wald confidence interval (ci_low and ci_high), selecting those summary columns cleanly. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: hypothesis-tests-for-a-single-proportion-5-answer
+#| echo: true
+tibble(
+  study = c("Fido flea shampoo", "Car soap compound"),
+  n = c(42, 50),
+  x = c(17, 20),
+  p0 = c(0.25, 0.30)
+) |>
+  mutate(
+    phat = x / n,
+    se_null = sqrt(p0 * (1 - p0) / n),
+    z_stat = (phat - p0) / se_null,
+    p_value = pnorm(z_stat, lower.tail = FALSE),
+    reject_01 = p_value < 0.01,
+    reject_05 = p_value < 0.05,
+    se_wald = sqrt(phat * (1 - phat) / n),
+    ci_low = phat - qnorm(0.975) * se_wald,
+    ci_high = phat + qnorm(0.975) * se_wald
+  ) |>
+  select(study, phat, z_stat, p_value, reject_01, reject_05, ci_low, ci_high)
+```
+
+###
+
+Fido's shampoo kills `40.5%` of fleas ($z = 2.32$) with a 95% confidence interval of `(0.256, 0.553)` that excludes `0.25`, yet its right-tail $p$-value of `0.0103` misses the strict $\alpha = 0.01$ cutoff by `0.0003`—illustrating why Chapter 9 cautions against treating borderline $p$-values mechanically without follow-up baths.
+
+### Exercise 6
+
+Because flea counts are discrete binomial outcomes and $p_0 = 0.25$ is skewed right, compare the normal-approximation right-tail `p_normal` against the exact binomial tail probability `p_exact` ($P(X \ge x)$ under $\text{Binomial}(n, 0.25)$) for `"Fido flea shampoo"` (`17` of `42`) and `"Pilot flea test"` (`7` of `16`, where $np_0 = 4.0 \le 5$). Replace the code in that chunk to compute `np0`, `phat`, `z_stat`, `p_normal`, and `p_exact`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: hypothesis-tests-for-a-single-proportion-6
+#| echo: false
+learnr2::question(
+  "Because flea counts are discrete binomial outcomes and p0 = 0.25 is skewed right, compare the normal-approximation right-tail p_normal against the exact binomial tail probability p_exact (P(X >= x) under Binomial(n, 0.25)) for \"Fido flea shampoo\" (17 of 42) and \"Pilot flea test\" (7 of 16, where np0 = 4.0 <= 5). Replace the code in that chunk to compute np0, phat, z_stat, p_normal, and p_exact. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: hypothesis-tests-for-a-single-proportion-6-answer
+#| echo: true
+tibble(
+  study = c("Fido flea shampoo", "Pilot flea test"),
+  n = c(42, 16),
+  x = c(17, 7),
+  p0 = c(0.25, 0.25)
+) |>
+  mutate(
+    np0 = n * p0,
+    phat = x / n,
+    z_stat = (phat - p0) / sqrt(p0 * (1 - p0) / n),
+    p_normal = pnorm(z_stat, lower.tail = FALSE),
+    p_exact = pbinom(x - 1, size = n, prob = p0, lower.tail = FALSE)
+  )
+```
+
+###
+
+In the 16-flea pilot (`np0 = 4`), the normal approximation (`0.0416`) falsely falls below `0.05` when the exact binomial tail probability is nearly double (`0.0796`), and even at `n = 42` (`np0 = 10.5`) the exact discrete probability (`0.0197`) exceeds the smooth normal tail (`0.0103`).
+
+### Exercise 7
+
+Confirm Fido's null distribution by Monte Carlo simulation. With random seed `1`, replace the code in that chunk so that it simulates `10,000` independent baths of `42` fleas under $H_0: p = 0.25$, converts each count to a simulated proportion `phat_sim`, and summarizes `mean_phat`, `sd_phat`, theoretical null standard error `se_theory`, and `sim_p_value` (the share of simulated baths killing at least `17` fleas). Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: hypothesis-tests-for-a-single-proportion-7
+#| echo: false
+learnr2::question(
+  "Confirm Fido's null distribution by Monte Carlo simulation. With random seed 1, replace the code in that chunk so that it simulates 10,000 independent baths of 42 fleas under H0: p = 0.25, converts each count to a simulated proportion phat_sim, and summarizes mean_phat, sd_phat, theoretical null standard error se_theory, and sim_p_value (the share of simulated baths killing at least 17 fleas). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: hypothesis-tests-for-a-single-proportion-7-answer
+#| echo: true
+set.seed(1)
+tibble(kills = rbinom(10000, size = 42, prob = 0.25)) |>
+  mutate(phat_sim = kills / 42) |>
+  summarize(
+    mean_phat = mean(phat_sim),
+    sd_phat = sd(phat_sim),
+    se_theory = sqrt(0.25 * 0.75 / 42),
+    sim_p_value = mean(kills >= 17)
+  )
+```
+
+###
+
+Across 10,000 simulated baths under $H_0$, the sample proportion centers at `0.250` with spread `0.0674` (matching $\sqrt{0.25 \times 0.75 / 42} = 0.0668$) and kills `17` or more fleas `1.99%` of the time, matching the exact binomial `0.0197` tail probability.
+
+### Exercise 8
+
+A subtle distinction separates proportion tests from Wald confidence intervals: tests use the null standard error $\sqrt{p_0(1 - p_0)/n}$, whereas Wald intervals plug in $\sqrt{\hat{p}(1 - \hat{p})/n}$ and Wilson score intervals invert the $Z$-test directly. Replace the code in that chunk so that for `"Fido flea shampoo"` (`17` of `42`, `p0 = 0.25`), `"US cell ownership"` (`174` of `200`, `p0 = 0.92`), and `"Joon brides"` (`53` of `100`, `p0 = 0.50`), it computes and selects `study`, `phat`, `wald_low`, `wald_high`, `wilson_low`, and `wilson_high` at 95% confidence. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: hypothesis-tests-for-a-single-proportion-8
+#| echo: false
+learnr2::question(
+  "A subtle distinction separates proportion tests from Wald confidence intervals: tests use the null standard error sqrt(p0 * (1 - p0) / n), whereas Wald intervals plug in sqrt(phat * (1 - phat) / n) and Wilson score intervals invert the Z-test directly. Replace the code in that chunk so that for \"Fido flea shampoo\" (17 of 42, p0 = 0.25), \"US cell ownership\" (174 of 200, p0 = 0.92), and \"Joon brides\" (53 of 100, p0 = 0.50), it computes and selects study, phat, wald_low, wald_high, wilson_low, and wilson_high at 95% confidence. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: hypothesis-tests-for-a-single-proportion-8-answer
+#| echo: true
+tibble(
+  study = c("Fido flea shampoo", "US cell ownership", "Joon brides"),
+  x = c(17, 174, 53),
+  n = c(42, 200, 100)
+) |>
+  mutate(
+    phat = x / n,
+    se_wald = sqrt(phat * (1 - phat) / n),
+    wald_low = phat - qnorm(0.975) * se_wald,
+    wald_high = phat + qnorm(0.975) * se_wald,
+    wilson_low = map2_dbl(x, n, \(xi, ni) prop.test(xi, ni, correct = FALSE)$conf.int[1]),
+    wilson_high = map2_dbl(x, n, \(xi, ni) prop.test(xi, ni, correct = FALSE)$conf.int[2])
+  ) |>
+  select(study, phat, wald_low, wald_high, wilson_low, wilson_high)
+```
+
+###
+
+Near 50% (`"Joon brides"`), Wald `(0.432, 0.628)` and Wilson `(0.433, 0.625)` intervals are nearly identical, whereas for smaller or skewed proportions (`"Fido flea shampoo"` and `"US cell ownership"`), Wilson score bounds pull slightly toward `0.50` for more accurate coverage.
+
+### Exercise 9
+
+Assemble all six main Chapter 9 proportion studies—`"US cell ownership"`, `"Fido flea shampoo"`, `"Zoo field trip"`, `"NIMH depression"`, `"Joon brides"`, and `"Three cell phones"`—into one master decision table with `phat`, `p0`, `z_stat`, directional `p_value`, preset `alpha`, and `decision` (`"Reject H0"` or `"Do not reject H0"`), sorted from smallest `p_value` to largest. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: hypothesis-tests-for-a-single-proportion-9
+#| echo: false
+learnr2::question(
+  "Assemble all six main Chapter 9 proportion studies—\"US cell ownership\", \"Fido flea shampoo\", \"Zoo field trip\", \"NIMH depression\", \"Joon brides\", and \"Three cell phones\"—into one master decision table with phat, p0, z_stat, directional p_value, preset alpha, and decision (\"Reject H0\" or \"Do not reject H0\"), sorted from smallest p_value to largest. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: hypothesis-tests-for-a-single-proportion-9-answer
+#| echo: true
+tibble(
+  study = c(
+    "US cell ownership",
+    "Fido flea shampoo",
+    "Zoo field trip",
+    "NIMH depression",
+    "Joon brides",
+    "Three cell phones"
+  ),
+  n = c(200, 42, 50, 100, 100, 150),
+  x = c(174, 17, 39, 7, 53, 43),
+  p0 = c(0.92, 0.25, 0.85, 0.095, 0.50, 0.30),
+  tail = c("left", "right", "two", "left", "two", "two"),
+  alpha = c(0.05, 0.01, 0.01, 0.05, 0.01, 0.05)
+) |>
+  mutate(
+    phat = x / n,
+    se_null = sqrt(p0 * (1 - p0) / n),
+    z_stat = (phat - p0) / se_null,
+    p_value = case_when(
+      tail == "left" ~ pnorm(z_stat),
+      tail == "right" ~ pnorm(z_stat, lower.tail = FALSE),
+      tail == "two" ~ 2 * pnorm(abs(z_stat), lower.tail = FALSE)
+    ),
+    decision = if_else(p_value < alpha, "Reject H0", "Do not reject H0")
+  ) |>
+  arrange(p_value) |>
+  select(study, phat, p0, z_stat, p_value, alpha, decision)
+```
+
+###
+
+Across all six studies, only `"US cell ownership"` (`p = 0.00457 < 0.05`) rejects its preset null hypothesis, while `"Fido flea shampoo"` (`p = 0.0103` against `alpha = 0.01`) sits right on the rejection boundary and the remaining four studies show full compatibility with $H_0$.
+
+### Exercise 10
+
+Create an exploratory interval plot comparing the observed proportion `phat`, its 95% Wald confidence interval (`ci_low` to `ci_high`), and the hypothesized null benchmark `p0` (marked with an `"x"` symbol) across the six Chapter 9 proportion studies. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: hypothesis-tests-for-a-single-proportion-10
+#| echo: false
+learnr2::question(
+  "Create an exploratory interval plot comparing the observed proportion phat, its 95% Wald confidence interval (ci_low to ci_high), and the hypothesized null benchmark p0 (marked with an \"x\" symbol) across the six Chapter 9 proportion studies. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: hypothesis-tests-for-a-single-proportion-10-answer
+#| echo: true
+#| fig-alt: "Horizontal error-bar chart of six Chapter 9 proportion studies showing each observed sample proportion as a solid dot with a 95% confidence interval and its null benchmark p0 as an x marker. Observed proportions span from 0.07 in NIMH depression to 0.87 in US cell ownership, with the null x marker falling outside the 95% interval for US cell ownership and Fido flea shampoo."
+tibble(
+  study = c(
+    "US cell ownership",
+    "Fido flea shampoo",
+    "Zoo field trip",
+    "NIMH depression",
+    "Joon brides",
+    "Three cell phones"
+  ),
+  n = c(200, 42, 50, 100, 100, 150),
+  x = c(174, 17, 39, 7, 53, 43),
+  p0 = c(0.92, 0.25, 0.85, 0.095, 0.50, 0.30)
+) |>
+  mutate(
+    phat = x / n,
+    se_wald = sqrt(phat * (1 - phat) / n),
+    ci_low = phat - qnorm(0.975) * se_wald,
+    ci_high = phat + qnorm(0.975) * se_wald
+  ) |>
+  ggplot(aes(x = phat, y = study)) +
+  geom_errorbar(aes(xmin = ci_low, xmax = ci_high), width = 0.2, orientation = "y") +
+  geom_point() +
+  geom_point(aes(x = p0), shape = 4, size = 3)
+```
+
+###
+
+Plotting interval width alongside each study's null benchmark makes sample-size precision visible at a glance: `n = 200` near 90% in `"US cell ownership"` produces a tight `9.4`-percentage-point span `(0.823, 0.917)`, whereas `n = 42` in `"Fido flea shampoo"` spans nearly `30` percentage points `(0.256, 0.553)`.
+
+### Exercise 11
+
+Polish the six-study proportion comparison chart. Order `study` vertically by `phat`, color the points and 95% intervals by `decision` at each study's preset $\alpha$, mark each null value `p0` with a black diamond (`shape = 18`), format the x-axis as percentages, apply a minimal theme, and add a clear title, subtitle highlighting why `"US cell ownership"` rejects ($p = 0.0046 < 0.05$) while `"Fido flea shampoo"` narrowly misses $\alpha = 0.01$ ($p = 0.0103$), axis and legend titles, and a source caption. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: hypothesis-tests-for-a-single-proportion-11
+#| echo: false
+learnr2::question(
+  "Polish the six-study proportion comparison chart. Order study vertically by phat, color the points and 95% intervals by decision at each study's preset alpha, mark each null value p0 with a black diamond (shape = 18), format the x-axis as percentages, apply a minimal theme, and add a clear title, subtitle highlighting why \"US cell ownership\" rejects (p = 0.0046 < 0.05) while \"Fido flea shampoo\" narrowly misses alpha = 0.01 (p = 0.0103), axis and legend titles, and a source caption. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: hypothesis-tests-for-a-single-proportion-11-answer
+#| echo: true
+#| fig-alt: "Ordered horizontal interval chart of six Chapter 9 studies from NIMH depression (7.0%) at the bottom to US cell ownership (87.0%) at the top, colored by preset hypothesis-test decision with black diamonds marking null proportions p0. Only US cell ownership (87.0% vs. 92.0% null, p = 0.0046) rejects its preset alpha, while Fido flea shampoo (40.5% vs. 25.0% null, p = 0.0103) sits just outside its 95% interval yet misses its stricter 1% significance threshold."
+tibble(
+  study = c(
+    "US cell ownership",
+    "Fido flea shampoo",
+    "Zoo field trip",
+    "NIMH depression",
+    "Joon brides",
+    "Three cell phones"
+  ),
+  n = c(200, 42, 50, 100, 100, 150),
+  x = c(174, 17, 39, 7, 53, 43),
+  p0 = c(0.92, 0.25, 0.85, 0.095, 0.50, 0.30),
+  tail = c("left", "right", "two", "left", "two", "two"),
+  alpha = c(0.05, 0.01, 0.01, 0.05, 0.01, 0.05)
+) |>
+  mutate(
+    phat = x / n,
+    se_null = sqrt(p0 * (1 - p0) / n),
+    z_stat = (phat - p0) / se_null,
+    p_value = case_when(
+      tail == "left" ~ pnorm(z_stat),
+      tail == "right" ~ pnorm(z_stat, lower.tail = FALSE),
+      tail == "two" ~ 2 * pnorm(abs(z_stat), lower.tail = FALSE)
+    ),
+    decision = if_else(p_value < alpha, "Reject H0", "Do not reject H0"),
+    se_wald = sqrt(phat * (1 - phat) / n),
+    ci_low = phat - qnorm(0.975) * se_wald,
+    ci_high = phat + qnorm(0.975) * se_wald,
+    study = fct_reorder(study, phat)
+  ) |>
+  ggplot(aes(x = phat, y = study, color = decision)) +
+  geom_errorbar(aes(xmin = ci_low, xmax = ci_high), width = 0.22, linewidth = 0.8, orientation = "y") +
+  geom_point(size = 2.8) +
+  geom_point(aes(x = p0), shape = 18, size = 3.4, color = "black") +
+  scale_x_continuous(labels = scales::label_percent()) +
+  theme_minimal() +
+  labs(
+    title = "Observed Proportions, 95% Intervals, and Null Benchmarks in Chapter 9",
+    subtitle = "US cell ownership rejects H0 (p = 0.0046 < 0.05), while Fido's shampoo barely misses alpha = 0.01 (p = 0.0103)",
+    x = "Sample Proportion and 95% Confidence Interval",
+    y = NULL,
+    color = "Preset Alpha Decision",
+    caption = "Source: OpenStax Introductory Statistics (2e), Chapter 9 one-sample proportion studies"
+  )
+```
+
+###
+
+Reporting the point estimate and confidence interval alongside the $p$-value conveys both practical effect magnitude and estimation precision, preventing binary $\alpha$ cutoffs from hiding informative near-threshold results like Fido's `40.5%` kill rate.
+
+### Exercise 12
+
+Commit `analysis.qmd` with the message below, and push.
+
+```default
+Test single proportions and compare exact and normal methods
+```
+
+In the bash Terminal, run `git log --oneline -3`. CP/CR.
+
+```{r}
+#| label: hypothesis-tests-for-a-single-proportion-12
+#| echo: false
+learnr2::question(
+  "Commit analysis.qmd with the message below, and push. Test single proportions and compare exact and normal methods In the bash Terminal, run git log --oneline -3. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+f42b7c1 (HEAD -> main, origin/main) Test single proportions and compare exact and normal methods
+8c41b2e Analyze one-sample Z-tests, t-tests, and statistical power
+3a19d04 Initial commit
+```
+
+###
+
+Mastering single-sample tests prepares you directly for Chapter 10, where the same normal and Student's $t$ logic extends to comparing two independent groups and paired differences.
+
+## Summary
+
+This tutorial covered [Chapter 9: Hypothesis Testing with One Sample](https://openstax.org/books/introductory-statistics-2e/pages/9-introduction) from [*Introductory Statistics*](https://openstax.org/details/books/introductory-statistics-2e) (2nd edition) by Barbara Illowsky and Susan Dean. You have learned how to formulate null and alternative hypotheses, balance Type I error $\alpha$ against Type II error $\beta$ and statistical power $1 - \beta$, conduct known-$\sigma$ normal $Z$-tests and unknown-$\sigma$ Student's $t$-tests for a single mean, and evaluate normal and exact binomial tests for a single proportion.
+
+For the historical origin of small-sample $t$-inference, see William S. Gosset's 1908 *Biometrika* paper "[The Probable Error of a Mean](https://doi.org/10.1093/biomet/6.1.1)" published under the pseudonym Student. For modern scientific guidance on interpreting $p$-values alongside effect sizes and interval estimates, read the American Statistical Association's "[Statement on Statistical Significance and P-Values](https://doi.org/10.1080/00031305.2016.1154108)" by Ronald L. Wasserstein and Nicole A. Lazar.
+
+Many sentences in this tutorial come from the chapter, used under the book's [CC BY-NC-SA 4.0 license](https://creativecommons.org/licenses/by-nc-sa/4.0/).
+
+### Exercise 1
+
+Render one last time. Commit and push.
+
+Open your repo on GitHub, click `analysis.qmd`, and paste the URL of that page below.
+
+```{r}
+#| label: summary-1
+#| echo: false
+learnr2::question(
+  "Render one last time. Commit and push. Open your repo on GitHub, click analysis.qmd, and paste the URL of that page below.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+Your answer should look like `https://github.com/your-github-username/one-sample-testing/blob/main/analysis.qmd`.
+
+###
+
+Your finished Quarto analysis pairs analytical power curves for one-sample mean tests with an interval-and-benchmark synthesis of six Chapter 9 proportion studies.
+
+### Exercise 2
+
+Publish your analysis to GitHub Pages. In a bash Terminal, run:
+
+```bash
+quarto publish gh-pages analysis.qmd
+```
+
+Paste the URL of your published page.
+
+```{r}
+#| label: summary-2
+#| echo: false
+learnr2::question(
+  "Publish your analysis to GitHub Pages. In a bash Terminal, run: quarto publish gh-pages analysis.qmd Paste the URL of your published page.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+Your answer should look like `https://your-github-username.github.io/one-sample-testing/`.
+
+###
+
+Whether testing a single mean or a single proportion, every hypothesis test measures how many null standard errors separate the sample estimate from the null benchmark and translates that standardized distance into a tail probability.
+
+## Your Answers
+
+```{r}
+#| label: your-answers-1
+#| echo: false
+learnr2::question(
+  "How many minutes, approximately, did it take you to complete this
+  tutorial? For example, an hour and a half would be 90 minutes.",
+  type = "reflection_editable",
+  validate = "integer"
+)
+```
+
+```{r}
+#| label: your-answers-2
+#| echo: false
+learnr2::download_answers_button(filename_prefix = "one-sample-testing")
+```

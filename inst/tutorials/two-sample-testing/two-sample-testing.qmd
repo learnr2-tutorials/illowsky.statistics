@@ -1,0 +1,1235 @@
+---
+title: "Hypothesis Testing with Two Samples"
+subtitle: "Aspin-Welch t-tests, Cohen's d, known-variance Z-tests, pooled two-proportion tests, and matched-pairs t-tests."
+format: live-html
+engine: knitr
+toc: true
+toc-depth: 2
+learnr2:
+  ordering: 10
+---
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+```{r}
+#| label: setup
+#| include: false
+knitr::opts_chunk$set(out.width = "90%")
+library(tidyverse)
+library(broom)
+library(scales)
+```
+
+## Student Information
+
+```{r}
+#| label: student-information-1
+#| echo: false
+learnr2::student_info()
+```
+
+## Introduction
+
+This tutorial covers [Chapter 10: Hypothesis Testing with Two Samples](https://openstax.org/books/introductory-statistics-2e/pages/10-introduction) from [*Introductory Statistics*](https://openstax.org/details/books/introductory-statistics-2e) (2nd edition) by Barbara Illowsky and Susan Dean. You will learn how to compare two independent population means using Aspin-Welch t-tests, Cohen's $d$ effect sizes, and known-variance Z-tests, evaluate differences between two independent population proportions with pooled standard errors, and test matched-pairs differences with Student's t-distribution.
+
+### Exercise 1
+
+You should be doing this tutorial in a repo named `two-sample-testing`. If you are not, create one and then connect to it.
+
+Create a new file, `analysis.qmd`, with the title `"Hypothesis Testing with Two Samples"` and your name as the author. In a bash Terminal, render it:
+
+```bash
+quarto render analysis.qmd
+```
+
+Open `analysis.html` with Live Server (right-click it in the Explorer → **Open with Live Server**) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to "Render" when we want you to take these steps.
+
+Create a `.gitignore` with `analysis_files` followed by a blank line. Commit and push. Use AI however you like.
+
+If `show_file()` fails, it is probably because you have not yet loaded `library(learnr2)` in the R Terminal.
+
+In the R Terminal, run `show_file(".gitignore")`. CP/CR.
+
+```{r}
+#| label: introduction-1
+#| echo: false
+learnr2::question(
+  "You should be doing this tutorial in a repo named two-sample-testing. If you are not, create one and then connect to it. Create a new file, analysis.qmd, with the title \"Hypothesis Testing with Two Samples\" and your name as the author. In a bash Terminal, render it: quarto render analysis.qmd Open analysis.html with Live Server (right-click it in the Explorer → Open with Live Server) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to \"Render\" when we want you to take these steps. Create a .gitignore with analysis_files followed by a blank line. Commit and push. Use AI however you like. If show_file() fails, it is probably because you have not yet loaded library(learnr2) in the R Terminal. In the R Terminal, run show_file(\".gitignore\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+analysis_files
+```
+
+###
+
+Every two-sample hypothesis test begins by classifying how the data were collected: *independent groups* draw unrelated random samples from two populations to compare $\mu_1 - \mu_2$ or $p_1 - p_2$, whereas *matched pairs* measure the same subjects or paired units twice to test the mean difference $\mu_d$.
+
+### Exercise 2
+
+Add a chunk to `analysis.qmd` that loads **[tidyverse](https://www.tidyverse.org/)**, **[broom](https://broom.tidymodels.org/)**, and **[scales](https://scales.r-lib.org/)**, with `#| message: false` so startup messages stay out of the rendered page. Add `execute: echo: false` to the YAML header. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: introduction-2
+#| echo: false
+learnr2::question(
+  "Add a chunk to analysis.qmd that loads tidyverse, broom, and scales, with #| message: false so startup messages stay out of the rendered page. Add execute: echo: false to the YAML header. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+#| message: false
+library(tidyverse)
+library(broom)
+library(scales)
+```
+
+###
+
+Base R computes exact fractional degrees of freedom, test statistics, and confidence intervals via `t.test()` and `prop.test()`, while **broom** turns those hypothesis-test objects into one-row tibbles via `tidy()`.
+
+## Comparing two independent means
+
+When two independent simple random samples come from populations with unknown standard deviations $\sigma_1$ and $\sigma_2$, we standardize $\bar{x}_1 - \bar{x}_2$ by the unpooled standard error $\sqrt{s_1^2/n_1 + s_2^2/n_2}$ using the *Aspin-Welch t-test*. This section evaluates youth sports hours, college coursework, online versus face-to-face statistics exam scores, Cohen's $d$, known-variance Z-tests, and regional Nasdaq bank returns.
+
+### Exercise 1
+
+Add a chunk to `analysis.qmd` for Section 10.1's youth sports study comparing daily hours spent playing sports among children aged 7 to 11 (`"Girls"`: `n = 9`, `mean_hours = 2.0`, `sd_hours = 0.866` versus `"Boys"`: `n = 16`, `mean_hours = 3.2`, `sd_hours = 1.00`). Compute the sample mean difference `diff_mean` (`Girls` minus `Boys`), unpooled standard error `se`, Aspin-Welch degrees of freedom `df`, test statistic `t_stat`, and two-tailed Student's t `p_value` against $H_0: \mu_g - \mu_b = 0$. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: comparing-two-independent-means-1
+#| echo: false
+learnr2::question(
+  "Add a chunk to analysis.qmd for Section 10.1's youth sports study comparing daily hours spent playing sports among children aged 7 to 11 (\"Girls\": n = 9, mean_hours = 2.0, sd_hours = 0.866 versus \"Boys\": n = 16, mean_hours = 3.2, sd_hours = 1.00). Compute the sample mean difference diff_mean (Girls minus Boys), unpooled standard error se, Aspin-Welch degrees of freedom df, test statistic t_stat, and two-tailed Student's t p_value against H_0: mu_g - mu_b = 0. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: comparing-two-independent-means-1-answer
+#| echo: true
+tibble(
+  group = c("Girls", "Boys"),
+  n = c(9, 16),
+  mean_hours = c(2.0, 3.2),
+  sd_hours = c(0.866, 1.00)
+) |>
+  summarize(
+    diff_mean = mean_hours[1] - mean_hours[2],
+    se = sqrt(sum(sd_hours^2 / n)),
+    df = (sum(sd_hours^2 / n))^2 / sum((sd_hours^2 / n)^2 / (n - 1)),
+    t_stat = diff_mean / se,
+    p_value = 2 * pt(abs(t_stat), df = df, lower.tail = FALSE)
+  )
+```
+
+###
+
+Without pooling the sample variances, the 1.2-hour shortfall (`2.0 - 3.2`) has standard error `0.382` hours and `df = 18.8`, yielding $t = -3.14$ and two-tailed $p = 0.00540 < 0.05$ to reject equal mean daily sports hours.
+
+### Exercise 2
+
+Statistical significance depends on sample size, whereas *Cohen's $d$* measures standardized effect magnitude as $(\bar{x}_1 - \bar{x}_2) / s_{\text{pooled}}$ with $s_{\text{pooled}} = \sqrt{((n_1 - 1)s_1^2 + (n_2 - 1)s_2^2)/(n_1 + n_2 - 2)}$ against benchmarks of `0.2` (small), `0.5` (medium), and `0.8` (large). Replace the code in that chunk so that it builds a two-row table for Section 10.1's right-tailed studies—`"College math courses"` (`n1 = 11`, `mean1 = 4.0`, `sd1 = 1.5`, `n2 = 9`, `mean2 = 3.5`, `sd2 = 1.0`) and `"Company worker retention"` (`n1 = 15`, `mean1 = 5.0`, `sd1 = 1.2`, `n2 = 20`, `mean2 = 4.5`, `sd2 = 0.8`)—computing `diff`, unpooled `se`, Welch `df`, `t_stat`, right-tailed `p_right`, `s_pooled`, and `cohens_d`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: comparing-two-independent-means-2
+#| echo: false
+learnr2::question(
+  "Statistical significance depends on sample size, whereas Cohen's d measures standardized effect magnitude as (xbar_1 - xbar_2) / s_pooled with benchmarks of 0.2 (small), 0.5 (medium), and 0.8 (large). Replace the code in that chunk so that it builds a two-row table for Section 10.1's right-tailed studies—\"College math courses\" (n1 = 11, mean1 = 4.0, sd1 = 1.5, n2 = 9, mean2 = 3.5, sd2 = 1.0) and \"Company worker retention\" (n1 = 15, mean1 = 5.0, sd1 = 1.2, n2 = 20, mean2 = 4.5, sd2 = 0.8)—computing diff, unpooled se, Welch df, t_stat, right-tailed p_right, s_pooled, and cohens_d. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: comparing-two-independent-means-2-answer
+#| echo: true
+tibble(
+  study = c("College math courses", "Company worker retention"),
+  n1 = c(11, 15),
+  mean1 = c(4.0, 5.0),
+  sd1 = c(1.5, 1.2),
+  n2 = c(9, 20),
+  mean2 = c(3.5, 4.5),
+  sd2 = c(1.0, 0.8)
+) |>
+  mutate(
+    diff = mean1 - mean2,
+    se = sqrt(sd1^2 / n1 + sd2^2 / n2),
+    df = (sd1^2 / n1 + sd2^2 / n2)^2 /
+      ((sd1^2 / n1)^2 / (n1 - 1) + (sd2^2 / n2)^2 / (n2 - 1)),
+    t_stat = diff / se,
+    p_right = pt(t_stat, df = df, lower.tail = FALSE),
+    s_pooled = sqrt(((n1 - 1) * sd1^2 + (n2 - 1) * sd2^2) / (n1 + n2 - 2)),
+    cohens_d = diff / s_pooled
+  ) |>
+  select(study, diff, se, df, t_stat, p_right, cohens_d)
+```
+
+###
+
+Both studies observe a `+0.5` raw gap that fails to reject $H_0$ (`p_right = 0.193` at $\alpha = 0.01$ for math courses and `0.0878` at $\alpha = 0.05$ for worker retention), with Cohen's $d$ rising from a small-to-modest `0.384` in the college sample to a medium `0.505` in the less variable retention sample.
+
+### Exercise 3
+
+Examine Section 10.1's raw-data comparison of 30 randomly selected final exam scores from an `"Online"` statistics section (`67.6, 41.2, 85.3, 55.9, 82.4, 91.2, 73.5, 94.1, 64.7, 64.7, 70.6, 38.2, 61.8, 88.2, 70.6, 58.8, 91.2, 73.5, 82.4, 35.5, 94.1, 88.2, 64.7, 55.9, 88.2, 97.1, 85.3, 61.8, 79.4, 79.4`) and 30 scores from a `"Face-to-face"` section (`77.9, 95.3, 81.2, 74.1, 98.8, 88.2, 85.9, 92.9, 87.1, 88.2, 69.4, 57.6, 69.4, 67.1, 97.6, 85.9, 88.2, 91.8, 78.8, 71.8, 98.8, 61.2, 92.9, 90.6, 97.6, 100.0, 95.3, 83.5, 92.9, 89.4`). Replace the code in that chunk so that it constructs this 60-row tibble with columns `modality` and `score` and summarizes each `modality` by `n`, `mean_score`, `sd_score`, `median_score`, and `iqr_score`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: comparing-two-independent-means-3
+#| echo: false
+learnr2::question(
+  "Examine Section 10.1's raw-data comparison of 30 randomly selected final exam scores from an \"Online\" statistics section (67.6, 41.2, 85.3, 55.9, 82.4, 91.2, 73.5, 94.1, 64.7, 64.7, 70.6, 38.2, 61.8, 88.2, 70.6, 58.8, 91.2, 73.5, 82.4, 35.5, 94.1, 88.2, 64.7, 55.9, 88.2, 97.1, 85.3, 61.8, 79.4, 79.4) and 30 scores from a \"Face-to-face\" section (77.9, 95.3, 81.2, 74.1, 98.8, 88.2, 85.9, 92.9, 87.1, 88.2, 69.4, 57.6, 69.4, 67.1, 97.6, 85.9, 88.2, 91.8, 78.8, 71.8, 98.8, 61.2, 92.9, 90.6, 97.6, 100.0, 95.3, 83.5, 92.9, 89.4). Replace the code in that chunk so that it constructs this 60-row tibble with columns modality and score and summarizes each modality by n, mean_score, sd_score, median_score, and iqr_score. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: comparing-two-independent-means-3-answer
+#| echo: true
+tibble(
+  modality = rep(c("Online", "Face-to-face"), each = 30),
+  score = c(
+    67.6, 41.2, 85.3, 55.9, 82.4, 91.2, 73.5, 94.1, 64.7, 64.7,
+    70.6, 38.2, 61.8, 88.2, 70.6, 58.8, 91.2, 73.5, 82.4, 35.5,
+    94.1, 88.2, 64.7, 55.9, 88.2, 97.1, 85.3, 61.8, 79.4, 79.4,
+    77.9, 95.3, 81.2, 74.1, 98.8, 88.2, 85.9, 92.9, 87.1, 88.2,
+    69.4, 57.6, 69.4, 67.1, 97.6, 85.9, 88.2, 91.8, 78.8, 71.8,
+    98.8, 61.2, 92.9, 90.6, 97.6, 100.0, 95.3, 83.5, 92.9, 89.4
+  )
+) |>
+  summarize(
+    n = n(),
+    mean_score = mean(score),
+    sd_score = sd(score),
+    median_score = median(score),
+    iqr_score = IQR(score),
+    .by = modality
+  )
+```
+
+###
+
+Online exam scores averaged `72.8` with a substantially wider spread (`sd_score = 16.9`, `iqr_score = 25.0`) than face-to-face scores (`mean_score = 85.0`, `sd_score = 11.7`, `iqr_score = 14.8`), confirming why we should not assume equal population variances.
+
+### Exercise 4
+
+The professor hypothesized before inspecting the grades that the online section's population mean was lower than the face-to-face section's mean ($H_a: \mu_{\text{Online}} < \mu_{\text{Face-to-face}}$). Replace the code in that chunk so that it orders `modality` with `"Online"` first and runs a left-tailed unpooled Welch two-sample t-test on `score`, tidied into a summary tibble. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: comparing-two-independent-means-4
+#| echo: false
+learnr2::question(
+  "The professor hypothesized before inspecting the grades that the online section's population mean was lower than the face-to-face section's mean (H_a: mu_Online < mu_Face-to-face). Replace the code in that chunk so that it orders modality with \"Online\" first and runs a left-tailed unpooled Welch two-sample t-test on score, tidied into a summary tibble. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: comparing-two-independent-means-4-answer
+#| echo: true
+tibble(
+  modality = factor(
+    rep(c("Online", "Face-to-face"), each = 30),
+    levels = c("Online", "Face-to-face")
+  ),
+  score = c(
+    67.6, 41.2, 85.3, 55.9, 82.4, 91.2, 73.5, 94.1, 64.7, 64.7,
+    70.6, 38.2, 61.8, 88.2, 70.6, 58.8, 91.2, 73.5, 82.4, 35.5,
+    94.1, 88.2, 64.7, 55.9, 88.2, 97.1, 85.3, 61.8, 79.4, 79.4,
+    77.9, 95.3, 81.2, 74.1, 98.8, 88.2, 85.9, 92.9, 87.1, 88.2,
+    69.4, 57.6, 69.4, 67.1, 97.6, 85.9, 88.2, 91.8, 78.8, 71.8,
+    98.8, 61.2, 92.9, 90.6, 97.6, 100.0, 95.3, 83.5, 92.9, 89.4
+  )
+) |>
+  t.test(score ~ modality, data = _, alternative = "less", var.equal = FALSE) |>
+  tidy()
+```
+
+###
+
+With an estimated gap of `-12.1` points (`72.8` vs. `85.0`), $t = -3.23$ on `51.6` Welch degrees of freedom gives a left-tailed $p = 0.00108 < 0.05$, providing strong evidence that the online section scored lower on average.
+
+### Exercise 5
+
+Pair that hypothesis test with a two-sided 95% confidence interval and standardized effect size. Replace the code in that chunk so that it computes the two-sided Welch confidence bounds (`conf_low` and `conf_high`), pooled standard deviation `s_pooled`, and absolute Cohen's $d$ (`cohens_d`) for the 60 statistics final exam scores. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: comparing-two-independent-means-5
+#| echo: false
+learnr2::question(
+  "Pair that hypothesis test with a two-sided 95% confidence interval and standardized effect size. Replace the code in that chunk so that it computes the two-sided Welch confidence bounds (conf_low and conf_high), pooled standard deviation s_pooled, and absolute Cohen's d (cohens_d) for the 60 statistics final exam scores. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: comparing-two-independent-means-5-answer
+#| echo: true
+exams <- tibble(
+  modality = factor(
+    rep(c("Online", "Face-to-face"), each = 30),
+    levels = c("Online", "Face-to-face")
+  ),
+  score = c(
+    67.6, 41.2, 85.3, 55.9, 82.4, 91.2, 73.5, 94.1, 64.7, 64.7,
+    70.6, 38.2, 61.8, 88.2, 70.6, 58.8, 91.2, 73.5, 82.4, 35.5,
+    94.1, 88.2, 64.7, 55.9, 88.2, 97.1, 85.3, 61.8, 79.4, 79.4,
+    77.9, 95.3, 81.2, 74.1, 98.8, 88.2, 85.9, 92.9, 87.1, 88.2,
+    69.4, 57.6, 69.4, 67.1, 97.6, 85.9, 88.2, 91.8, 78.8, 71.8,
+    98.8, 61.2, 92.9, 90.6, 97.6, 100.0, 95.3, 83.5, 92.9, 89.4
+  )
+)
+
+t.test(score ~ modality, data = exams) |>
+  tidy() |>
+  transmute(
+    diff = estimate,
+    conf_low = conf.low,
+    conf_high = conf.high,
+    s_pooled = sqrt(
+      ((29 * var(exams$score[exams$modality == "Online"])) +
+        (29 * var(exams$score[exams$modality == "Face-to-face"]))) / 58
+    ),
+    cohens_d = abs(diff) / s_pooled
+  )
+```
+
+###
+
+The 95% confidence interval places the online deficit between `-19.7` and `-4.59` points, and `cohens_d = 0.834` (`12.1 / 14.6`) exceeds Jacob Cohen's `0.8` threshold for a large practical effect.
+
+### Exercise 6
+
+Three low scores below 42 (`35.5`, `38.2`, and `41.2`) skew the online distribution leftward, so let us verify Welch's normal-theory p-value against a distribution-free randomization check. Replace the code in that chunk so that, with random seed `1`, it randomly shuffles the 60 exam scores into two groups of 30 across 2,000 permutations and summarizes the observed difference `obs_diff`, permutation null standard error `perm_se`, and empirical left-tailed `perm_p_value` (the proportion of shuffled differences at or below `obs_diff`). Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: comparing-two-independent-means-6
+#| echo: false
+learnr2::question(
+  "Three low scores below 42 (35.5, 38.2, and 41.2) skew the online distribution leftward, so let us verify Welch's normal-theory p-value against a distribution-free randomization check. Replace the code in that chunk so that, with random seed 1, it randomly shuffles the 60 exam scores into two groups of 30 across 2,000 permutations and summarizes the observed difference obs_diff, permutation null standard error perm_se, and empirical left-tailed perm_p_value (the proportion of shuffled differences at or below obs_diff). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: comparing-two-independent-means-6-answer
+#| echo: true
+set.seed(1)
+scores_all <- c(
+  67.6, 41.2, 85.3, 55.9, 82.4, 91.2, 73.5, 94.1, 64.7, 64.7,
+  70.6, 38.2, 61.8, 88.2, 70.6, 58.8, 91.2, 73.5, 82.4, 35.5,
+  94.1, 88.2, 64.7, 55.9, 88.2, 97.1, 85.3, 61.8, 79.4, 79.4,
+  77.9, 95.3, 81.2, 74.1, 98.8, 88.2, 85.9, 92.9, 87.1, 88.2,
+  69.4, 57.6, 69.4, 67.1, 97.6, 85.9, 88.2, 91.8, 78.8, 71.8,
+  98.8, 61.2, 92.9, 90.6, 97.6, 100.0, 95.3, 83.5, 92.9, 89.4
+)
+obs_diff <- mean(scores_all[1:30]) - mean(scores_all[31:60])
+perm_diffs <- replicate(2000, {
+  shuffled <- sample(scores_all)
+  mean(shuffled[1:30]) - mean(shuffled[31:60])
+})
+
+tibble(
+  obs_diff = obs_diff,
+  perm_se = sd(perm_diffs),
+  perm_p_value = mean(perm_diffs <= obs_diff)
+)
+```
+
+###
+
+Across 2,000 random reassignments (`perm_se = 3.94`), only 2 shuffles produced a mean gap as extreme as `-12.13` (`perm_p_value = 0.001`), matching the Welch t-test p-value (`0.00108`) almost to the fourth decimal place because $n = 30$ per group is large enough for the Central Limit Theorem to take hold.
+
+### Exercise 7
+
+Section 10.2 covers the rarer case where both population standard deviations $\sigma_1$ and $\sigma_2$ are known from historical calibration, making $z = (\bar{x}_1 - \bar{x}_2) / \sqrt{\sigma_1^2/n_1 + \sigma_2^2/n_2}$ follow a standard normal distribution. Replace the code in that chunk so that it evaluates three Section 10.2 studies—`"Floor wax months"` (`n1 = 20`, `mean1 = 3.0`, `sigma1 = 0.33`, `n2 = 20`, `mean2 = 2.9`, `sigma2 = 0.36`, `"right"`), `"Fastball mph"` (`n1 = 14`, `mean1 = 86`, `sigma1 = 3`, `n2 = 14`, `mean2 = 91`, `sigma2 = 7`, `"left"`), and `"Alloy melting point"` (`n1 = 15`, `mean1 = 800`, `sigma1 = 95`, `n2 = 15`, `mean2 = 900`, `sigma2 = 105`, `"two-sided"`)—computing `diff`, `se_known`, `z_stat`, and normal `p_value`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: comparing-two-independent-means-7
+#| echo: false
+learnr2::question(
+  "Section 10.2 covers the rarer case where both population standard deviations sigma_1 and sigma_2 are known from historical calibration, making z = (xbar_1 - xbar_2) / SE follow a standard normal distribution. Replace the code in that chunk so that it evaluates three Section 10.2 studies—\"Floor wax months\" (n1 = 20, mean1 = 3.0, sigma1 = 0.33, n2 = 20, mean2 = 2.9, sigma2 = 0.36, \"right\"), \"Fastball mph\" (n1 = 14, mean1 = 86, sigma1 = 3, n2 = 14, mean2 = 91, sigma2 = 7, \"left\"), and \"Alloy melting point\" (n1 = 15, mean1 = 800, sigma1 = 95, n2 = 15, mean2 = 900, sigma2 = 105, \"two-sided\")—computing diff, se_known, z_stat, and normal p_value. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: comparing-two-independent-means-7-answer
+#| echo: true
+tibble(
+  study = c("Floor wax months", "Fastball mph", "Alloy melting point"),
+  n1 = c(20, 14, 15),
+  mean1 = c(3.0, 86, 800),
+  sigma1 = c(0.33, 3, 95),
+  n2 = c(20, 14, 15),
+  mean2 = c(2.9, 91, 900),
+  sigma2 = c(0.36, 7, 105),
+  tail = c("right", "left", "two-sided")
+) |>
+  mutate(
+    diff = mean1 - mean2,
+    se_known = sqrt(sigma1^2 / n1 + sigma2^2 / n2),
+    z_stat = diff / se_known,
+    p_value = case_when(
+      tail == "right" ~ pnorm(z_stat, lower.tail = FALSE),
+      tail == "left" ~ pnorm(z_stat),
+      tail == "two-sided" ~ 2 * pnorm(abs(z_stat), lower.tail = FALSE)
+    )
+  ) |>
+  select(study, tail, diff, se_known, z_stat, p_value)
+```
+
+###
+
+Wax 1's `0.1`-month advantage is consistent with chance (`z_stat = 0.916`, `p_value = 0.180`), whereas Wesley's fastball trails Rodriguez's by `5` mph (`z_stat = -2.46`, `p_value = 0.00701 < 0.01`) and Alloy Gamma melts `100` degrees Fahrenheit below Alloy Zeta (`z_stat = -2.74`, `p_value = 0.00623 < 0.01`).
+
+### Exercise 8
+
+Section 10.2 notes that when $n_1 + n_2 > 30$, the normal distribution closely approximates Student's t, though using Student's t directly remains preferable whenever $\sigma$ is estimated from data. Replace the code in that chunk so that it compares right-tailed normal (`p_normal`) and Welch t (`p_welch`) p-values for `"US Senators age"` (`n1 = 30`, `mean1 = 61.704`, `sd1 = 9.55` for Democrats vs. `n2 = 30`, `mean2 = 61.675`, `sd2 = 10.17` for Republicans) and `"University professors age"` (`n1 = 10`, `mean1 = 46.672`, `sd1 = 8.53` vs. `n2 = 10`, `mean2 = 47.531`, `sd2 = 7.83`). Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: comparing-two-independent-means-8
+#| echo: false
+learnr2::question(
+  "Section 10.2 notes that when n1 + n2 > 30, the normal distribution closely approximates Student's t, though using Student's t directly remains preferable whenever sigma is estimated from data. Replace the code in that chunk so that it compares right-tailed normal (p_normal) and Welch t (p_welch) p-values for \"US Senators age\" (n1 = 30, mean1 = 61.704, sd1 = 9.55 for Democrats vs. n2 = 30, mean2 = 61.675, sd2 = 10.17 for Republicans) and \"University professors age\" (n1 = 10, mean1 = 46.672, sd1 = 8.53 vs. n2 = 10, mean2 = 47.531, sd2 = 7.83). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: comparing-two-independent-means-8-answer
+#| echo: true
+tibble(
+  study = c("US Senators age", "University professors age"),
+  n1 = c(30, 10),
+  mean1 = c(61.704, 46.672),
+  sd1 = c(9.55, 8.53),
+  n2 = c(30, 10),
+  mean2 = c(61.675, 47.531),
+  sd2 = c(10.17, 7.83)
+) |>
+  mutate(
+    diff = mean1 - mean2,
+    se = sqrt(sd1^2 / n1 + sd2^2 / n2),
+    df = (sd1^2 / n1 + sd2^2 / n2)^2 /
+      ((sd1^2 / n1)^2 / (n1 - 1) + (sd2^2 / n2)^2 / (n2 - 1)),
+    t_stat = diff / se,
+    p_normal = pnorm(t_stat, lower.tail = FALSE),
+    p_welch = pt(t_stat, df = df, lower.tail = FALSE)
+  ) |>
+  select(study, diff, df, t_stat, p_normal, p_welch)
+```
+
+###
+
+In the 60-senator sample (`df = 57.8`), the 10-day age difference (`0.0290` years) produces virtually identical right-tailed p-values (`0.495` under both distributions), while University A's sampled professors are younger than University B's (`diff = -0.859`, `t_stat = -0.235`), placing the right-tailed p-value above `0.50` (`p_welch = 0.591`).
+
+### Exercise 9
+
+Test Section 10.1's second 60-observation raw dataset: Nasdaq's May 24, 2013 `weighted_alpha` (one-year risk-adjusted stock performance) for the top 30 bank stocks in the `"Northeast"` (`94.2, 75.2, 69.6, 52.0, 48.0, 41.9, 36.4, 33.4, 31.5, 27.6, 77.3, 71.9, 67.5, 50.6, 46.2, 38.4, 35.2, 33.0, 28.7, 26.5, 76.3, 71.7, 56.3, 48.7, 43.2, 37.6, 33.7, 31.8, 28.5, 26.0`) and in the `"West"` (`126.0, 70.6, 65.2, 51.4, 45.5, 37.0, 33.0, 29.6, 23.7, 22.6, 116.1, 70.6, 58.2, 51.2, 43.2, 36.0, 31.4, 28.7, 23.5, 21.6, 78.2, 68.2, 55.6, 50.3, 39.0, 34.1, 31.0, 25.3, 23.4, 21.5`). Replace the code in that chunk so that it runs a two-sided Welch t-test on `weighted_alpha` by `region` and tidies the result alongside Cohen's $d$. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: comparing-two-independent-means-9
+#| echo: false
+learnr2::question(
+  "Test Section 10.1's second 60-observation raw dataset: Nasdaq's May 24, 2013 weighted_alpha (one-year risk-adjusted stock performance) for the top 30 bank stocks in the \"Northeast\" (94.2, 75.2, 69.6, 52.0, 48.0, 41.9, 36.4, 33.4, 31.5, 27.6, 77.3, 71.9, 67.5, 50.6, 46.2, 38.4, 35.2, 33.0, 28.7, 26.5, 76.3, 71.7, 56.3, 48.7, 43.2, 37.6, 33.7, 31.8, 28.5, 26.0) and in the \"West\" (126.0, 70.6, 65.2, 51.4, 45.5, 37.0, 33.0, 29.6, 23.7, 22.6, 116.1, 70.6, 58.2, 51.2, 43.2, 36.0, 31.4, 28.7, 23.5, 21.6, 78.2, 68.2, 55.6, 50.3, 39.0, 34.1, 31.0, 25.3, 23.4, 21.5). Replace the code in that chunk so that it runs a two-sided Welch t-test on weighted_alpha by region and tidies the result alongside Cohen's d. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: comparing-two-independent-means-9-answer
+#| echo: true
+banks <- tibble(
+  region = rep(c("Northeast", "West"), each = 30),
+  weighted_alpha = c(
+    94.2, 75.2, 69.6, 52.0, 48.0, 41.9, 36.4, 33.4, 31.5, 27.6,
+    77.3, 71.9, 67.5, 50.6, 46.2, 38.4, 35.2, 33.0, 28.7, 26.5,
+    76.3, 71.7, 56.3, 48.7, 43.2, 37.6, 33.7, 31.8, 28.5, 26.0,
+    126.0, 70.6, 65.2, 51.4, 45.5, 37.0, 33.0, 29.6, 23.7, 22.6,
+    116.1, 70.6, 58.2, 51.2, 43.2, 36.0, 31.4, 28.7, 23.5, 21.6,
+    78.2, 68.2, 55.6, 50.3, 39.0, 34.1, 31.0, 25.3, 23.4, 21.5
+  )
+)
+
+t.test(weighted_alpha ~ region, data = banks) |>
+  tidy() |>
+  mutate(
+    s_pooled = sqrt(
+      ((29 * var(banks$weighted_alpha[banks$region == "Northeast"])) +
+        (29 * var(banks$weighted_alpha[banks$region == "West"]))) / 58
+    ),
+    cohens_d = abs(estimate) / s_pooled
+  ) |>
+  select(estimate1, estimate2, estimate, statistic, parameter, p.value, cohens_d)
+```
+
+###
+
+Northeast (`48.0`) and West (`47.1`) top bank stocks have nearly identical mean weighted alphas (`estimate = 0.907`, $t = 0.153$, `df = 52.9`, $p = 0.879$), with a negligible Cohen's $d$ of `0.0396` even though two Western outliers (`116.1` and `126.0`) inflate Western spread.
+
+### Exercise 10
+
+Return to the 60 community college statistics final exam scores (`"Online"` versus `"Face-to-face"`) to visualize both center and spread. Replace the code in that chunk so that, with random seed `1`, it plots side-by-side boxplots overlaid with jittered individual student scores across `modality`. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: comparing-two-independent-means-10
+#| echo: false
+learnr2::question(
+  "Return to the 60 community college statistics final exam scores (\"Online\" versus \"Face-to-face\") to visualize both center and spread. Replace the code in that chunk so that, with random seed 1, it plots side-by-side boxplots overlaid with jittered individual student scores across modality. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: comparing-two-independent-means-10-answer
+#| echo: true
+#| fig-alt: "Boxplots with jittered student scores comparing Online and Face-to-face statistics final exam grades for 60 students. Face-to-face scores cluster tightly around a median of 88.2 between 57.6 and 100, while Online scores have a lower median of 73.5 and stretch down to 35.5."
+set.seed(1)
+tibble(
+  modality = rep(c("Online", "Face-to-face"), each = 30),
+  score = c(
+    67.6, 41.2, 85.3, 55.9, 82.4, 91.2, 73.5, 94.1, 64.7, 64.7,
+    70.6, 38.2, 61.8, 88.2, 70.6, 58.8, 91.2, 73.5, 82.4, 35.5,
+    94.1, 88.2, 64.7, 55.9, 88.2, 97.1, 85.3, 61.8, 79.4, 79.4,
+    77.9, 95.3, 81.2, 74.1, 98.8, 88.2, 85.9, 92.9, 87.1, 88.2,
+    69.4, 57.6, 69.4, 67.1, 97.6, 85.9, 88.2, 91.8, 78.8, 71.8,
+    98.8, 61.2, 92.9, 90.6, 97.6, 100.0, 95.3, 83.5, 92.9, 89.4
+  )
+) |>
+  ggplot(aes(x = modality, y = score, fill = modality)) +
+  geom_boxplot(alpha = 0.5, outlier.shape = NA) +
+  geom_jitter(width = 0.15, alpha = 0.7)
+```
+
+###
+
+Overlaying individual points reveals why the online mean (`72.8`) sits well below the face-to-face mean (`85.0`): top students in both sections scored in the 90s, whereas the online section had eight students below `62` compared with just two in the classroom section.
+
+### Exercise 11
+
+Polish the statistics final exam comparison into a publication-ready figure. With random seed `1`, place `score` on the horizontal axis and `modality` on the vertical axis, overlay translucent boxplots, jittered scores, and diamond markers for the group means (`72.8` and `85.0`), hide the redundant legend, use a minimal theme, and add a declarative title, a subtitle reporting the Welch test and Cohen's $d$ (`-12.1 points, t = -3.23, p = 0.0011, d = 0.83`), and a source caption naming OpenStax *Introductory Statistics* Chapter 10 (`n = 60` students). Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: comparing-two-independent-means-11
+#| echo: false
+learnr2::question(
+  "Polish the statistics final exam comparison into a publication-ready figure. With random seed 1, place score on the horizontal axis and modality on the vertical axis, overlay translucent boxplots, jittered scores, and diamond markers for the group means (72.8 and 85.0), hide the redundant legend, use a minimal theme, and add a declarative title, a subtitle reporting the Welch test and Cohen's d (-12.1 points, t = -3.23, p = 0.0011, d = 0.83), and a source caption naming OpenStax Introductory Statistics Chapter 10 (n = 60 students). Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: comparing-two-independent-means-11-answer
+#| echo: true
+#| fig-alt: "Horizontal boxplots with jittered individual points and diamond mean markers comparing final exam scores for 30 Online and 30 Face-to-face statistics students. Online students averaged 72.8 points versus 85.0 for Face-to-face students (Welch t = -3.23, p = 0.0011, Cohen's d = 0.83), driven by a long left tail of online scores down to 35.5."
+set.seed(1)
+tibble(
+  modality = factor(
+    rep(c("Online", "Face-to-face"), each = 30),
+    levels = c("Online", "Face-to-face")
+  ),
+  score = c(
+    67.6, 41.2, 85.3, 55.9, 82.4, 91.2, 73.5, 94.1, 64.7, 64.7,
+    70.6, 38.2, 61.8, 88.2, 70.6, 58.8, 91.2, 73.5, 82.4, 35.5,
+    94.1, 88.2, 64.7, 55.9, 88.2, 97.1, 85.3, 61.8, 79.4, 79.4,
+    77.9, 95.3, 81.2, 74.1, 98.8, 88.2, 85.9, 92.9, 87.1, 88.2,
+    69.4, 57.6, 69.4, 67.1, 97.6, 85.9, 88.2, 91.8, 78.8, 71.8,
+    98.8, 61.2, 92.9, 90.6, 97.6, 100.0, 95.3, 83.5, 92.9, 89.4
+  )
+) |>
+  ggplot(aes(x = score, y = modality, fill = modality)) +
+  geom_boxplot(width = 0.45, alpha = 0.45, outlier.shape = NA) +
+  geom_jitter(height = 0.14, size = 2, alpha = 0.75) +
+  stat_summary(fun = mean, geom = "point", shape = 18, size = 4, color = "black") +
+  scale_x_continuous(breaks = seq(30, 100, by = 10)) +
+  guides(fill = "none") +
+  theme_minimal() +
+  labs(
+    title = "Statistics Final Exam Scores by Course Modality",
+    subtitle = "Online students averaged 12.1 points lower than face-to-face students (Welch t = -3.23, p = 0.0011, d = 0.83)",
+    x = "Final Exam Score (points out of 100)",
+    y = NULL,
+    caption = "Source: OpenStax Introductory Statistics (2nd ed.), Chapter 10 (n = 60 students, diamonds mark means)"
+  )
+```
+
+###
+
+Notice that even a clear difference (`d = 0.83`, $p = 0.0011$) in an observational comparison of existing course sections does not prove online delivery *caused* lower grades, because students self-select into online versus in-person schedules.
+
+### Exercise 12
+
+Commit `analysis.qmd` with the message below, and push.
+
+```default
+Compare independent means with Welch t-tests and Z-tests
+```
+
+In the bash Terminal, run `git log --oneline -3`. CP/CR.
+
+```{r}
+#| label: comparing-two-independent-means-12
+#| echo: false
+learnr2::question(
+  "Commit analysis.qmd with the message below, and push. Compare independent means with Welch t-tests and Z-tests In the bash Terminal, run git log --oneline -3. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+a48b2c1 (HEAD -> main, origin/main) Compare independent means with Welch t-tests and Z-tests
+19d03e4 Initial commit
+```
+
+###
+
+Next we turn from independent continuous means to binary proportions in two independent groups and repeated measurements on matched pairs.
+
+## Two proportions and matched pairs
+
+Testing $H_0: p_A = p_B$ across two independent binomial samples pools their counts into $p_c = (x_A + x_B) / (n_A + n_B)$ when each group has at least 5 successes and 5 failures, whereas *matched-pairs* designs subtract paired observations ($d_i = y_{\text{after},i} - y_{\text{before},i}$) to remove between-subject variation using a one-sample Student's t-test on $df = n - 1$.
+
+### Exercise 1
+
+Start a new chunk in `analysis.qmd` for Section 10.3's hives medication trial, where `20` of `200` randomly sampled adults given `"Medication A"` and `12` of `200` given `"Medication B"` still had hives 30 minutes later. Compute `p_a`, `p_b`, `diff` (`p_a - p_b`), pooled proportion `p_pooled`, pooled standard error `se_pooled`, test statistic `z_stat`, and two-sided normal `p_value` to test $H_0: p_A = p_B$ at $\alpha = 0.01$. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: two-proportions-and-matched-pairs-1
+#| echo: false
+learnr2::question(
+  "Start a new chunk in analysis.qmd for Section 10.3's hives medication trial, where 20 of 200 randomly sampled adults given \"Medication A\" and 12 of 200 given \"Medication B\" still had hives 30 minutes later. Compute p_a, p_b, diff (p_a - p_b), pooled proportion p_pooled, pooled standard error se_pooled, test statistic z_stat, and two-sided normal p_value to test H_0: p_A = p_B at alpha = 0.01. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: two-proportions-and-matched-pairs-1-answer
+#| echo: true
+tibble(
+  x_a = 20, n_a = 200,
+  x_b = 12, n_b = 200
+) |>
+  transmute(
+    p_a = x_a / n_a,
+    p_b = x_b / n_b,
+    diff = p_a - p_b,
+    p_pooled = (x_a + x_b) / (n_a + n_b),
+    se_pooled = sqrt(p_pooled * (1 - p_pooled) * (1 / n_a + 1 / n_b)),
+    z_stat = diff / se_pooled,
+    p_value = 2 * pnorm(abs(z_stat), lower.tail = FALSE)
+  )
+```
+
+###
+
+Both samples easily clear the five-successes, five-failures check (`20` and `180` for A, `12` and `188` for B), and the 4-percentage-point difference (`0.10 - 0.06`) against `p_pooled = 0.08` (`se_pooled = 0.0271`) yields $z = 1.47$ and $p = 0.140 > 0.01$, failing to reject equal reaction rates.
+
+### Exercise 2
+
+Evaluate three more two-proportion studies from Section 10.3 in one pipeline: `"No seat belt (Women vs Men)"` (`x1 = 156`, `n1 = 2169`, `x2 = 183`, `n2 = 2231`, `"left"`), `"EV ownership (Younger vs Older)"` (`x1 = 134`, `n1 = 1343`, `x2 = 12`, `n2 = 232`, `"right"`), and `"No helmet (Northeast vs Southeast)"` (`x1 = 7622`, `n1 = 113231`, `x2 = 7439`, `n2 = 104873`, `"two-sided"`). Replace the code in that chunk so that it computes `p1`, `p2`, `diff`, `p_pooled`, `se_pooled`, `z_stat`, and `p_value` for each study. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: two-proportions-and-matched-pairs-2
+#| echo: false
+learnr2::question(
+  "Evaluate three more two-proportion studies from Section 10.3 in one pipeline: \"No seat belt (Women vs Men)\" (x1 = 156, n1 = 2169, x2 = 183, n2 = 2231, \"left\"), \"EV ownership (Younger vs Older)\" (x1 = 134, n1 = 1343, x2 = 12, n2 = 232, \"right\"), and \"No helmet (Northeast vs Southeast)\" (x1 = 7622, n1 = 113231, x2 = 7439, n2 = 104873, \"two-sided\"). Replace the code in that chunk so that it computes p1, p2, diff, p_pooled, se_pooled, z_stat, and p_value for each study. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: two-proportions-and-matched-pairs-2-answer
+#| echo: true
+tibble(
+  study = c(
+    "No seat belt (Women vs Men)",
+    "EV ownership (Younger vs Older)",
+    "No helmet (Northeast vs Southeast)"
+  ),
+  x1 = c(156, 134, 7622),
+  n1 = c(2169, 1343, 113231),
+  x2 = c(183, 12, 7439),
+  n2 = c(2231, 232, 104873),
+  tail = c("left", "right", "two-sided")
+) |>
+  mutate(
+    p1 = x1 / n1,
+    p2 = x2 / n2,
+    diff = p1 - p2,
+    p_pooled = (x1 + x2) / (n1 + n2),
+    se_pooled = sqrt(p_pooled * (1 - p_pooled) * (1 / n1 + 1 / n2)),
+    z_stat = diff / se_pooled,
+    p_value = case_when(
+      tail == "left" ~ pnorm(z_stat),
+      tail == "right" ~ pnorm(z_stat, lower.tail = FALSE),
+      tail == "two-sided" ~ 2 * pnorm(abs(z_stat), lower.tail = FALSE)
+    )
+  ) |>
+  select(study, p1, p2, diff, z_stat, p_value)
+```
+
+###
+
+Women's lower seat-belt non-use (`7.19%` vs. `8.20%`) is inconclusive at $\alpha = 0.01$ ($z = -1.26$, $p = 0.104$), whereas younger adults own electric vehicles at nearly double the older rate (`9.98%` vs. `5.17%`, $z = 2.33$, $p = 0.00989 < 0.05$) and huge highway counts (`218,104` riders) make even a `0.36`-percentage-point helmet gap highly significant ($z = -3.33$, $p = 0.000865$).
+
+### Exercise 3
+
+Verify how R's built-in two-sample proportion test without Yates's continuity correction matches the pooled Z-test on the motorcyclist helmet data (`7,622` of `113,231` in the Northeast versus `7,439` of `104,873` in the Southeast). Replace the code in that chunk so that it runs an uncorrected two-proportion test, tidies the output, and adds `z_from_chisq` as the square root of `statistic`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: two-proportions-and-matched-pairs-3
+#| echo: false
+learnr2::question(
+  "Verify how R's built-in two-sample proportion test without Yates's continuity correction matches the pooled Z-test on the motorcyclist helmet data (7,622 of 113,231 in the Northeast versus 7,439 of 104,873 in the Southeast). Replace the code in that chunk so that it runs an uncorrected two-proportion test, tidies the output, and adds z_from_chisq as the square root of statistic. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: two-proportions-and-matched-pairs-3-answer
+#| echo: true
+prop.test(c(7622, 7439), c(113231, 104873), correct = FALSE) |>
+  tidy() |>
+  mutate(z_from_chisq = sqrt(statistic)) |>
+  select(estimate1, estimate2, statistic, z_from_chisq, p.value, conf.low, conf.high)
+```
+
+###
+
+`prop.test(..., correct = FALSE)` reports Pearson's $X^2 = 11.1$ on `1` degree of freedom, whose square root (`3.33`) equals $|z|$ and reproduces $p = 0.000865$ alongside a narrow 95% confidence interval of `(-0.00575, -0.00149)`.
+
+### Exercise 4
+
+While hypothesis tests of $H_0: p_1 = p_2$ use the pooled standard error, confidence intervals for $p_1 - p_2$ use the *unpooled* standard error $\sqrt{\hat{p}_1(1-\hat{p}_1)/n_1 + \hat{p}_2(1-\hat{p}_2)/n_2}$. Replace the code in that chunk so that it evaluates two Section 10.3 surveys—`"Hispanic/Latino enrollment"` (`2,051 / 12,328` at Cabrillo College vs. `321 / 2,441` at Lake Tahoe College) and `"Wearable fitness devices"` (`379 / 973` in their twenties vs. `404 / 1,304` in their thirties)—computing `p1`, `p2`, `diff`, pooled `z_stat`, two-sided `p_value`, and unpooled 95% bounds `conf_low` and `conf_high`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: two-proportions-and-matched-pairs-4
+#| echo: false
+learnr2::question(
+  "While hypothesis tests of H_0: p_1 = p_2 use the pooled standard error, confidence intervals for p_1 - p_2 use the unpooled standard error. Replace the code in that chunk so that it evaluates two Section 10.3 surveys—\"Hispanic/Latino enrollment\" (2,051 / 12,328 at Cabrillo College vs. 321 / 2,441 at Lake Tahoe College) and \"Wearable fitness devices\" (379 / 973 in their twenties vs. 404 / 1,304 in their thirties)—computing p1, p2, diff, pooled z_stat, two-sided p_value, and unpooled 95% bounds conf_low and conf_high. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: two-proportions-and-matched-pairs-4-answer
+#| echo: true
+tibble(
+  study = c("Hispanic/Latino enrollment", "Wearable fitness devices"),
+  x1 = c(2051, 379),
+  n1 = c(12328, 973),
+  x2 = c(321, 404),
+  n2 = c(2441, 1304)
+) |>
+  mutate(
+    p1 = x1 / n1,
+    p2 = x2 / n2,
+    diff = p1 - p2,
+    p_pooled = (x1 + x2) / (n1 + n2),
+    z_stat = diff / sqrt(p_pooled * (1 - p_pooled) * (1 / n1 + 1 / n2)),
+    p_value = 2 * pnorm(abs(z_stat), lower.tail = FALSE),
+    se_unpooled = sqrt(p1 * (1 - p1) / n1 + p2 * (1 - p2) / n2),
+    conf_low = diff - qnorm(0.975) * se_unpooled,
+    conf_high = diff + qnorm(0.975) * se_unpooled
+  ) |>
+  select(study, p1, p2, diff, z_stat, p_value, conf_low, conf_high)
+```
+
+###
+
+Cabrillo's Hispanic/Latino share exceeds Lake Tahoe's by `3.49` percentage points (`16.6%` vs. `13.2%`, $z = 4.29$, $p = 0.0000182$, 95% CI `1.99%` to `4.98%`), and adults in their twenties use fitness wearables `7.97` percentage points more often than those in their thirties (`39.0%` vs. `31.0%`, $z = 3.96$, $p = 0.0000747$).
+
+### Exercise 5
+
+Turn to Section 10.4's *matched-pairs* pain-reduction experiment, where 8 randomly selected subjects (`"A"` through `"H"`) had sensory pain scores recorded `before` (`6.6, 6.5, 9.0, 10.3, 11.3, 8.1, 6.3, 11.6`) and `after` (`6.8, 2.4, 7.4, 8.5, 8.1, 6.1, 3.4, 2.0`) hypnotism (lower scores mean less pain). Replace the code in that chunk so that it computes `diff = after - before` and summarizes `n`, `mean_diff`, `sd_diff`, `se_diff`, `t_stat`, `df = n - 1`, and the left-tailed Student's t `p_value` testing $H_a: \mu_d < 0$. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: two-proportions-and-matched-pairs-5
+#| echo: false
+learnr2::question(
+  "Turn to Section 10.4's matched-pairs pain-reduction experiment, where 8 randomly selected subjects (\"A\" through \"H\") had sensory pain scores recorded before (6.6, 6.5, 9.0, 10.3, 11.3, 8.1, 6.3, 11.6) and after (6.8, 2.4, 7.4, 8.5, 8.1, 6.1, 3.4, 2.0) hypnotism (lower scores mean less pain). Replace the code in that chunk so that it computes diff = after - before and summarizes n, mean_diff, sd_diff, se_diff, t_stat, df = n - 1, and the left-tailed Student's t p_value testing H_a: mu_d < 0. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: two-proportions-and-matched-pairs-5-answer
+#| echo: true
+tibble(
+  subject = LETTERS[1:8],
+  before = c(6.6, 6.5, 9.0, 10.3, 11.3, 8.1, 6.3, 11.6),
+  after = c(6.8, 2.4, 7.4, 8.5, 8.1, 6.1, 3.4, 2.0)
+) |>
+  mutate(diff = after - before) |>
+  summarize(
+    n = n(),
+    mean_diff = mean(diff),
+    sd_diff = sd(diff),
+    se_diff = sd_diff / sqrt(n),
+    t_stat = mean_diff / se_diff,
+    df = n - 1,
+    p_value = pt(t_stat, df = df)
+  )
+```
+
+###
+
+Seven of the eight subjects reported lower pain after hypnotism, producing $\bar{x}_d = -3.12$ with $s_d = 2.91$ (`se_diff = 1.03`), $t = -3.04$ on `df = 7`, and left-tailed $p = 0.00948 < 0.05$.
+
+### Exercise 6
+
+Small paired samples require that the pairwise differences come from a nearly normal population without extreme outliers. Replace the code in that chunk so that it inspects Section 10.4's college softball strength-class study (`before` values `205, 241, 338, 368` and `after` values `295, 252, 330, 360` pounds lifted across 4 players), printing each player's `diff = after - before` alongside a tidied right-tailed paired t-test (`after` versus `before`). Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: two-proportions-and-matched-pairs-6
+#| echo: false
+learnr2::question(
+  "Small paired samples require that the pairwise differences come from a nearly normal population without extreme outliers. Replace the code in that chunk so that it inspects Section 10.4's college softball strength-class study (before values 205, 241, 338, 368 and after values 295, 252, 330, 360 pounds lifted across 4 players), printing each player's diff = after - before alongside a tidied right-tailed paired t-test (after versus before). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: two-proportions-and-matched-pairs-6-answer
+#| echo: true
+softball <- tibble(
+  player = paste("Player", 1:4),
+  before = c(205, 241, 338, 368),
+  after = c(295, 252, 330, 360)
+) |>
+  mutate(diff = after - before)
+
+softball
+t.test(softball$after, softball$before, paired = TRUE, alternative = "greater") |>
+  tidy()
+```
+
+###
+
+Although the sample mean gain is `+21.2` pounds, two of the four players lifted `8` pounds *less* after the class while Player 1 surged by `+90` pounds, inflating $s_d$ to `46.7` ($t = 0.910$ on `df = 3`, $p = 0.215$) and violating the normality assumption for a 4-observation t-test.
+
+### Exercise 7
+
+Test Kennedy Middle School's two-sided paired experiment from Section 10.4, where 7 eighth graders pushed a shot-put with their `dominant` hand (`30, 26, 34, 17, 19, 26, 20` feet) and `weaker` hand (`28, 14, 27, 18, 17, 26, 16` feet). Replace the code in that chunk so that it runs a two-sided paired t-test (`dominant` minus `weaker`) tidied into a summary row. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: two-proportions-and-matched-pairs-7
+#| echo: false
+learnr2::question(
+  "Test Kennedy Middle School's two-sided paired experiment from Section 10.4, where 7 eighth graders pushed a shot-put with their dominant hand (30, 26, 34, 17, 19, 26, 20 feet) and weaker hand (28, 14, 27, 18, 17, 26, 16 feet). Replace the code in that chunk so that it runs a two-sided paired t-test (dominant minus weaker) tidied into a summary row. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: two-proportions-and-matched-pairs-7-answer
+#| echo: true
+tibble(
+  dominant = c(30, 26, 34, 17, 19, 26, 20),
+  weaker = c(28, 14, 27, 18, 17, 26, 16)
+) |>
+  reframe(tidy(t.test(dominant, weaker, paired = TRUE)))
+```
+
+###
+
+Students pushed an average of `3.71` feet farther with their dominant hand, but with only 7 students (`df = 6`), $t = 2.18$ gives a two-sided $p = 0.0716 > 0.05$ and a 95% confidence interval `(-0.446, 7.87)` that narrowly includes zero.
+
+### Exercise 8
+
+Pairing shines when baseline values vary widely across units, as in Section 10.4's 10-city hotel price survey comparing `hyatt` (`107, 358, 209, 209, 167, 179, 179, 625, 179, 245` dollars) and `hilton` (`169, 289, 299, 198, 169, 214, 169, 459, 159, 239` dollars) across Atlanta, Boston, Chicago, Dallas, Denver, Indianapolis, Los Angeles, New York City, Philadelphia, and Washington, DC. Replace the code in that chunk so that it binds a tidied paired t-test and a tidied unpooled independent t-test into a two-row comparison of `method`, `estimate`, `statistic`, `parameter`, `p.value`, `conf.low`, and `conf.high`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: two-proportions-and-matched-pairs-8
+#| echo: false
+learnr2::question(
+  "Pairing shines when baseline values vary widely across units, as in Section 10.4's 10-city hotel price survey comparing hyatt (107, 358, 209, 209, 167, 179, 179, 625, 179, 245 dollars) and hilton (169, 289, 299, 198, 169, 214, 169, 459, 159, 239 dollars) across Atlanta, Boston, Chicago, Dallas, Denver, Indianapolis, Los Angeles, New York City, Philadelphia, and Washington, DC. Replace the code in that chunk so that it binds a tidied paired t-test and a tidied unpooled independent t-test into a two-row comparison of method, estimate, statistic, parameter, p.value, conf.low, and conf.high. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: two-proportions-and-matched-pairs-8-answer
+#| echo: true
+hotels <- tibble(
+  city = c(
+    "Atlanta", "Boston", "Chicago", "Dallas", "Denver",
+    "Indianapolis", "Los Angeles", "New York City", "Philadelphia", "Washington, DC"
+  ),
+  hyatt = c(107, 358, 209, 209, 167, 179, 179, 625, 179, 245),
+  hilton = c(169, 289, 299, 198, 169, 214, 169, 459, 159, 239)
+)
+
+bind_rows(
+  tidy(t.test(hotels$hyatt, hotels$hilton, paired = TRUE)),
+  tidy(t.test(hotels$hyatt, hotels$hilton, paired = FALSE))
+) |>
+  select(method, estimate, statistic, parameter, p.value, conf.low, conf.high)
+```
+
+###
+
+Both tests agree that the `\$9.30` mean chain difference is compatible with zero ($p = 0.688$ paired vs. $0.869$ independent), yet matching by city cuts the 95% confidence interval width more than in half—from `(-\$109, \$127)` down to `(-\$41.4, \$60.0)`—by canceling out city-level cost swings between `\$107` in Atlanta and `\$625` in New York City.
+
+### Exercise 9
+
+See how ignoring pairing can completely hide a real trend in Section 10.4's 13 Southern states breast cancer dataset comparing `year_1` (`3450, 2150, 15540, 6970, 3160, 3320, 1990, 7090, 2630, 3570, 4680, 15050, 6190`) and `year_2` (`3720, 2280, 15710, 7310, 3300, 3630, 2080, 7430, 2690, 3580, 5070, 14980, 6280`) estimated new female breast cancer cases across Alabama, Arkansas, Florida, Georgia, Kentucky, Louisiana, Mississippi, North Carolina, Oklahoma, South Carolina, Tennessee, Texas, and Virginia. Replace the code in that chunk so that it compares a right-tailed paired t-test (`year_2` greater than `year_1`) against an erroneous right-tailed independent Welch t-test. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: two-proportions-and-matched-pairs-9
+#| echo: false
+learnr2::question(
+  "See how ignoring pairing can completely hide a real trend in Section 10.4's 13 Southern states breast cancer dataset comparing year_1 (3450, 2150, 15540, 6970, 3160, 3320, 1990, 7090, 2630, 3570, 4680, 15050, 6190) and year_2 (3720, 2280, 15710, 7310, 3300, 3630, 2080, 7430, 2690, 3580, 5070, 14980, 6280) estimated new female breast cancer cases across Alabama, Arkansas, Florida, Georgia, Kentucky, Louisiana, Mississippi, North Carolina, Oklahoma, South Carolina, Tennessee, Texas, and Virginia. Replace the code in that chunk so that it compares a right-tailed paired t-test (year_2 greater than year_1) against an erroneous right-tailed independent Welch t-test. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: two-proportions-and-matched-pairs-9-answer
+#| echo: true
+southern_cancer <- tibble(
+  state = c(
+    "Alabama", "Arkansas", "Florida", "Georgia", "Kentucky", "Louisiana",
+    "Mississippi", "North Carolina", "Oklahoma", "South Carolina",
+    "Tennessee", "Texas", "Virginia"
+  ),
+  year_1 = c(3450, 2150, 15540, 6970, 3160, 3320, 1990, 7090, 2630, 3570, 4680, 15050, 6190),
+  year_2 = c(3720, 2280, 15710, 7310, 3300, 3630, 2080, 7430, 2690, 3580, 5070, 14980, 6280)
+)
+
+bind_rows(
+  tidy(t.test(southern_cancer$year_2, southern_cancer$year_1, paired = TRUE, alternative = "greater")),
+  tidy(t.test(southern_cancer$year_2, southern_cancer$year_1, paired = FALSE, alternative = "greater"))
+) |>
+  select(method, estimate, statistic, parameter, p.value, conf.low)
+```
+
+###
+
+Pairing each state with itself reveals a highly consistent `+175`-case mean annual rise across 12 of the 13 states ($t = 4.40$, `df = 12`, $p = 0.000436$), whereas an independent t-test mistakes massive state population differences (`1,990` in Mississippi vs. `15,710` in Florida) for noise ($t = 0.0985$, $p = 0.461$).
+
+### Exercise 10
+
+Return to the 8-subject hypnotism pain study (`"A"` through `"H"`) to plot within-subject change directly. Replace the code in that chunk so that it reshapes `Before` and `After` sensory scores into long format and draws a paired slopegraph connecting each subject's two measurements with lines and points. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: two-proportions-and-matched-pairs-10
+#| echo: false
+learnr2::question(
+  "Return to the 8-subject hypnotism pain study (\"A\" through \"H\") to plot within-subject change directly. Replace the code in that chunk so that it reshapes Before and After sensory scores into long format and draws a paired slopegraph connecting each subject's two measurements with lines and points. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: two-proportions-and-matched-pairs-10-answer
+#| echo: true
+#| fig-alt: "Paired slopegraph connecting Before and After sensory pain scores for 8 subjects A through H in the hypnotism experiment. Seven of the eight lines slope downward from starting scores between 6.3 and 11.6 to post-hypnotism scores between 2.0 and 8.5, while only Subject A ticks slightly up from 6.6 to 6.8."
+tibble(
+  subject = LETTERS[1:8],
+  Before = c(6.6, 6.5, 9.0, 10.3, 11.3, 8.1, 6.3, 11.6),
+  After = c(6.8, 2.4, 7.4, 8.5, 8.1, 6.1, 3.4, 2.0)
+) |>
+  pivot_longer(c(Before, After), names_to = "time", values_to = "pain_score") |>
+  mutate(time = factor(time, levels = c("Before", "After"))) |>
+  ggplot(aes(x = time, y = pain_score, group = subject, color = subject)) +
+  geom_line(linewidth = 0.9) +
+  geom_point(size = 2.5)
+```
+
+###
+
+Connecting paired measurements makes the paired t-test ($t = -3.04$, $p = 0.00948$) visually transparent: seven of eight lines slope downward, led by Subject H's drop from `11.6` to `2.0`.
+
+### Exercise 11
+
+Create a polished horizontal paired-difference dot-and-segment plot for the 13 Southern states' year-over-year change (`year_2 - year_1`) in estimated female breast cancer cases. Order `state` from largest increase to smallest, add a dashed vertical reference line at `0` and a solid vertical line at the mean increase (`+175` cases), format the horizontal axis with signed commas (`+100`, `+200`), use a minimal theme, and include a clear title, a subtitle citing the paired t-test (`mean +175 cases, t = 4.40, df = 12, p = 0.0004`), and a source caption crediting American Cancer Society estimates in OpenStax Chapter 10. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: two-proportions-and-matched-pairs-11
+#| echo: false
+learnr2::question(
+  "Create a polished horizontal paired-difference dot-and-segment plot for the 13 Southern states' year-over-year change (year_2 - year_1) in estimated female breast cancer cases. Order state from largest increase to smallest, add a dashed vertical reference line at 0 and a solid vertical line at the mean increase (+175 cases), format the horizontal axis with signed commas (+100, +200), use a minimal theme, and include a clear title, a subtitle citing the paired t-test (mean +175 cases, t = 4.40, df = 12, p = 0.0004), and a source caption crediting American Cancer Society estimates in OpenStax Chapter 10. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: two-proportions-and-matched-pairs-11-answer
+#| echo: true
+#| fig-alt: "Horizontal lollipop chart of year-over-year changes in estimated new female breast cancer cases across 13 Southern states, ordered from Tennessee (+390) down to Texas (-70). Twelve of the 13 states sit to the right of the dashed zero-change line, clustering around the solid mean-increase line at +175 cases (paired t = 4.40, df = 12, p = 0.0004)."
+tibble(
+  state = c(
+    "Alabama", "Arkansas", "Florida", "Georgia", "Kentucky", "Louisiana",
+    "Mississippi", "North Carolina", "Oklahoma", "South Carolina",
+    "Tennessee", "Texas", "Virginia"
+  ),
+  year_1 = c(3450, 2150, 15540, 6970, 3160, 3320, 1990, 7090, 2630, 3570, 4680, 15050, 6190),
+  year_2 = c(3720, 2280, 15710, 7310, 3300, 3630, 2080, 7430, 2690, 3580, 5070, 14980, 6280)
+) |>
+  mutate(
+    diff = year_2 - year_1,
+    state = fct_reorder(state, diff)
+  ) |>
+  ggplot(aes(x = diff, y = state)) +
+  geom_vline(xintercept = 0, linetype = "dashed", color = "gray50") +
+  geom_vline(xintercept = 174.6, color = "#d95f02", linewidth = 0.8) +
+  geom_segment(aes(x = 0, xend = diff, y = state, yend = state), color = "steelblue", linewidth = 0.9) +
+  geom_point(color = "steelblue", size = 3) +
+  scale_x_continuous(labels = label_comma(style_positive = "plus")) +
+  theme_minimal() +
+  labs(
+    title = "Year-Over-Year Change in Estimated Breast Cancer Cases Across Southern States",
+    subtitle = "Twelve of 13 states increased, averaging +175 cases (paired t = 4.40, df = 12, p = 0.0004)",
+    x = "Change from Year 1 to Year 2 (estimated new cases)",
+    y = NULL,
+    caption = "Source: American Cancer Society estimates in OpenStax Introductory Statistics (2nd ed.), Chapter 10"
+  )
+```
+
+###
+
+Plotting the paired differences directly shows why the one-sample t-test on $d_i$ succeeds: only Texas (`-70`) dipped slightly, while Tennessee (`+390`), Georgia (`+340`), North Carolina (`+340`), and Louisiana (`+310`) led a region-wide increase.
+
+### Exercise 12
+
+Commit `analysis.qmd` with the message below, and push.
+
+```default
+Test two proportions and matched-pairs differences
+```
+
+In the bash Terminal, run `git log --oneline -3`. CP/CR.
+
+```{r}
+#| label: two-proportions-and-matched-pairs-12
+#| echo: false
+learnr2::question(
+  "Commit analysis.qmd with the message below, and push. Test two proportions and matched-pairs differences In the bash Terminal, run git log --oneline -3. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+c81f509 (HEAD -> main, origin/main) Test two proportions and matched-pairs differences
+a48b2c1 Compare independent means with Welch t-tests and Z-tests
+19d03e4 Initial commit
+```
+
+###
+
+Your repository now documents all four two-sample testing frameworks from Chapter 10—unpooled Welch t-tests, known-variance Z-tests, pooled two-proportion Z-tests, and matched-pairs t-tests—with reproducible code and publication-quality graphics.
+
+## Summary
+
+This tutorial covered [Chapter 10: Hypothesis Testing with Two Samples](https://openstax.org/books/introductory-statistics-2e/pages/10-introduction) from [*Introductory Statistics*](https://openstax.org/details/books/introductory-statistics-2e) (2nd edition) by Barbara Illowsky and Susan Dean. You have learned how to distinguish independent samples from matched pairs, conduct unpooled Aspin-Welch t-tests and compute Cohen's $d$ effect sizes, run known-variance two-sample Z-tests, test two independent proportions with pooled standard errors, and evaluate within-pair differences with Student's t-distribution.
+
+For a deeper look at why statisticians default to the unpooled Aspin-Welch test rather than pooling variances, read Delacre, Lakens, and Leys's 2017 article "[Why Psychologists Should by Default Use Welch's *t*-test Instead of Student's *t*-test](https://doi.org/10.5334/irsp.82)" in the *International Review of Social Psychology*. To explore tidy workflows for hypothesis testing and confidence intervals in R, consult the [**broom** `tidy.htest()` reference](https://broom.tidymodels.org/reference/tidy.htest.html).
+
+Many sentences in this tutorial come from the chapter, used under the book's [CC BY-NC-SA 4.0 license](https://creativecommons.org/licenses/by-nc-sa/4.0/).
+
+### Exercise 1
+
+Render one last time. Commit and push.
+
+Open your repo on GitHub, click `analysis.qmd`, and paste the URL of that page below.
+
+```{r}
+#| label: summary-1
+#| echo: false
+learnr2::question(
+  "Render one last time. Commit and push. Open your repo on GitHub, click analysis.qmd, and paste the URL of that page below.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+Your answer should look like `https://github.com/your-github-username/two-sample-testing/blob/main/analysis.qmd`.
+
+###
+
+Keeping raw sample vectors and test pipelines in `analysis.qmd` ensures anyone reading your report can verify every degree of freedom, standard error, and p-value directly.
+
+### Exercise 2
+
+Publish your analysis to GitHub Pages. In a bash Terminal, run:
+
+```bash
+quarto publish gh-pages analysis.qmd
+```
+
+Paste the URL of your published page.
+
+```{r}
+#| label: summary-2
+#| echo: false
+learnr2::question(
+  "Publish your analysis to GitHub Pages. In a bash Terminal, run: quarto publish gh-pages analysis.qmd Paste the URL of your published page.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+Your answer should look like `https://your-github-username.github.io/two-sample-testing/`.
+
+###
+
+When an outcome is compared across three or more groups or categories rather than two, multiple pairwise tests inflate false-positive rates—motivating the chi-square tests and one-way ANOVA in the chapters ahead.
+
+## Your Answers
+
+```{r}
+#| label: your-answers-1
+#| echo: false
+learnr2::question(
+  "How many minutes, approximately, did it take you to complete this
+  tutorial? For example, an hour and a half would be 90 minutes.",
+  type = "reflection_editable",
+  validate = "integer"
+)
+```
+
+```{r}
+#| label: your-answers-2
+#| echo: false
+learnr2::download_answers_button(filename_prefix = "two-sample-testing")
+```

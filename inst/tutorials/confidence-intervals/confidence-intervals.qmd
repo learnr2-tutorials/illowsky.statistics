@@ -1,0 +1,1304 @@
+---
+title: "Confidence Intervals"
+subtitle: "Estimating population means and proportions with normal, Student's t, and plus-four intervals, sample-size planning, and coverage simulations."
+format: live-html
+engine: knitr
+toc: true
+toc-depth: 2
+learnr2:
+  ordering: 8
+---
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+```{r}
+#| label: setup
+#| include: false
+knitr::opts_chunk$set(out.width = "90%")
+library(tidyverse)
+library(broom)
+library(scales)
+```
+
+## Student Information
+
+```{r}
+#| label: student-information-1
+#| echo: false
+learnr2::student_info()
+```
+
+## Introduction
+
+This tutorial covers [Chapter 8: Confidence Intervals](https://openstax.org/books/introductory-statistics-2e/pages/8-introduction) from [*Introductory Statistics*](https://openstax.org/details/books/introductory-statistics-2e) (2nd edition) by Barbara Illowsky and Susan Dean. You will learn how to construct and interpret normal and Student's $t$ confidence intervals for a population mean, build standard Wald and plus-four intervals for a population proportion, determine required sample sizes for a target margin of error, and verify interval coverage through simulation in R.
+
+### Exercise 1
+
+You should be doing this tutorial in a repo named `confidence-intervals`. If you are not, create one and then connect to it.
+
+Create a new file, `analysis.qmd`, with the title `"Confidence Intervals"` and your name as the author. In a bash Terminal, render it:
+
+```bash
+quarto render analysis.qmd
+```
+
+Open `analysis.html` with Live Server (right-click it in the Explorer → **Open with Live Server**) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to "Render" when we want you to take these steps.
+
+Create a `.gitignore` with `analysis_files` followed by a blank line. Commit and push. Use AI however you like.
+
+If `show_file()` fails, it is probably because you have not yet loaded `library(learnr2)` in the R Terminal.
+
+In the R Terminal, run `show_file(".gitignore")`. CP/CR.
+
+```{r}
+#| label: introduction-1
+#| echo: false
+learnr2::question(
+  "You should be doing this tutorial in a repo named confidence-intervals. If you are not, create one and then connect to it. Create a new file, analysis.qmd, with the title \"Confidence Intervals\" and your name as the author. In a bash Terminal, render it: quarto render analysis.qmd Open analysis.html with Live Server (right-click it in the Explorer → Open with Live Server) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to \"Render\" when we want you to take these steps. Create a .gitignore with analysis_files followed by a blank line. Commit and push. Use AI however you like. If show_file() fails, it is probably because you have not yet loaded library(learnr2) in the R Terminal. In the R Terminal, run show_file(\".gitignore\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+analysis_files
+```
+
+###
+
+A *point estimate* such as a sample mean $\bar{x}$ or sample proportion $p'$ summarizes a sample in a single number, whereas a *confidence interval* pairs that point estimate with a margin of error to give a plausible range for the fixed, unknown population parameter.
+
+### Exercise 2
+
+Add a chunk to `analysis.qmd` that loads **[tidyverse](https://www.tidyverse.org/)**, **[broom](https://broom.tidymodels.org/)**, and **[scales](https://scales.r-lib.org/)**, with `#| message: false` so startup messages stay out of the rendered page. Add `execute: echo: false` to the YAML header. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: introduction-2
+#| echo: false
+learnr2::question(
+  "Add a chunk to analysis.qmd that loads tidyverse, broom, and scales, with #| message: false so startup messages stay out of the rendered page. Add execute: echo: false to the YAML header. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+#| message: false
+library(tidyverse)
+library(broom)
+library(scales)
+```
+
+###
+
+Throughout this tutorial, remember which quantity varies from sample to sample: the population parameter ($\mu$ or $p$) is fixed, while the confidence interval endpoints are random variables computed from random sample data.
+
+## Confidence intervals for a population mean
+
+When the population standard deviation $\sigma$ is known, the Central Limit Theorem places the sampling distribution of $\bar{X}$ around $\mu$ with standard error $\sigma / \sqrt{n}$, yielding the normal interval $\bar{x} \pm z_{\alpha/2}(\sigma / \sqrt{n})$. When $\sigma$ is unknown and estimated by the sample standard deviation $s$, extra uncertainty in the denominator requires William Gosset's Student's $t$-distribution on $df = n - 1$ degrees of freedom.
+
+### Exercise 1
+
+Add a chunk to `analysis.qmd` that stores the Federal Communications Commission Specific Absorption Rate measurements (in watts per kilogram) for 30 cell phone models (`1.11, 1.36, 0.74, 1.48, 1.34, 0.5, 1.43, 1.18, 0.4, 1.3, 1.3, 0.867, 1.09, 1.26, 0.68, 0.455, 1.29, 0.51, 1.41, 0.36, 1.13, 0.82, 0.52, 0.3, 0.78, 1.6, 1.48, 1.25, 1.39, 1.38`) in a tibble and summarizes `n`, sample mean `xbar`, sample standard deviation `s`, known `sigma = 0.337`, the 98% normal critical value `z_crit`, error bound `ebm`, and confidence bounds `lower` and `upper`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: confidence-intervals-for-a-population-mean-1
+#| echo: false
+learnr2::question(
+  "Add a chunk to analysis.qmd that stores the Federal Communications Commission Specific Absorption Rate measurements (in watts per kilogram) for 30 cell phone models (1.11, 1.36, 0.74, 1.48, 1.34, 0.5, 1.43, 1.18, 0.4, 1.3, 1.3, 0.867, 1.09, 1.26, 0.68, 0.455, 1.29, 0.51, 1.41, 0.36, 1.13, 0.82, 0.52, 0.3, 0.78, 1.6, 1.48, 1.25, 1.39, 1.38) in a tibble and summarizes n, sample mean xbar, sample standard deviation s, known sigma = 0.337, the 98% normal critical value z_crit, error bound ebm, and confidence bounds lower and upper. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: confidence-intervals-for-a-population-mean-1-answer
+#| echo: true
+sar_phones <- tibble(
+  sar = c(
+    1.11, 1.36, 0.74, 1.48, 1.34, 0.5, 1.43, 1.18, 0.4, 1.3,
+    1.3, 0.867, 1.09, 1.26, 0.68, 0.455, 1.29, 0.51, 1.41, 0.36,
+    1.13, 0.82, 0.52, 0.3, 0.78, 1.6, 1.48, 1.25, 1.39, 1.38
+  )
+)
+
+sar_phones |>
+  summarize(
+    n = n(),
+    xbar = mean(sar),
+    s = sd(sar),
+    sigma = 0.337,
+    z_crit = qnorm(0.99),
+    ebm = z_crit * sigma / sqrt(n),
+    lower = xbar - ebm,
+    upper = xbar + ebm
+  )
+```
+
+###
+
+Putting `0.98` probability in the center leaves $\alpha / 2 = 0.01$ in each tail (`z_crit = 2.33`), giving $\bar{x} = 1.02$ watts per kilogram, `ebm = 0.143`, and a 98% confidence interval of `(0.881, 1.17)` watts per kilogram—comfortably below the 1.6 watts-per-kilogram regulatory limit.
+
+### Exercise 2
+
+Explore how changing either the confidence level or the sample size alters the error bound for statistics exam scores where $\bar{x} = 68$ and $\sigma = 3$. Replace the code in that chunk so that it builds a five-row tibble for `(conf_level, n)` pairs `(0.90, 36)`, `(0.95, 36)`, `(0.99, 36)`, `(0.90, 25)`, and `(0.90, 100)`, adding `alpha`, `z_crit`, standard error `se`, `ebm`, `lower`, `upper`, and total `width`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: confidence-intervals-for-a-population-mean-2
+#| echo: false
+learnr2::question(
+  "Explore how changing either the confidence level or the sample size alters the error bound for statistics exam scores where xbar = 68 and sigma = 3. Replace the code in that chunk so that it builds a five-row tibble for (conf_level, n) pairs (0.90, 36), (0.95, 36), (0.99, 36), (0.90, 25), and (0.90, 100), adding alpha, z_crit, standard error se, ebm, lower, upper, and total width. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: confidence-intervals-for-a-population-mean-2-answer
+#| echo: true
+tibble(
+  conf_level = c(0.90, 0.95, 0.99, 0.90, 0.90),
+  n = c(36, 36, 36, 25, 100),
+  xbar = 68,
+  sigma = 3
+) |>
+  mutate(
+    alpha = 1 - conf_level,
+    z_crit = qnorm(1 - alpha / 2),
+    se = sigma / sqrt(n),
+    ebm = z_crit * se,
+    lower = xbar - ebm,
+    upper = xbar + ebm,
+    width = upper - lower
+  )
+```
+
+###
+
+At `n = 36`, raising confidence from `90%` to `99%` widens the error bound from `0.822` to `1.29` points (`width` grows from `1.64` to `2.58`), whereas quadrupling the sample size from `25` to `100` at `90%` confidence cuts the standard error and error bound exactly in half (`0.987` down to `0.493`).
+
+### Exercise 3
+
+Solve the error-bound equation $n = z_{\alpha/2}^2 \sigma^2 / \text{EBM}^2$ to plan study sample sizes before collecting data. Replace the code in that chunk so that it creates a three-row tibble for `"Foothill College ages"` (`sigma = 15`, `ebm = 2`, `conf_level = 0.95`), `"Basketball player heights"` (`sigma = 3`, `ebm = 1`, `conf_level = 0.95`), and `"Foothill tighter bound"` (`sigma = 15`, `ebm = 1`, `conf_level = 0.95`), computing `z_crit`, unrounded `n_exact`, and rounded-up integer `n_required`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: confidence-intervals-for-a-population-mean-3
+#| echo: false
+learnr2::question(
+  "Solve the error-bound equation n = z^2 * sigma^2 / EBM^2 to plan study sample sizes before collecting data. Replace the code in that chunk so that it creates a three-row tibble for \"Foothill College ages\" (sigma = 15, ebm = 2, conf_level = 0.95), \"Basketball player heights\" (sigma = 3, ebm = 1, conf_level = 0.95), and \"Foothill tighter bound\" (sigma = 15, ebm = 1, conf_level = 0.95), computing z_crit, unrounded n_exact, and rounded-up integer n_required. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: confidence-intervals-for-a-population-mean-3-answer
+#| echo: true
+tibble(
+  study = c(
+    "Foothill College ages",
+    "Basketball player heights",
+    "Foothill tighter bound"
+  ),
+  sigma = c(15, 3, 15),
+  ebm = c(2, 1, 1),
+  conf_level = c(0.95, 0.95, 0.95)
+) |>
+  mutate(
+    z_crit = qnorm(1 - (1 - conf_level) / 2),
+    n_exact = (z_crit^2 * sigma^2) / ebm^2,
+    n_required = ceiling(n_exact)
+  )
+```
+
+###
+
+Sample-size calculations always round *up* to the next integer—so `216.09` becomes `217` Foothill students and `34.57` becomes `35` basketball players—and halving Foothill's target error bound from `2` years to `1` year quadruples the required sample to `865` students.
+
+### Exercise 4
+
+In practice $\sigma$ is rarely known, and plugging $s$ into the denominator produces a $t$-score $(\bar{x} - \mu) / (s / \sqrt{n})$ governed by Student's $t$-distribution with $df = n - 1$. Replace the code in that chunk so that it builds a tibble of degrees of freedom `2, 4, 9, 14, 19, 29, 99` in column `df` and computes sample size `n = df + 1`, the 95% Student's $t$ critical value `t_95`, the 95% normal critical value `z_95`, and their ratio `ratio_t_to_z`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: confidence-intervals-for-a-population-mean-4
+#| echo: false
+learnr2::question(
+  "In practice sigma is rarely known, and plugging s into the denominator produces a t-score governed by Student's t-distribution with df = n - 1. Replace the code in that chunk so that it builds a tibble of degrees of freedom 2, 4, 9, 14, 19, 29, 99 in column df and computes sample size n = df + 1, the 95% Student's t critical value t_95, the 95% normal critical value z_95, and their ratio ratio_t_to_z. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: confidence-intervals-for-a-population-mean-4-answer
+#| echo: true
+tibble(df = c(2, 4, 9, 14, 19, 29, 99)) |>
+  mutate(
+    n = df + 1,
+    t_95 = qt(0.975, df = df),
+    z_95 = qnorm(0.975),
+    ratio_t_to_z = t_95 / z_95
+  )
+```
+
+###
+
+At `n = 3` (`df = 2`), Student's $t$ multiplier `4.30` is `2.20` times as wide as `1.96` to compensate for noisy estimates of $s$, shrinking to `2.26` (`1.15` times `z_95`) at `n = 10` and `1.98` (`1.01` times `z_95`) at `n = 100`.
+
+### Exercise 5
+
+Visualize how Student's $t$-distribution approaches the standard normal curve as degrees of freedom grow. Replace the code in that chunk so that it evaluates density curves over a grid of 400 values from `-4` to `4` for `"t, df = 2"`, `"t, df = 5"`, `"t, df = 20"`, and `"Standard Normal"` and plots them on one coordinate system differentiated by color and line type. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: confidence-intervals-for-a-population-mean-5
+#| echo: false
+learnr2::question(
+  "Visualize how Student's t-distribution approaches the standard normal curve as degrees of freedom grow. Replace the code in that chunk so that it evaluates density curves over a grid of 400 values from -4 to 4 for \"t, df = 2\", \"t, df = 5\", \"t, df = 20\", and \"Standard Normal\" and plots them on one coordinate system differentiated by color and line type. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: confidence-intervals-for-a-population-mean-5-answer
+#| echo: true
+#| fig-alt: "Line chart comparing probability density curves from -4 to 4 for Student's t distributions with 2, 5, and 20 degrees of freedom against the standard normal distribution. The df = 2 curve has a shorter peak near 0.354 at zero and noticeably thicker tails beyond plus or minus 2, while the df = 20 curve nearly overlaps the standard normal peak of 0.399."
+tibble(x = seq(-4, 4, length.out = 400)) |>
+  mutate(
+    `t, df = 2` = dt(x, df = 2),
+    `t, df = 5` = dt(x, df = 5),
+    `t, df = 20` = dt(x, df = 20),
+    `Standard Normal` = dnorm(x)
+  ) |>
+  pivot_longer(-x, names_to = "distribution", values_to = "density") |>
+  mutate(
+    distribution = factor(
+      distribution,
+      levels = c("t, df = 2", "t, df = 5", "t, df = 20", "Standard Normal")
+    )
+  ) |>
+  ggplot(aes(x = x, y = density, color = distribution, linetype = distribution)) +
+  geom_line(linewidth = 1) +
+  labs(
+    title = "Student's t-Distributions Have Heavier Tails Than the Normal Curve",
+    x = "Score (t or z)",
+    y = "Probability density",
+    color = "Distribution",
+    linetype = "Distribution"
+  ) +
+  theme_minimal()
+```
+
+###
+
+Every Student's $t$ curve is symmetric around zero, shorter at the peak (`0.354` at `df = 2` versus `0.399` for the standard normal), and thicker in both tails, which pushes critical cutoffs outward when sample sizes are small.
+
+### Exercise 6
+
+Apply Student's $t$ interval to Section 8.2's acupuncture pain-relief study, which recorded sensory rates for 15 subjects: `8.6, 9.4, 7.9, 6.8, 8.3, 7.3, 9.2, 9.6, 8.7, 11.4, 10.3, 5.4, 8.1, 5.5, 6.9`. Replace the code in that chunk so that it runs a one-sample 95% $t$-interval on these 15 sensory rates, tidies the result with **broom**, and adds sample standard deviation `s` and error bound `ebm = (conf.high - conf.low) / 2`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: confidence-intervals-for-a-population-mean-6
+#| echo: false
+learnr2::question(
+  "Apply Student's t interval to Section 8.2's acupuncture pain-relief study, which recorded sensory rates for 15 subjects: 8.6, 9.4, 7.9, 6.8, 8.3, 7.3, 9.2, 9.6, 8.7, 11.4, 10.3, 5.4, 8.1, 5.5, 6.9. Replace the code in that chunk so that it runs a one-sample 95% t-interval on these 15 sensory rates, tidies the result with broom, and adds sample standard deviation s and error bound ebm = (conf.high - conf.low) / 2. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: confidence-intervals-for-a-population-mean-6-answer
+#| echo: true
+sensory_rates <- c(
+  8.6, 9.4, 7.9, 6.8, 8.3, 7.3, 9.2, 9.6,
+  8.7, 11.4, 10.3, 5.4, 8.1, 5.5, 6.9
+)
+
+t.test(sensory_rates, conf.level = 0.95) |>
+  tidy() |>
+  mutate(
+    s = sd(sensory_rates),
+    ebm = (conf.high - conf.low) / 2
+  ) |>
+  select(estimate, s, parameter, ebm, conf.low, conf.high)
+```
+
+###
+
+With $\bar{x} = 8.23$, $s = 1.67$, and $df = 14$ (`parameter = 14`), the 95% error bound is `0.926`, so we estimate with 95% confidence that the population mean sensory rate lies between `7.30` and `9.15`.
+
+### Exercise 7
+
+Test a common misinterpretation of confidence intervals using the Human Toxome Project's cord-blood chemical counts for 20 newborn infants (`79, 145, 147, 160, 116, 100, 159, 151, 156, 126, 137, 83, 156, 94, 121, 144, 123, 114, 139, 99`). Replace the code in that chunk so that it computes the 90% Student's $t$ confidence interval (`lower`, `upper`, and `ebm`) for the mean chemical count alongside `infants_in_ci` and `prop_in_ci`, the count and proportion of individual infants whose chemical counts fall inside that 90% interval. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: confidence-intervals-for-a-population-mean-7
+#| echo: false
+learnr2::question(
+  "Test a common misinterpretation of confidence intervals using the Human Toxome Project's cord-blood chemical counts for 20 newborn infants (79, 145, 147, 160, 116, 100, 159, 151, 156, 126, 137, 83, 156, 94, 121, 144, 123, 114, 139, 99). Replace the code in that chunk so that it computes the 90% Student's t confidence interval (lower, upper, and ebm) for the mean chemical count alongside infants_in_ci and prop_in_ci, the count and proportion of individual infants whose chemical counts fall inside that 90% interval. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: confidence-intervals-for-a-population-mean-7-answer
+#| echo: true
+cord_chemicals <- c(
+  79, 145, 147, 160, 116, 100, 159, 151, 156, 126,
+  137, 83, 156, 94, 121, 144, 123, 114, 139, 99
+)
+
+t.test(cord_chemicals, conf.level = 0.90) |>
+  tidy() |>
+  transmute(
+    xbar = estimate,
+    df = parameter,
+    lower = conf.low,
+    upper = conf.high,
+    ebm = (upper - lower) / 2,
+    infants_in_ci = sum(cord_chemicals >= lower & cord_chemicals <= upper),
+    prop_in_ci = mean(cord_chemicals >= lower & cord_chemicals <= upper)
+  )
+```
+
+###
+
+The 90% confidence interval for the mean number of targeted industrial chemicals is `(117.4, 137.5)` (`ebm = 10.0` around $\bar{x} = 127.45$), yet only `4` of the `20` infants (`20%`) fall inside those bounds—confirming that a confidence interval estimates the *population mean*, not where 90% of individual observations lie.
+
+### Exercise 8
+
+Examine how heavy skewness inflates the error bound in Federal Election Commission campaign receipts (in dollars) for 30 Leadership Political Action Committees: `46500, 0, 40966.5, 105887.2, 5175, 29050, 19500, 181557.2, 31500, 149970.8, 2555363.2, 12025, 409000, 60521.7, 18000, 61810.2, 76530.8, 119459.2, 0, 63520, 6500, 502578, 705061.1, 708258.9, 135810, 2000, 2000, 0, 1287933.8, 219148.3`. Replace the code in that chunk so that it computes the 96% Student's $t$ confidence interval via **broom** alongside `median_receipts`, `sd_receipts`, and `ebm`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: confidence-intervals-for-a-population-mean-8
+#| echo: false
+learnr2::question(
+  "Examine how heavy skewness inflates the error bound in Federal Election Commission campaign receipts (in dollars) for 30 Leadership Political Action Committees: 46500, 0, 40966.5, 105887.2, 5175, 29050, 19500, 181557.2, 31500, 149970.8, 2555363.2, 12025, 409000, 60521.7, 18000, 61810.2, 76530.8, 119459.2, 0, 63520, 6500, 502578, 705061.1, 708258.9, 135810, 2000, 2000, 0, 1287933.8, 219148.3. Replace the code in that chunk so that it computes the 96% Student's t confidence interval via broom alongside median_receipts, sd_receipts, and ebm. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: confidence-intervals-for-a-population-mean-8-answer
+#| echo: true
+pac_receipts <- c(
+  46500, 0, 40966.5, 105887.2, 5175, 29050, 19500, 181557.2,
+  31500, 149970.8, 2555363.2, 12025, 409000, 60521.7, 18000,
+  61810.2, 76530.8, 119459.2, 0, 63520, 6500, 502578,
+  705061.1, 708258.9, 135810, 2000, 2000, 0, 1287933.8, 219148.3
+)
+
+t.test(pac_receipts, conf.level = 0.96) |>
+  tidy() |>
+  transmute(
+    mean_receipts = estimate,
+    median_receipts = median(pac_receipts),
+    sd_receipts = sd(pac_receipts),
+    df = parameter,
+    ebm = (conf.high - conf.low) / 2,
+    lower = conf.low,
+    upper = conf.high
+  )
+```
+
+###
+
+Three inactive committees (`\$0`) and a `\$2.56` million fundraiser pull the sample mean (`\$251,854`) more than four times above the median (`\$61,166`) with $s = \$521,130$, producing an enormous 96% interval from `\$47,262` to `\$456,447` (`ebm = \$204,593`).
+
+### Exercise 9
+
+Simulate the chapter's *Women's Heights* classroom lab, which lists 100 women's heights in inches (`59.4, 71.6, 69.3, 65.0, 62.9, 66.5, 61.7, 55.2, 67.5, 67.2, 63.8, 62.9, 63.0, 63.9, 68.7, 65.5, 61.9, 69.6, 58.7, 63.4, 61.8, 60.6, 69.8, 60.0, 64.9, 66.1, 66.8, 60.6, 65.6, 63.8, 61.3, 59.2, 64.1, 59.3, 64.9, 62.4, 63.5, 60.9, 63.3, 66.3, 61.5, 64.3, 62.9, 60.6, 63.8, 58.8, 64.9, 65.7, 62.5, 70.9, 62.9, 63.1, 62.2, 58.7, 64.7, 66.0, 60.5, 64.7, 65.4, 60.2, 65.0, 64.1, 61.1, 65.3, 64.6, 59.2, 61.4, 62.0, 63.5, 61.4, 65.5, 62.3, 65.5, 64.7, 58.8, 66.1, 64.9, 66.9, 57.9, 69.8, 58.5, 63.4, 69.2, 65.9, 62.2, 60.0, 58.1, 62.5, 62.4, 59.1, 66.4, 61.2, 60.4, 58.7, 66.7, 67.5, 63.2, 56.6, 67.7, 62.5`) with known $\sigma = 3.3$. Replace the code in that chunk so that, with random seed `1`, it draws 100 random samples of size 10 with replacement from those 100 heights, computes each sample's `xbar`, 90% normal `ebm`, `lower`, `upper`, logical `captures_mu` against the exact mean of the 100 heights, and `pct_data_in_ci`, and displays the first six rows. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: confidence-intervals-for-a-population-mean-9
+#| echo: false
+learnr2::question(
+  "Simulate the chapter's Women's Heights classroom lab, which lists 100 women's heights in inches (59.4, 71.6, 69.3, 65.0, 62.9, 66.5, 61.7, 55.2, 67.5, 67.2, 63.8, 62.9, 63.0, 63.9, 68.7, 65.5, 61.9, 69.6, 58.7, 63.4, 61.8, 60.6, 69.8, 60.0, 64.9, 66.1, 66.8, 60.6, 65.6, 63.8, 61.3, 59.2, 64.1, 59.3, 64.9, 62.4, 63.5, 60.9, 63.3, 66.3, 61.5, 64.3, 62.9, 60.6, 63.8, 58.8, 64.9, 65.7, 62.5, 70.9, 62.9, 63.1, 62.2, 58.7, 64.7, 66.0, 60.5, 64.7, 65.4, 60.2, 65.0, 64.1, 61.1, 65.3, 64.6, 59.2, 61.4, 62.0, 63.5, 61.4, 65.5, 62.3, 65.5, 64.7, 58.8, 66.1, 64.9, 66.9, 57.9, 69.8, 58.5, 63.4, 69.2, 65.9, 62.2, 60.0, 58.1, 62.5, 62.4, 59.1, 66.4, 61.2, 60.4, 58.7, 66.7, 67.5, 63.2, 56.6, 67.7, 62.5) with known sigma = 3.3. Replace the code in that chunk so that, with random seed 1, it draws 100 random samples of size 10 with replacement from those 100 heights, computes each sample's xbar, 90% normal ebm, lower, upper, logical captures_mu against the exact mean of the 100 heights, and pct_data_in_ci, and displays the first six rows. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: confidence-intervals-for-a-population-mean-9-answer
+#| echo: true
+set.seed(1)
+womens_heights <- c(
+  59.4, 71.6, 69.3, 65.0, 62.9, 66.5, 61.7, 55.2, 67.5, 67.2,
+  63.8, 62.9, 63.0, 63.9, 68.7, 65.5, 61.9, 69.6, 58.7, 63.4,
+  61.8, 60.6, 69.8, 60.0, 64.9, 66.1, 66.8, 60.6, 65.6, 63.8,
+  61.3, 59.2, 64.1, 59.3, 64.9, 62.4, 63.5, 60.9, 63.3, 66.3,
+  61.5, 64.3, 62.9, 60.6, 63.8, 58.8, 64.9, 65.7, 62.5, 70.9,
+  62.9, 63.1, 62.2, 58.7, 64.7, 66.0, 60.5, 64.7, 65.4, 60.2,
+  65.0, 64.1, 61.1, 65.3, 64.6, 59.2, 61.4, 62.0, 63.5, 61.4,
+  65.5, 62.3, 65.5, 64.7, 58.8, 66.1, 64.9, 66.9, 57.9, 69.8,
+  58.5, 63.4, 69.2, 65.9, 62.2, 60.0, 58.1, 62.5, 62.4, 59.1,
+  66.4, 61.2, 60.4, 58.7, 66.7, 67.5, 63.2, 56.6, 67.7, 62.5
+)
+
+mu_true <- mean(womens_heights)
+
+sim_heights <- tibble(rep = 1:100) |>
+  mutate(
+    draws = map(rep, \(i) sample(womens_heights, size = 10, replace = TRUE)),
+    xbar = map_dbl(draws, mean),
+    ebm = qnorm(0.95) * 3.3 / sqrt(10),
+    lower = xbar - ebm,
+    upper = xbar + ebm,
+    captures_mu = lower <= mu_true & mu_true <= upper,
+    pct_data_in_ci = map2_dbl(
+      lower, upper,
+      \(lo, hi) mean(womens_heights >= lo & womens_heights <= hi)
+    )
+  ) |>
+  select(-draws)
+
+head(sim_heights, 6)
+```
+
+###
+
+Every 10-woman sample shares the fixed 90% error bound `1.72` inches (`1.645 * 3.3 / sqrt(10)`), while the interval center `xbar` shifts randomly from sample to sample around the true population mean $\mu = 63.394$ inches.
+
+### Exercise 10
+
+Summarize all 100 simulated 90% confidence intervals from `sim_heights` in that chunk (keeping random seed `1`), reporting `mu_true`, `n_intervals`, `captured`, `missed`, `coverage_rate`, and `mean_pct_data_in_ci`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: confidence-intervals-for-a-population-mean-10
+#| echo: false
+learnr2::question(
+  "Summarize all 100 simulated 90% confidence intervals from sim_heights in that chunk (keeping random seed 1), reporting mu_true, n_intervals, captured, missed, coverage_rate, and mean_pct_data_in_ci. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: confidence-intervals-for-a-population-mean-10-answer
+#| echo: true
+set.seed(1)
+mu_true <- mean(womens_heights)
+
+tibble(rep = 1:100) |>
+  mutate(
+    draws = map(rep, \(i) sample(womens_heights, size = 10, replace = TRUE)),
+    xbar = map_dbl(draws, mean),
+    ebm = qnorm(0.95) * 3.3 / sqrt(10),
+    lower = xbar - ebm,
+    upper = xbar + ebm,
+    captures_mu = lower <= mu_true & mu_true <= upper,
+    pct_data_in_ci = map2_dbl(
+      lower, upper,
+      \(lo, hi) mean(womens_heights >= lo & womens_heights <= hi)
+    )
+  ) |>
+  summarize(
+    mu_true = mu_true,
+    n_intervals = n(),
+    captured = sum(captures_mu),
+    missed = sum(!captures_mu),
+    coverage_rate = mean(captures_mu),
+    mean_pct_data_in_ci = mean(pct_data_in_ci)
+  )
+```
+
+###
+
+Across 100 repeated random samples, `94` intervals (`94%`, right near the nominal `90%`) capture $\mu = 63.394$ inches while `6` miss purely by chance, and each interval encloses only `38.2%` of individual women's heights on average.
+
+### Exercise 11
+
+Create a polished, publication-quality plot of the first 50 simulated 90% confidence intervals from the *Women's Heights* lab (with random seed `1`). Show each sample's horizontal interval `[lower, upper]` and sample mean `xbar` against sample index `1` to `50`, color intervals by whether they capture $\mu = 63.394$ inches, add a dashed vertical reference line at $\mu$, and include a clear title, subtitle, axis labels, legend title, and source caption. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: confidence-intervals-for-a-population-mean-11
+#| echo: false
+learnr2::question(
+  "Create a polished, publication-quality plot of the first 50 simulated 90% confidence intervals from the Women's Heights lab (with random seed 1). Show each sample's horizontal interval [lower, upper] and sample mean xbar against sample index 1 to 50, color intervals by whether they capture mu = 63.394 inches, add a dashed vertical reference line at mu, and include a clear title, subtitle, axis labels, legend title, and source caption. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: confidence-intervals-for-a-population-mean-11-answer
+#| echo: true
+#| fig-alt: "Horizontal confidence-interval plot showing 50 simulated 90% intervals for mean women's height in inches against a vertical dashed line at the true mean of 63.394 inches. Forty-seven blue intervals cross the 63.394-inch line while three vermilion intervals miss it completely, illustrating what 90% repeated-sampling confidence means."
+set.seed(1)
+mu_true <- mean(womens_heights)
+
+tibble(rep = 1:50) |>
+  mutate(
+    draws = map(rep, \(i) sample(womens_heights, size = 10, replace = TRUE)),
+    xbar = map_dbl(draws, mean),
+    ebm = qnorm(0.95) * 3.3 / sqrt(10),
+    lower = xbar - ebm,
+    upper = xbar + ebm,
+    status = if_else(
+      lower <= mu_true & mu_true <= upper,
+      "Captures true mean",
+      "Misses true mean"
+    )
+  ) |>
+  ggplot(aes(x = xbar, y = rep, color = status)) +
+  geom_vline(xintercept = mu_true, linetype = "dashed", color = "grey25", linewidth = 0.7) +
+  geom_errorbarh(aes(xmin = lower, xmax = upper), height = 0.4, linewidth = 0.6) +
+  geom_point(size = 1.6) +
+  scale_color_manual(
+    values = c("Captures true mean" = "#0072B2", "Misses true mean" = "#D55E00")
+  ) +
+  labs(
+    title = "90% Confidence Intervals Across 50 Random Samples of 10 Women",
+    subtitle = "47 of 50 intervals (94%) capture the true population mean height of 63.39 inches (dashed line)",
+    x = "Height (inches)",
+    y = "Simulated sample number",
+    color = "Interval outcome",
+    caption = "Source: OpenStax Introductory Statistics (2e), Chapter 8 Women's Heights Lab (N = 100, sigma = 3.3)."
+  ) +
+  theme_minimal(base_size = 11) +
+  theme(legend.position = "top")
+```
+
+###
+
+In a real study you observe only *one* horizontal bar without the dashed truth line: 90% confidence guarantees that the procedure produces a blue capturing bar in 90% of repeated samples (`47` of `50` here), even though `3` valid samples missed $\mu$ by luck of the draw.
+
+### Exercise 12
+
+Commit and push your work from this section with a clear commit message such as:
+
+```default
+Complete population mean confidence intervals section
+```
+
+In the bash Terminal, run `git log --oneline -3`. CP/CR.
+
+```{r}
+#| label: confidence-intervals-for-a-population-mean-12
+#| echo: false
+learnr2::question(
+  "Commit and push your work from this section with a clear commit message such as: Complete population mean confidence intervals section In the bash Terminal, run git log --oneline -3. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+a4c91e2 Complete population mean confidence intervals section
+7b12f08 Initial analysis setup and gitignore
+```
+
+###
+
+Saving clean checkpoints after each major analytical milestone ensures you can trace or revert changes to your Quarto report at any stage.
+
+## Confidence intervals for a population proportion
+
+When $X \sim \text{Binomial}(n, p)$ has enough expected successes and failures ($np' > 5$ and $nq' > 5$, where $p' = x/n$ and $q' = 1 - p'$), the sample proportion $P'$ is approximately normal with standard error $\sqrt{p'q'/n}$ and error bound $\text{EBP} = z_{\alpha/2}\sqrt{p'q'/n}$. When sample sizes are small or $p$ lies near `0` or `1`, adding two imaginary successes and two imaginary failures (*plus-four*) dramatically improves actual coverage.
+
+### Exercise 1
+
+Start a new chunk in `analysis.qmd` that builds a four-row tibble for Chapter 8's proportion surveys—`"City smartphones"` (`x = 421`, `n = 500`, `conf_level = 0.95`), `"University voters"` (`x = 300`, `n = 500`, `conf_level = 0.90`), `"Tablet owners"` (`x = 98`, `n = 250`, `conf_level = 0.95`), and `"Ice Chalet girls"` (`x = 64`, `n = 80`, `conf_level = 0.92`)—computing `p_hat`, `q_hat`, `passes_rule` (both $np' > 5$ and $nq' > 5$), `z_crit`, `se`, `ebp`, `lower`, and `upper`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: confidence-intervals-for-a-population-proportion-1
+#| echo: false
+learnr2::question(
+  "Start a new chunk in analysis.qmd that builds a four-row tibble for Chapter 8's proportion surveys—\"City smartphones\" (x = 421, n = 500, conf_level = 0.95), \"University voters\" (x = 300, n = 500, conf_level = 0.90), \"Tablet owners\" (x = 98, n = 250, conf_level = 0.95), and \"Ice Chalet girls\" (x = 64, n = 80, conf_level = 0.92)—computing p_hat, q_hat, passes_rule (both np' > 5 and nq' > 5), z_crit, se, ebp, lower, and upper. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: confidence-intervals-for-a-population-proportion-1-answer
+#| echo: true
+tibble(
+  study = c(
+    "City smartphones",
+    "University voters",
+    "Tablet owners",
+    "Ice Chalet girls"
+  ),
+  x = c(421, 300, 98, 64),
+  n = c(500, 500, 250, 80),
+  conf_level = c(0.95, 0.90, 0.95, 0.92)
+) |>
+  mutate(
+    p_hat = x / n,
+    q_hat = 1 - p_hat,
+    passes_rule = (n * p_hat > 5) & (n * q_hat > 5),
+    z_crit = qnorm(1 - (1 - conf_level) / 2),
+    se = sqrt(p_hat * q_hat / n),
+    ebp = z_crit * se,
+    lower = p_hat - ebp,
+    upper = p_hat + ebp
+  )
+```
+
+###
+
+All four surveys clear the normal-approximation check (`passes_rule = TRUE`, with at least `16` non-successes in Ice Chalet), estimating city smartphone ownership at `81.0%` to `87.4%` (95% confidence) and university voter registration at `56.4%` to `63.6%` (90% confidence).
+
+### Exercise 2
+
+Compare the plug-in Wald interval `(0.810, 0.874)` for the city smartphone survey (`421` of `500` adults) with R's built-in one-proportion score confidence intervals. Replace the code in that chunk so that it runs a one-proportion 95% test on `421` out of `500` both without continuity correction and with continuity correction, tidies both outputs with **broom**, and displays `type`, `estimate`, `conf.low`, and `conf.high`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: confidence-intervals-for-a-population-proportion-2
+#| echo: false
+learnr2::question(
+  "Compare the plug-in Wald interval (0.810, 0.874) for the city smartphone survey (421 of 500 adults) with R's built-in one-proportion score confidence intervals. Replace the code in that chunk so that it runs a one-proportion 95% test on 421 out of 500 both without continuity correction and with continuity correction, tidies both outputs with broom, and displays type, estimate, conf.low, and conf.high. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: confidence-intervals-for-a-population-proportion-2-answer
+#| echo: true
+bind_rows(
+  prop.test(421, 500, conf.level = 0.95, correct = FALSE) |>
+    tidy() |>
+    mutate(type = "Unadjusted Wilson score"),
+  prop.test(421, 500, conf.level = 0.95, correct = TRUE) |>
+    tidy() |>
+    mutate(type = "Continuity-corrected score")
+) |>
+  select(type, estimate, conf.low, conf.high)
+```
+
+###
+
+R's one-proportion test inverts the binomial score statistic rather than plugging $p' = 0.842$ into the standard error, nudging the 95% interval slightly inward toward `0.50` (`0.807` to `0.871` unadjusted, or `0.806` to `0.872` with continuity correction).
+
+### Exercise 3
+
+Reproduce the confidence-level experiment from the chapter's *Place of Birth* lab using the university voter survey (`x = 300` registered voters out of `n = 500` students). Replace the code in that chunk so that it evaluates confidence levels `0.50, 0.80, 0.90, 0.95, 0.99` in `conf_level` and computes `p_hat`, `z_crit`, `ebp`, `lower`, `upper`, and interval `width`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: confidence-intervals-for-a-population-proportion-3
+#| echo: false
+learnr2::question(
+  "Reproduce the confidence-level experiment from the chapter's Place of Birth lab using the university voter survey (x = 300 registered voters out of n = 500 students). Replace the code in that chunk so that it evaluates confidence levels 0.50, 0.80, 0.90, 0.95, 0.99 in conf_level and computes p_hat, z_crit, ebp, lower, upper, and interval width. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: confidence-intervals-for-a-population-proportion-3-answer
+#| echo: true
+tibble(
+  conf_level = c(0.50, 0.80, 0.90, 0.95, 0.99),
+  x = 300,
+  n = 500
+) |>
+  mutate(
+    p_hat = x / n,
+    z_crit = qnorm(1 - (1 - conf_level) / 2),
+    ebp = z_crit * sqrt(p_hat * (1 - p_hat) / n),
+    lower = p_hat - ebp,
+    upper = p_hat + ebp,
+    width = upper - lower
+  )
+```
+
+###
+
+Demanding higher confidence without collecting more data forces a wider net: moving from `50%` to `99%` confidence nearly quadruples `ebp` from `0.0148` (`width = 0.0296`) to `0.0564` (`width = 0.1128`).
+
+### Exercise 4
+
+Visualize why survey planners set $p' = 0.50$ when the true proportion is unknown. Replace the code in that chunk so that it crosses `p_hat` from `0.01` to `0.99` (by `0.01`) with sample sizes `100`, `500`, and `1200` in `n`, computes the 95% error bound `ebp`, and plots `ebp` (formatted as percentages on the y-axis) against `p_hat` colored by `n`. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: confidence-intervals-for-a-population-proportion-4
+#| echo: false
+learnr2::question(
+  "Visualize why survey planners set p' = 0.50 when the true proportion is unknown. Replace the code in that chunk so that it crosses p_hat from 0.01 to 0.99 (by 0.01) with sample sizes 100, 500, and 1200 in n, computes the 95% error bound ebp, and plots ebp (formatted as percentages on the y-axis) against p_hat colored by n. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: confidence-intervals-for-a-population-proportion-4-answer
+#| echo: true
+#| fig-alt: "Three symmetric arch-shaped curves plotting the 95% margin of error from p_hat = 0.01 to 0.99 for sample sizes n = 100, 500, and 1,200. Every curve reaches its maximum height exactly at p_hat = 0.50, peaking at 9.8% for n = 100, 4.4% for n = 500, and 2.8% for n = 1,200."
+expand_grid(
+  p_hat = seq(0.01, 0.99, by = 0.01),
+  n = c(100, 500, 1200)
+) |>
+  mutate(
+    ebp = qnorm(0.975) * sqrt(p_hat * (1 - p_hat) / n),
+    sample_size = factor(paste("n =", comma(n)), levels = c("n = 100", "n = 500", "n = 1,200"))
+  ) |>
+  ggplot(aes(x = p_hat, y = ebp, color = sample_size)) +
+  geom_line(linewidth = 1) +
+  geom_vline(xintercept = 0.50, linetype = "dotted", color = "grey30") +
+  scale_y_continuous(labels = label_percent(accuracy = 1)) +
+  labs(
+    title = "95% Margin of Error Peaks at p' = 0.50 for Every Sample Size",
+    x = "Sample proportion (p')",
+    y = "95% error bound (EBP)",
+    color = "Sample size"
+  ) +
+  theme_minimal()
+```
+
+###
+
+Because $p'(1 - p')$ achieves its maximum of `0.25` at $p' = 0.50$, every curve crests right at `0.50` (`9.8%` at `n = 100`, `4.4%` at `n = 500`, and `2.8%` at `n = 1,200`), making $p' = 0.50$ a guaranteed worst-case bound for planning sample sizes.
+
+### Exercise 5
+
+Apply the proportion sample-size formula $n = z_{\alpha/2}^2 p'q' / \text{EBP}^2$ to Section 8.3's survey-design problems. Replace the code in that chunk so that it builds a three-row tibble for `"Texting age 50+ (conservative)"` (`conf_level = 0.90`, `ebp = 0.03`, `p_guess = 0.50`), `"Smartphone ad clicks (conservative)"` (`conf_level = 0.90`, `ebp = 0.05`, `p_guess = 0.50`), and `"Texting age 50+ (prior p = 0.80)"` (`conf_level = 0.90`, `ebp = 0.03`, `p_guess = 0.80`), computing `z_crit`, `n_exact`, and rounded-up `n_required`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: confidence-intervals-for-a-population-proportion-5
+#| echo: false
+learnr2::question(
+  "Apply the proportion sample-size formula n = z^2 * p' * q' / EBP^2 to Section 8.3's survey-design problems. Replace the code in that chunk so that it builds a three-row tibble for \"Texting age 50+ (conservative)\" (conf_level = 0.90, ebp = 0.03, p_guess = 0.50), \"Smartphone ad clicks (conservative)\" (conf_level = 0.90, ebp = 0.05, p_guess = 0.50), and \"Texting age 50+ (prior p = 0.80)\" (conf_level = 0.90, ebp = 0.03, p_guess = 0.80), computing z_crit, n_exact, and rounded-up n_required. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: confidence-intervals-for-a-population-proportion-5-answer
+#| echo: true
+tibble(
+  study = c(
+    "Texting age 50+ (conservative)",
+    "Smartphone ad clicks (conservative)",
+    "Texting age 50+ (prior p = 0.80)"
+  ),
+  conf_level = c(0.90, 0.90, 0.90),
+  ebp = c(0.03, 0.05, 0.03),
+  p_guess = c(0.50, 0.50, 0.80)
+) |>
+  mutate(
+    z_crit = qnorm(1 - (1 - conf_level) / 2),
+    n_exact = z_crit^2 * p_guess * (1 - p_guess) / ebp^2,
+    n_required = ceiling(n_exact)
+  )
+```
+
+###
+
+Estimating text-messaging adoption within `3` percentage points at `90%` confidence requires `752` older customers under the conservative `p_guess = 0.50` (`751.67` rounded up), compared with `271` customers for a `5`-point bound or `481` if prior data justify `p_guess = 0.80`.
+
+### Exercise 6
+
+When samples are small or counts are near zero, Section 8.3 introduces the *plus-four* adjustment (`x + 2` successes out of `n + 4` trials). Replace the code in that chunk so that it compares `"Standard Wald"` and `"Plus-Four"` intervals for both the statistics student smoking survey (`x = 6`, `n = 25`, `conf_level = 0.95`) and the Bam-Bam fruit snacks count (`x = 5`, `n = 68`, `conf_level = 0.96`), computing `p_est`, `ebp`, `lower`, and `upper`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: confidence-intervals-for-a-population-proportion-6
+#| echo: false
+learnr2::question(
+  "When samples are small or counts are near zero, Section 8.3 introduces the plus-four adjustment (x + 2 successes out of n + 4 trials). Replace the code in that chunk so that it compares \"Standard Wald\" and \"Plus-Four\" intervals for both the statistics student smoking survey (x = 6, n = 25, conf_level = 0.95) and the Bam-Bam fruit snacks count (x = 5, n = 68, conf_level = 0.96), computing p_est, ebp, lower, and upper. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: confidence-intervals-for-a-population-proportion-6-answer
+#| echo: true
+tibble(
+  study = rep(c("Student smoking (6/25)", "Bam-Bam snacks (5/68)"), each = 2),
+  method = rep(c("Standard Wald", "Plus-Four"), times = 2),
+  x = rep(c(6, 5), each = 2),
+  n = rep(c(25, 68), each = 2),
+  conf_level = rep(c(0.95, 0.96), each = 2)
+) |>
+  mutate(
+    x_adj = if_else(method == "Plus-Four", x + 2, x),
+    n_adj = if_else(method == "Plus-Four", n + 4, n),
+    p_est = x_adj / n_adj,
+    z_crit = qnorm(1 - (1 - conf_level) / 2),
+    ebp = z_crit * sqrt(p_est * (1 - p_est) / n_adj),
+    lower = p_est - ebp,
+    upper = p_est + ebp
+  ) |>
+  select(study, method, p_est, ebp, lower, upper)
+```
+
+###
+
+Adding two successes and two failures pulls `p_est` toward `0.50`—moving student smoking (`6/25` to `8/29`) from `(0.073, 0.407)` to `(0.113, 0.439)` and lifting the Bam-Bam lower bound (`5/68`, right on the `np' = 5` boundary) from `0.0085` to `0.0255`.
+
+### Exercise 7
+
+See how the plus-four adjustment behaves as sample size grows in Section 8.3's electric-vehicle purchase study among adults aged 18 to 29, first in a focus group (`13` of `50`) and then in the completed phone survey (`159` of `588`). Replace the code in that chunk so that it compares `"Standard Wald"` and `"Plus-Four"` 90% confidence intervals across both study stages, reporting `p_est`, `ebp`, `lower`, and `upper`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: confidence-intervals-for-a-population-proportion-7
+#| echo: false
+learnr2::question(
+  "See how the plus-four adjustment behaves as sample size grows in Section 8.3's electric-vehicle purchase study among adults aged 18 to 29, first in a focus group (13 of 50) and then in the completed phone survey (159 of 588). Replace the code in that chunk so that it compares \"Standard Wald\" and \"Plus-Four\" 90% confidence intervals across both study stages, reporting p_est, ebp, lower, and upper. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: confidence-intervals-for-a-population-proportion-7-answer
+#| echo: true
+expand_grid(
+  stage = c("Focus group (13/50)", "Full survey (159/588)"),
+  method = c("Standard Wald", "Plus-Four")
+) |>
+  mutate(
+    x = if_else(str_starts(stage, "Focus"), 13, 159),
+    n = if_else(str_starts(stage, "Focus"), 50, 588),
+    x_adj = if_else(method == "Plus-Four", x + 2, x),
+    n_adj = if_else(method == "Plus-Four", n + 4, n),
+    p_est = x_adj / n_adj,
+    ebp = qnorm(0.95) * sqrt(p_est * (1 - p_est) / n_adj),
+    lower = p_est - ebp,
+    upper = p_est + ebp
+  ) |>
+  select(stage, method, p_est, ebp, lower, upper)
+```
+
+###
+
+In the `n = 50` focus group, plus-four shifts the 90% interval upward by two percentage points (`(0.158, 0.362)` to `(0.178, 0.378)`), whereas by `n = 588` four pseudo-observations barely register (`(0.240, 0.301)` versus `(0.242, 0.302)`) and the error bound shrinks from `0.100` to `0.0301`.
+
+### Exercise 8
+
+Test whether `"Standard Wald"` and `"Plus-Four"` actually achieve their advertised 95% coverage when `n = 25` and true $p = 0.15$. Replace the code in that chunk so that, with random seed `1`, it simulates 5,000 binomial counts of size `25` with success probability `0.15` and summarizes empirical `coverage` and `mean_width` for both methods at 95% confidence. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: confidence-intervals-for-a-population-proportion-8
+#| echo: false
+learnr2::question(
+  "Test whether \"Standard Wald\" and \"Plus-Four\" actually achieve their advertised 95% coverage when n = 25 and true p = 0.15. Replace the code in that chunk so that, with random seed 1, it simulates 5,000 binomial counts of size 25 with success probability 0.15 and summarizes empirical coverage and mean_width for both methods at 95% confidence. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: confidence-intervals-for-a-population-proportion-8-answer
+#| echo: true
+set.seed(1)
+x_draws <- rbinom(5000, size = 25, prob = 0.15)
+z95 <- qnorm(0.975)
+
+wald_p <- x_draws / 25
+wald_ebp <- z95 * sqrt(wald_p * (1 - wald_p) / 25)
+
+plus4_p <- (x_draws + 2) / 29
+plus4_ebp <- z95 * sqrt(plus4_p * (1 - plus4_p) / 29)
+
+tibble(
+  method = c("Standard Wald", "Plus-Four"),
+  coverage = c(
+    mean(wald_p - wald_ebp <= 0.15 & 0.15 <= wald_p + wald_ebp),
+    mean(plus4_p - plus4_ebp <= 0.15 & 0.15 <= plus4_p + plus4_ebp)
+  ),
+  mean_width = c(mean(2 * wald_ebp), mean(2 * plus4_ebp))
+)
+```
+
+###
+
+At `n = 25` and $p = 0.15$, nominal 95% Wald intervals capture the true proportion in only `89.4%` of samples—partly because zero-success draws collapse `wald_ebp` to zero—whereas plus-four achieves `97.2%` coverage with only slightly wider intervals (`0.284` versus `0.266`).
+
+### Exercise 9
+
+Extend that simulation across true proportions and sample sizes to map where Wald intervals break down. Replace the code in that chunk so that, with random seed `1`, it crosses sample sizes `25` and `100` in `n` with `p` from `0.05` to `0.50` by `0.05`, draws 2,000 binomial samples at each grid point, computes 95% empirical coverage for `"Standard Wald"` and `"Plus-Four"`, and summarizes `min_cov`, `mean_cov`, and `max_cov` grouped by `n` and `method`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: confidence-intervals-for-a-population-proportion-9
+#| echo: false
+learnr2::question(
+  "Extend that simulation across true proportions and sample sizes to map where Wald intervals break down. Replace the code in that chunk so that, with random seed 1, it crosses sample sizes 25 and 100 in n with p from 0.05 to 0.50 by 0.05, draws 2,000 binomial samples at each grid point, computes 95% empirical coverage for \"Standard Wald\" and \"Plus-Four\", and summarizes min_cov, mean_cov, and max_cov grouped by n and method. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: confidence-intervals-for-a-population-proportion-9-answer
+#| echo: true
+set.seed(1)
+cov_grid <- expand_grid(
+  n = c(25, 100),
+  p = seq(0.05, 0.50, by = 0.05)
+) |>
+  mutate(
+    draws = map2(n, p, \(nn, pp) rbinom(2000, size = nn, prob = pp)),
+    `Standard Wald` = pmap_dbl(list(draws, n, p), \(xx, nn, pp) {
+      ph <- xx / nn
+      eb <- qnorm(0.975) * sqrt(ph * (1 - ph) / nn)
+      mean(ph - eb <= pp & pp <= ph + eb)
+    }),
+    `Plus-Four` = pmap_dbl(list(draws, n, p), \(xx, nn, pp) {
+      ph <- (xx + 2) / (nn + 4)
+      eb <- qnorm(0.975) * sqrt(ph * (1 - ph) / (nn + 4))
+      mean(ph - eb <= pp & pp <= ph + eb)
+    })
+  ) |>
+  select(-draws) |>
+  pivot_longer(
+    c(`Standard Wald`, `Plus-Four`),
+    names_to = "method",
+    values_to = "coverage"
+  )
+
+cov_grid |>
+  summarize(
+    min_cov = min(coverage),
+    mean_cov = mean(coverage),
+    max_cov = max(coverage),
+    .by = c(n, method)
+  )
+```
+
+###
+
+At `n = 25`, Standard Wald coverage plunges as low as `71.2%` and averages just `90.2%`, while Plus-Four stays between `94.0%` and `97.4%` (`mean_cov = 0.958`)—and even at `n = 100`, Wald still dips to `88.6%` near small proportions compared with `93.3%` for Plus-Four.
+
+### Exercise 10
+
+Inspect the point-by-point `n = 25` comparison from that simulation (keeping random seed `1`) by filtering `cov_grid` to `n == 25`, reshaping `method` into columns, and adding `coverage_gain = ` Plus-Four coverage minus Standard Wald coverage. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: confidence-intervals-for-a-population-proportion-10
+#| echo: false
+learnr2::question(
+  "Inspect the point-by-point n = 25 comparison from that simulation (keeping random seed 1) by filtering cov_grid to n == 25, reshaping method into columns, and adding coverage_gain = Plus-Four coverage minus Standard Wald coverage. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: confidence-intervals-for-a-population-proportion-10-answer
+#| echo: true
+set.seed(1)
+expand_grid(
+  n = c(25, 100),
+  p = seq(0.05, 0.50, by = 0.05)
+) |>
+  mutate(
+    draws = map2(n, p, \(nn, pp) rbinom(2000, size = nn, prob = pp)),
+    `Standard Wald` = pmap_dbl(list(draws, n, p), \(xx, nn, pp) {
+      ph <- xx / nn
+      eb <- qnorm(0.975) * sqrt(ph * (1 - ph) / nn)
+      mean(ph - eb <= pp & pp <= ph + eb)
+    }),
+    `Plus-Four` = pmap_dbl(list(draws, n, p), \(xx, nn, pp) {
+      ph <- (xx + 2) / (nn + 4)
+      eb <- qnorm(0.975) * sqrt(ph * (1 - ph) / (nn + 4))
+      mean(ph - eb <= pp & pp <= ph + eb)
+    })
+  ) |>
+  filter(n == 25) |>
+  transmute(
+    p,
+    `Standard Wald`,
+    `Plus-Four`,
+    coverage_gain = `Plus-Four` - `Standard Wald`
+  )
+```
+
+###
+
+The plus-four advantage is largest when $p$ is furthest from `0.50`—gaining `+25.5` percentage points at `p = 0.05` (`0.967` versus `0.712`) and `+7.5` points at `p = 0.25` (`0.965` versus `0.890`)—before converging to `0.000` right at `p = 0.50`.
+
+### Exercise 11
+
+Create a polished, publication-quality faceted line-and-point plot of that 95% coverage simulation (with random seed `1`) across `p` from `0.05` to `0.50`, faceted by sample size (`"Sample size: n = 25"` and `"Sample size: n = 100"`). Compare `"Standard Wald"` and `"Plus-Four"` by color and point shape, draw a dashed horizontal reference line at the `95%` nominal target, format both axes with **scales**, and include an informative title, subtitle, axis labels, and caption. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: confidence-intervals-for-a-population-proportion-11
+#| echo: false
+learnr2::question(
+  "Create a polished, publication-quality faceted line-and-point plot of that 95% coverage simulation (with random seed 1) across p from 0.05 to 0.50, faceted by sample size (\"Sample size: n = 25\" and \"Sample size: n = 100\"). Compare \"Standard Wald\" and \"Plus-Four\" by color and point shape, draw a dashed horizontal reference line at the 95% nominal target, format both axes with scales, and include an informative title, subtitle, axis labels, and caption. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: confidence-intervals-for-a-population-proportion-11-answer
+#| echo: true
+#| fig-alt: "Two-panel faceted line-and-point chart comparing empirical 95% confidence-interval coverage across true proportions from 5% to 50% for n = 25 and n = 100. In the n = 25 panel, Standard Wald plunges to 71.2% at p = 5% and stays mostly below 95%, whereas Plus-Four tracks tightly between 94.0% and 97.4% in both panels."
+set.seed(1)
+expand_grid(
+  n = c(25, 100),
+  p = seq(0.05, 0.50, by = 0.05)
+) |>
+  mutate(
+    draws = map2(n, p, \(nn, pp) rbinom(2000, size = nn, prob = pp)),
+    `Standard Wald` = pmap_dbl(list(draws, n, p), \(xx, nn, pp) {
+      ph <- xx / nn
+      eb <- qnorm(0.975) * sqrt(ph * (1 - ph) / nn)
+      mean(ph - eb <= pp & pp <= ph + eb)
+    }),
+    `Plus-Four` = pmap_dbl(list(draws, n, p), \(xx, nn, pp) {
+      ph <- (xx + 2) / (nn + 4)
+      eb <- qnorm(0.975) * sqrt(ph * (1 - ph) / (nn + 4))
+      mean(ph - eb <= pp & pp <= ph + eb)
+    })
+  ) |>
+  select(-draws) |>
+  pivot_longer(
+    c(`Standard Wald`, `Plus-Four`),
+    names_to = "method",
+    values_to = "coverage"
+  ) |>
+  mutate(
+    panel = factor(
+      paste0("Sample size: n = ", n),
+      levels = c("Sample size: n = 25", "Sample size: n = 100")
+    )
+  ) |>
+  ggplot(aes(x = p, y = coverage, color = method, shape = method)) +
+  geom_hline(yintercept = 0.95, linetype = "dashed", color = "grey30", linewidth = 0.7) +
+  geom_line(linewidth = 0.9) +
+  geom_point(size = 2.4) +
+  facet_wrap(~panel) +
+  scale_x_continuous(labels = label_percent(accuracy = 1)) +
+  scale_y_continuous(labels = label_percent(accuracy = 1), limits = c(0.70, 1.00)) +
+  scale_color_manual(values = c("Plus-Four" = "#0072B2", "Standard Wald" = "#D55E00")) +
+  labs(
+    title = "Plus-Four Intervals Maintain 95% Coverage Where Standard Wald Fails",
+    subtitle = "Empirical coverage across 2,000 simulated binomial samples per setting (dashed line = 95% target)",
+    x = "True population proportion (p)",
+    y = "Empirical coverage rate",
+    color = "Interval method",
+    shape = "Interval method",
+    caption = "Simulation based on OpenStax Introductory Statistics (2e), Section 8.3 Plus-Four method."
+  ) +
+  theme_minimal(base_size = 11) +
+  theme(legend.position = "top")
+```
+
+###
+
+Adding just two pseudo-successes and two pseudo-failures stabilizes the estimated standard error across the entire parameter space, keeping empirical coverage right near the `95%` dashed line at both `n = 25` and `n = 100`.
+
+### Exercise 12
+
+Commit and push your completed proportion intervals work with a clear commit message such as:
+
+```default
+Complete population proportion confidence intervals section
+```
+
+In the bash Terminal, run `git log --oneline -3`. CP/CR.
+
+```{r}
+#| label: confidence-intervals-for-a-population-proportion-12
+#| echo: false
+learnr2::question(
+  "Commit and push your completed proportion intervals work with a clear commit message such as: Complete population proportion confidence intervals section In the bash Terminal, run git log --oneline -3. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+e81b4d3 Complete population proportion confidence intervals section
+a4c91e2 Complete population mean confidence intervals section
+7b12f08 Initial analysis setup and gitignore
+```
+
+###
+
+Your repository now documents both analytical interval formulas and Monte Carlo coverage checks across continuous and categorical data.
+
+## Summary
+
+This tutorial covered [Chapter 8: Confidence Intervals](https://openstax.org/books/introductory-statistics-2e/pages/8-introduction) from [*Introductory Statistics*](https://openstax.org/details/books/introductory-statistics-2e) (2nd edition) by Barbara Illowsky and Susan Dean. You have learned how to construct normal and Student's $t$ confidence intervals for a population mean, build standard Wald, Wilson score, and plus-four intervals for a population proportion, calculate required sample sizes for a desired margin of error, and interpret confidence levels accurately through repeated-sampling simulations.
+
+To explore simulation-based bootstrap confidence intervals alongside classical mathematical formulas, read Mine Çetinkaya-Rundel and Johanna Hardin's [*Introduction to Modern Statistics*](https://openintro-ims.netlify.app/) and the [**infer** package documentation](https://infer.tidymodels.org/). For the mathematical justification behind the plus-four interval, see Alan Agresti and Brent Coull's classic paper ["Approximate Is Better than 'Exact' for Interval Estimation of Binomial Proportions"](https://doi.org/10.1080/00031305.1998.10480550) in *The American Statistician*.
+
+Many sentences in this tutorial come from the chapter, used under the book's [CC BY-NC-SA 4.0 license](https://creativecommons.org/licenses/by-nc-sa/4.0/).
+
+### Exercise 1
+
+Render one last time. Commit and push.
+
+Open your repo on GitHub, click `analysis.qmd`, and paste the URL of that page below.
+
+```{r}
+#| label: summary-1
+#| echo: false
+learnr2::question(
+  "Render one last time. Commit and push. Open your repo on GitHub, click analysis.qmd, and paste the URL of that page below.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+Your answer should look like `https://github.com/your-github-username/confidence-intervals/blob/main/analysis.qmd`.
+
+###
+
+Keeping the complete Quarto source in version control allows any reader to inspect your assumptions, sample-size formulas, and random seeds line by line.
+
+### Exercise 2
+
+Publish your analysis to GitHub Pages. In a bash Terminal, run:
+
+```bash
+quarto publish gh-pages analysis.qmd
+```
+
+Paste the URL of your published page.
+
+```{r}
+#| label: summary-2
+#| echo: false
+learnr2::question(
+  "Publish your analysis to GitHub Pages. In a bash Terminal, run: quarto publish gh-pages analysis.qmd Paste the URL of your published page.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+Your answer should look like `https://your-github-username.github.io/confidence-intervals/`.
+
+###
+
+Publishing your rendered report turns raw interval calculations and coverage diagnostics into a shareable, reproducible statistical document.
+
+## Your Answers
+
+```{r}
+#| label: your-answers-1
+#| echo: false
+learnr2::question(
+  "How many minutes, approximately, did it take you to complete this
+  tutorial? For example, an hour and a half would be 90 minutes.",
+  type = "reflection_editable",
+  validate = "integer"
+)
+```
+
+```{r}
+#| label: your-answers-2
+#| echo: false
+learnr2::download_answers_button(filename_prefix = "confidence-intervals")
+```

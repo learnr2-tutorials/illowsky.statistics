@@ -1,0 +1,1263 @@
+---
+title: "Probability Topics"
+subtitle: "Sample spaces, conditional probability, independence, contingency tables, and tree and Venn diagrams."
+format: live-html
+engine: knitr
+toc: true
+toc-depth: 2
+learnr2:
+  ordering: 3
+---
+
+{{< include _extensions/r-wasm/live/_knitr.qmd >}}
+
+```{r}
+#| label: setup
+#| include: false
+knitr::opts_chunk$set(out.width = "90%")
+library(tidyverse)
+library(scales)
+```
+
+## Student Information
+
+```{r}
+#| label: student-information-1
+#| echo: false
+learnr2::student_info()
+```
+
+## Introduction
+
+This tutorial covers [Chapter 3: Probability Topics](https://openstax.org/books/introductory-statistics-2e/pages/3-introduction) from [*Introductory Statistics*](https://openstax.org/details/books/introductory-statistics-2e) (2nd edition) by Barbara Illowsky and Susan Dean. You will learn how to represent sample spaces and events in R, test whether events are independent or mutually exclusive, apply the multiplication and addition rules, and evaluate conditional probabilities with contingency tables, Venn partitions, and tree diagrams.
+
+### Exercise 1
+
+You should be doing this tutorial in a repo named `probability-topics`. If you are not, create one and then connect to it.
+
+Create a new file, `analysis.qmd`, with the title `"Probability Topics"` and your name as the author. In a bash Terminal, render it:
+
+```bash
+quarto render analysis.qmd
+```
+
+Open `analysis.html` with Live Server (right-click it in the Explorer → **Open with Live Server**) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to "Render" when we want you to take these steps.
+
+Create a `.gitignore` with `analysis_files` followed by a blank line. Commit and push. Use AI however you like.
+
+If `show_file()` fails, it is probably because you have not yet loaded `library(learnr2)` in the R Terminal.
+
+In the R Terminal, run `show_file(".gitignore")`. CP/CR.
+
+```{r}
+#| label: introduction-1
+#| echo: false
+learnr2::question(
+  "You should be doing this tutorial in a repo named probability-topics. If you are not, create one and then connect to it. Create a new file, analysis.qmd, with the title \"Probability Topics\" and your name as the author. In a bash Terminal, render it: quarto render analysis.qmd Open analysis.html with Live Server (right-click it in the Explorer → Open with Live Server) and keep the tab open. It refreshes on every render. Going forward, we will just tell you to \"Render\" when we want you to take these steps. Create a .gitignore with analysis_files followed by a blank line. Commit and push. Use AI however you like. If show_file() fails, it is probably because you have not yet loaded library(learnr2) in the R Terminal. In the R Terminal, run show_file(\".gitignore\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+analysis_files
+```
+
+###
+
+A chance *experiment* produces an *outcome* from a *sample space* $S$ of all possible results, and an *event* is any subset of $S$ assigned a probability between `0` and `1` inclusive.
+
+### Exercise 2
+
+Add a chunk to `analysis.qmd` that loads **[tidyverse](https://www.tidyverse.org/)** and **[scales](https://scales.r-lib.org/)**, with `#| message: false` so startup messages stay out of the rendered page. Add `execute: echo: false` to the YAML header. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: introduction-2
+#| echo: false
+learnr2::question(
+  "Add a chunk to analysis.qmd that loads tidyverse and scales, with #| message: false so startup messages stay out of the rendered page. Add execute: echo: false to the YAML header. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+#| message: false
+library(tidyverse)
+library(scales)
+```
+
+###
+
+Representing sample spaces as **tidyverse** tibbles turns event intersections, unions, complements, and conditional probabilities into logical summaries over rows, while **scales** formats proportions cleanly as percentages on plots.
+
+## Sample spaces, events, and probability rules
+
+When every outcome in a finite sample space $S$ is equally likely, $P(A)$ is the fraction of rows in $S$ where event $A$ holds. For general events, the *multiplication rule* $P(A \text{ AND } B) = P(B)P(A \mid B)$ and the *addition rule* $P(A \text{ OR } B) = P(A) + P(B) - P(A \text{ AND } B)$ govern joint, conditional, and union probabilities.
+
+### Exercise 1
+
+Add a chunk to `analysis.qmd` for Section 3.1's whole-number sample space $S = \{1, 2, \dots, 19\}$, defining event $A$ as even numbers (`is_even`) and event $B$ as numbers greater than 13 (`gt_13`). Summarize $P(A)$, $P(B)$, $P(A \text{ AND } B)$, $P(A \text{ OR } B)$, the complement probability $P(A')$, and the two conditional probabilities $P(A \mid B)$ and $P(B \mid A)$. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: sample-spaces-events-and-probability-rules-1
+#| echo: false
+learnr2::question(
+  "Add a chunk to analysis.qmd for Section 3.1's whole-number sample space S = {1, 2, ..., 19}, defining event A as even numbers (is_even) and event B as numbers greater than 13 (gt_13). Summarize P(A), P(B), P(A AND B), P(A OR B), the complement probability P(A'), and the two conditional probabilities P(A | B) and P(B | A). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: sample-spaces-events-and-probability-rules-1-answer
+#| echo: true
+tibble(outcome = 1:19) |>
+  mutate(
+    is_even = outcome %% 2 == 0,
+    gt_13 = outcome > 13
+  ) |>
+  summarize(
+    p_a = mean(is_even),
+    p_b = mean(gt_13),
+    p_a_and_b = mean(is_even & gt_13),
+    p_a_or_b = mean(is_even | gt_13),
+    p_not_a = mean(!is_even),
+    p_a_given_b = sum(is_even & gt_13) / sum(gt_13),
+    p_b_given_a = sum(is_even & gt_13) / sum(is_even)
+  )
+```
+
+###
+
+Conditioning shrinks the denominator to the conditioning event: $P(A \mid B) = 3 / 6 = 0.500$ among the six integers above 13, whereas $P(B \mid A) = 3 / 9 = 0.333$ among the nine even integers, while $P(A) + P(A') = 0.474 + 0.526 = 1$.
+
+### Exercise 2
+
+Section 3.2 emphasizes that *mutually exclusive* ($P(A \text{ AND } B) = 0$) and *independent* ($P(A \text{ AND } B) = P(A)P(B)$) are completely different properties. Replace the code in that chunk so that it builds all 12 outcomes of flipping a fair coin (`"H"` or `"T"`) followed by rolling a fair six-sided die (`1` through `6`), defines event $A$ as heads followed by an even roll and event $B$ as heads followed by a `3`, and summarizes `n_outcomes`, `p_a`, `p_b`, `p_a_and_b`, `prod_ab`, `mutually_exclusive`, and `independent`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: sample-spaces-events-and-probability-rules-2
+#| echo: false
+learnr2::question(
+  "Section 3.2 emphasizes that mutually exclusive (P(A AND B) = 0) and independent (P(A AND B) = P(A)P(B)) are completely different properties. Replace the code in that chunk so that it builds all 12 outcomes of flipping a fair coin (\"H\" or \"T\") followed by rolling a fair six-sided die (1 through 6), defines event A as heads followed by an even roll and event B as heads followed by a 3, and summarizes n_outcomes, p_a, p_b, p_a_and_b, prod_ab, mutually_exclusive, and independent. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: sample-spaces-events-and-probability-rules-2-answer
+#| echo: true
+expand_grid(coin = c("H", "T"), die = 1:6) |>
+  mutate(
+    event_a = coin == "H" & die %% 2 == 0,
+    event_b = coin == "H" & die == 3
+  ) |>
+  summarize(
+    n_outcomes = n(),
+    p_a = mean(event_a),
+    p_b = mean(event_b),
+    p_a_and_b = mean(event_a & event_b),
+    prod_ab = p_a * p_b,
+    mutually_exclusive = p_a_and_b == 0,
+    independent = near(p_a_and_b, prod_ab)
+  )
+```
+
+###
+
+Events $A$ (`3 / 12 = 0.25`) and $B$ (`1 / 12 = 0.0833`) share zero outcomes (`p_a_and_b = 0`), making them mutually exclusive (`TRUE`) and therefore dependent (`FALSE`) because `0` does not equal their product `0.0208`.
+
+### Exercise 3
+
+The *Law of Large Numbers* states that as the number of trials grows, an event's empirical relative frequency approaches its theoretical probability. Replace the code in that chunk so that, with random seed `1`, it simulates `5,000` rolls of a fair six-sided die, tracks the cumulative proportion `emp_prob` of rolling at least `5` (theoretical probability $2 / 6 = 1 / 3$), computes `abs_error` from `1 / 3`, and filters to roll numbers `10`, `50`, `250`, `1,000`, and `5,000`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: sample-spaces-events-and-probability-rules-3
+#| echo: false
+learnr2::question(
+  "The Law of Large Numbers states that as the number of trials grows, an event's empirical relative frequency approaches its theoretical probability. Replace the code in that chunk so that, with random seed 1, it simulates 5,000 rolls of a fair six-sided die, tracks the cumulative proportion emp_prob of rolling at least 5 (theoretical probability 2 / 6 = 1 / 3), computes abs_error from 1 / 3, and filters to roll numbers 10, 50, 250, 1,000, and 5,000. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: sample-spaces-events-and-probability-rules-3-answer
+#| echo: true
+set.seed(1)
+tibble(
+  roll_num = 1:5000,
+  die = sample(1:6, size = 5000, replace = TRUE)
+) |>
+  mutate(
+    at_least_5 = die >= 5,
+    emp_prob = cummean(at_least_5),
+    abs_error = abs(emp_prob - 1 / 3)
+  ) |>
+  filter(roll_num %in% c(10, 50, 250, 1000, 5000))
+```
+
+###
+
+At `10` rolls the observed rate is `0.200` (off by `0.133`), whereas by `1,000` and `5,000` rolls it settles to `0.340`, within `0.00667` of the theoretical probability `0.333`.
+
+### Exercise 4
+
+Compare three examples from Sections 3.2 and 3.3: `"Spanish & German"` ($P(A) = 0.40$, $P(B) = 0.20$, $P(A \text{ AND } B) = 0.08$), `"Women & long hair"` ($P(A) = 0.60$, $P(B) = 0.50$, $P(A \text{ AND } B) = 0.45$), and `"Carlos soccer streaks"` ($P(A) = 0.65$, $P(B) = 0.65$, $P(B \mid A) = 0.90$, so $P(A \text{ AND } B) = 0.585$). Replace the code in that chunk so that it creates this 3-row table and computes `prod_ab`, conditional probability `p_b_given_a`, union probability `p_a_or_b` via the addition rule, `independent`, and `mutually_exclusive`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: sample-spaces-events-and-probability-rules-4
+#| echo: false
+learnr2::question(
+  "Compare three examples from Sections 3.2 and 3.3: \"Spanish & German\" (P(A) = 0.40, P(B) = 0.20, P(A AND B) = 0.08), \"Women & long hair\" (P(A) = 0.60, P(B) = 0.50, P(A AND B) = 0.45), and \"Carlos soccer streaks\" (P(A) = 0.65, P(B) = 0.65, P(B | A) = 0.90, so P(A AND B) = 0.585). Replace the code in that chunk so that it creates this 3-row table and computes prod_ab, conditional probability p_b_given_a, union probability p_a_or_b via the addition rule, independent, and mutually_exclusive. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: sample-spaces-events-and-probability-rules-4-answer
+#| echo: true
+tibble(
+  scenario = c("Spanish & German", "Women & long hair", "Carlos soccer streaks"),
+  p_a = c(0.40, 0.60, 0.65),
+  p_b = c(0.20, 0.50, 0.65),
+  p_a_and_b = c(0.08, 0.45, 0.65 * 0.90)
+) |>
+  mutate(
+    prod_ab = p_a * p_b,
+    p_b_given_a = p_a_and_b / p_a,
+    p_a_or_b = p_a + p_b - p_a_and_b,
+    independent = near(p_a_and_b, prod_ab),
+    mutually_exclusive = p_a_and_b == 0
+  )
+```
+
+###
+
+Only `"Spanish & German"` is independent (`0.08` matches `0.40 * 0.20`), whereas Carlos's streakiness lifts his joint two-goal rate to `0.585` (above the `0.423` independence benchmark) and trims his at-least-one-goal union probability to `0.715` after subtracting the overlap.
+
+### Exercise 5
+
+Examine Section 3.3's breast cancer screening problem, where lifetime risk to age 90 is `p_cancer = 0.143`, the false-negative rate given cancer is `p_neg_given_cancer = 0.02`, and the overall negative-test rate is `p_neg = 0.85`. Replace the code in that chunk so that it computes `p_cancer_and_neg`, `p_cancer_or_neg`, test sensitivity `p_pos_given_cancer`, true-positive joint probability `p_cancer_and_pos`, overall positive rate `p_pos`, and the positive predictive value `ppv_cancer_given_pos`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: sample-spaces-events-and-probability-rules-5
+#| echo: false
+learnr2::question(
+  "Examine Section 3.3's breast cancer screening problem, where lifetime risk to age 90 is p_cancer = 0.143, the false-negative rate given cancer is p_neg_given_cancer = 0.02, and the overall negative-test rate is p_neg = 0.85. Replace the code in that chunk so that it computes p_cancer_and_neg, p_cancer_or_neg, test sensitivity p_pos_given_cancer, true-positive joint probability p_cancer_and_pos, overall positive rate p_pos, and the positive predictive value ppv_cancer_given_pos. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: sample-spaces-events-and-probability-rules-5-answer
+#| echo: true
+tibble(
+  p_cancer = 0.143,
+  p_neg_given_cancer = 0.02,
+  p_neg = 0.85
+) |>
+  mutate(
+    p_cancer_and_neg = p_cancer * p_neg_given_cancer,
+    p_cancer_or_neg = p_cancer + p_neg - p_cancer_and_neg,
+    p_pos_given_cancer = 1 - p_neg_given_cancer,
+    p_cancer_and_pos = p_cancer * p_pos_given_cancer,
+    p_pos = 1 - p_neg,
+    ppv_cancer_given_pos = p_cancer_and_pos / p_pos
+  )
+```
+
+###
+
+Because `p_neg_given_cancer` (`0.02`) differs sharply from `p_neg` (`0.85`), cancer status and test result are strongly dependent: only `0.00286` of women both develop breast cancer and test negative, while `0.140` of `0.150` positive tests are true positives (`ppv_cancer_given_pos = 0.934`).
+
+### Exercise 6
+
+Section 3.3 describes a 150-member community swim team with `75` `"Advanced"` swimmers (`40` practicing four times a week, `35` fewer), `47` `"Intermediate"` swimmers (`30` four times, `17` fewer), and `28` `"Novice"` swimmers (`10` four times, `18` fewer). Replace the code in that chunk so that it constructs this 3-row table and computes `level_total`, `p_level`, `p_four_given_level`, observed joint probability `p_joint_four`, and independence benchmark `p_indep_bench` (each level's share multiplied by the overall four-day practice rate). Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: sample-spaces-events-and-probability-rules-6
+#| echo: false
+learnr2::question(
+  "Section 3.3 describes a 150-member community swim team with 75 \"Advanced\" swimmers (40 practicing four times a week, 35 fewer), 47 \"Intermediate\" swimmers (30 four times, 17 fewer), and 28 \"Novice\" swimmers (10 four times, 18 fewer). Replace the code in that chunk so that it constructs this 3-row table and computes level_total, p_level, p_four_given_level, observed joint probability p_joint_four, and independence benchmark p_indep_bench (each level's share multiplied by the overall four-day practice rate). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: sample-spaces-events-and-probability-rules-6-answer
+#| echo: true
+tibble(
+  level = c("Advanced", "Intermediate", "Novice"),
+  four_times = c(40, 30, 10),
+  fewer_times = c(35, 17, 18)
+) |>
+  mutate(
+    level_total = four_times + fewer_times,
+    p_level = level_total / sum(level_total),
+    p_four_given_level = four_times / level_total,
+    p_joint_four = four_times / sum(level_total),
+    p_indep_bench = p_level * (sum(four_times) / sum(level_total))
+  )
+```
+
+###
+
+Novices make up `0.187` (`28 / 150`) of the roster, and their joint probability of being a novice who practices four times weekly (`0.0667`) falls well below the `0.0996` independence benchmark because only `35.7%` of novices practice four days versus `53.3%` team-wide.
+
+### Exercise 7
+
+A *Venn diagram* partitions $S$ into four mutually exclusive regions: $A \text{ only}$, $A \text{ AND } B$, $B \text{ only}$, and $\text{neither}$. Replace the code in that chunk so that it compares Section 3.5's two Venn studies—`"College club & part-time"` ($P(A) = 0.40$, $P(B) = 0.50$, `both = 0.05`) and `"Type O & Rh- blood"` among African Americans ($P(A) = 0.51$, $P(B) = 0.075$, `both = 0.04`)—computing `only_a`, `only_b`, union `p_a_or_b`, `neither`, and `p_a_given_b`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: sample-spaces-events-and-probability-rules-7
+#| echo: false
+learnr2::question(
+  "A Venn diagram partitions S into four mutually exclusive regions: A only, A AND B, B only, and neither. Replace the code in that chunk so that it compares Section 3.5's two Venn studies—\"College club & part-time\" (P(A) = 0.40, P(B) = 0.50, both = 0.05) and \"Type O & Rh- blood\" among African Americans (P(A) = 0.51, P(B) = 0.075, both = 0.04)—computing only_a, only_b, union p_a_or_b, neither, and p_a_given_b. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: sample-spaces-events-and-probability-rules-7-answer
+#| echo: true
+tibble(
+  study = c("College club & part-time", "Type O & Rh- blood"),
+  p_a = c(0.40, 0.51),
+  p_b = c(0.50, 0.075),
+  both = c(0.05, 0.04)
+) |>
+  mutate(
+    only_a = p_a - both,
+    only_b = p_b - both,
+    p_a_or_b = p_a + p_b - both,
+    neither = 1 - p_a_or_b,
+    p_a_given_b = both / p_b
+  )
+```
+
+###
+
+In the college study, `85.0%` of students either belong to a club or work part time (`15.0%` do neither), but only `10.0%` of part-time workers join a club (`0.05 / 0.50`), whereas `54.5%` of African Americans carry Type O or Rh-negative blood and `45.5%` carry neither.
+
+### Exercise 8
+
+Sections 3.1 and 3.5 report an experiment where spinning a Belgian one-Euro coin `250` times produced `140` heads ($\widehat{p} = 0.56$) and `110` tails (`0.44`). Replace the code in that chunk so that it expands all four two-spin sequences (`"H"` or `"T"` on each spin) under `"Fair coin (p = 0.50)"` and `"Spun Euro (p = 0.56)"`, then summarizes `p_two_heads`, `p_one_head`, and `p_at_least_one` by `model`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: sample-spaces-events-and-probability-rules-8
+#| echo: false
+learnr2::question(
+  "Sections 3.1 and 3.5 report an experiment where spinning a Belgian one-Euro coin 250 times produced 140 heads (p-hat = 0.56) and 110 tails (0.44). Replace the code in that chunk so that it expands all four two-spin sequences (\"H\" or \"T\" on each spin) under \"Fair coin (p = 0.50)\" and \"Spun Euro (p = 0.56)\", then summarizes p_two_heads, p_one_head, and p_at_least_one by model. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: sample-spaces-events-and-probability-rules-8-answer
+#| echo: true
+expand_grid(
+  model = c("Fair coin (p = 0.50)", "Spun Euro (p = 0.56)"),
+  spin_1 = c("H", "T"),
+  spin_2 = c("H", "T")
+) |>
+  mutate(
+    p_head = if_else(str_detect(model, "0.56"), 140 / 250, 0.50),
+    prob = if_else(spin_1 == "H", p_head, 1 - p_head) *
+      if_else(spin_2 == "H", p_head, 1 - p_head),
+    heads = (spin_1 == "H") + (spin_2 == "H")
+  ) |>
+  summarize(
+    p_two_heads = sum(prob[heads == 2]),
+    p_one_head = sum(prob[heads == 1]),
+    p_at_least_one = sum(prob[heads >= 1]),
+    .by = model
+  )
+```
+
+###
+
+A `0.56` single-spin bias raises the chance of two consecutive heads from `0.250` to `0.314` and the chance of at least one head from `0.750` to `0.806`, while nudging the probability of exactly one head slightly down from `0.500` to `0.493`.
+
+### Exercise 9
+
+Visualize the Law of Large Numbers from Exercise 3. Replace the code in that chunk so that, with random seed `1`, it simulates `5,000` rolls of a fair six-sided die and plots a line chart of the cumulative proportion of rolls at least `5` across roll numbers `1` to `5,000`, with a dashed horizontal reference line at `1 / 3` and percentage labels on the vertical axis. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: sample-spaces-events-and-probability-rules-9
+#| echo: false
+learnr2::question(
+  "Visualize the Law of Large Numbers from Exercise 3. Replace the code in that chunk so that, with random seed 1, it simulates 5,000 rolls of a fair six-sided die and plots a line chart of the cumulative proportion of rolls at least 5 across roll numbers 1 to 5,000, with a dashed horizontal reference line at 1 / 3 and percentage labels on the vertical axis. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: sample-spaces-events-and-probability-rules-9-answer
+#| echo: true
+#| fig-alt: "Line chart of the cumulative percentage of rolls showing 5 or 6 across 5,000 simulated fair die rolls, overlaid on a dashed horizontal line at 33.3%. Early swings below 20% and above 40% dampen steadily until the trajectory hugs 34.0% from roll 1,000 through roll 5,000."
+set.seed(1)
+tibble(
+  roll_num = 1:5000,
+  die = sample(1:6, size = 5000, replace = TRUE)
+) |>
+  mutate(emp_prob = cummean(die >= 5)) |>
+  ggplot(aes(x = roll_num, y = emp_prob)) +
+  geom_hline(yintercept = 1 / 3, linetype = "dashed", color = "firebrick") +
+  geom_line(color = "steelblue4", linewidth = 0.6) +
+  scale_x_continuous(labels = label_comma()) +
+  scale_y_continuous(labels = label_percent()) +
+  theme_minimal() +
+  labs(
+    title = "Cumulative Relative Frequency of Rolling At Least Five",
+    subtitle = "Empirical proportion converges toward the theoretical 33.3% probability over 5,000 rolls",
+    x = "Number of Die Rolls",
+    y = "Cumulative Proportion (Roll >= 5)",
+    caption = "Source: Simulated fair six-sided die (5,000 trials, seed = 1), OpenStax Chapter 3"
+  )
+```
+
+###
+
+Large early swings in the first 100 rolls compress steadily as the denominator grows, illustrating that the Law of Large Numbers operates through dilution over many trials rather than compensating streaks.
+
+### Exercise 10
+
+Explore the four disjoint Venn regions from Exercise 7 visually. Replace the code in that chunk so that it reshapes `only_a`, `both`, `only_b`, and `neither` for `"College club & part-time"` and `"Type O & Rh- blood"` into long form and plots a horizontal 100% stacked bar chart of the four regions with percentage labels on the horizontal axis. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: sample-spaces-events-and-probability-rules-10
+#| echo: false
+learnr2::question(
+  "Explore the four disjoint Venn regions from Exercise 7 visually. Replace the code in that chunk so that it reshapes only_a, both, only_b, and neither for \"College club & part-time\" and \"Type O & Rh- blood\" into long form and plots a horizontal 100% stacked bar chart of the four regions with percentage labels on the horizontal axis. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: sample-spaces-events-and-probability-rules-10-answer
+#| echo: true
+#| fig-alt: "Horizontal stacked bar chart partitioning 100% of the sample space into Only A, Both A and B, Only B, and Neither for two OpenStax Venn diagram studies. College club and part-time work splits into 35% Only A, 5% Both, 45% Only B, and 15% Neither, whereas Type O and Rh-negative blood splits into 47% Only A, 4% Both, 3.5% Only B, and 45.5% Neither."
+tibble(
+  study = c("College club & part-time", "Type O & Rh- blood"),
+  `Only A` = c(0.35, 0.47),
+  `Both A and B` = c(0.05, 0.04),
+  `Only B` = c(0.45, 0.035),
+  Neither = c(0.15, 0.455)
+) |>
+  pivot_longer(-study, names_to = "region", values_to = "prob") |>
+  mutate(region = factor(region, levels = c("Only A", "Both A and B", "Only B", "Neither"))) |>
+  ggplot(aes(x = prob, y = study, fill = region)) +
+  geom_col(width = 0.55) +
+  scale_x_continuous(labels = label_percent()) +
+  theme_minimal() +
+  labs(
+    title = "Sample-Space Partitions Across Two Venn Diagram Studies",
+    subtitle = "Four mutually exclusive Venn regions sum to 100% of the sample space in every experiment",
+    x = "Share of Sample Space",
+    y = NULL,
+    fill = "Venn Region",
+    caption = "Source: OpenStax Introductory Statistics (2nd ed.), Section 3.5"
+  )
+```
+
+###
+
+Decomposing $S$ into four mutually exclusive slices shows visually why adding $P(A)$ and $P(B)$ double-counts the `"Both A and B"` slice (`5.0%` and `4.0%`), requiring the addition rule to subtract $P(A \text{ AND } B)$ once.
+
+### Exercise 11
+
+Build a polished publication-quality plot comparing observed joint probability $P(A \text{ AND } B)$ against the independence benchmark $P(A)P(B)$ across four Chapter 3 scenarios: `"College club & part-time"` (`0.05` vs `0.20`), `"Spanish & German"` (`0.08` vs `0.08`), `"Women & long hair"` (`0.45` vs `0.30`), and `"Carlos soccer streaks"` (`0.585` vs `0.4225`). Replace the code in that chunk so that it creates a horizontal dodged bar chart ordered by observed $P(A \text{ AND } B)$, with percentage tick labels, a clear legend, title, subtitle stating the main takeaway, and source caption. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: sample-spaces-events-and-probability-rules-11
+#| echo: false
+learnr2::question(
+  "Build a polished publication-quality plot comparing observed joint probability P(A AND B) against the independence benchmark P(A)P(B) across four Chapter 3 scenarios: \"College club & part-time\" (0.05 vs 0.20), \"Spanish & German\" (0.08 vs 0.08), \"Women & long hair\" (0.45 vs 0.30), and \"Carlos soccer streaks\" (0.585 vs 0.4225). Replace the code in that chunk so that it creates a horizontal dodged bar chart ordered by observed P(A AND B), with percentage tick labels, a clear legend, title, subtitle stating the main takeaway, and source caption. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: sample-spaces-events-and-probability-rules-11-answer
+#| echo: true
+#| fig-alt: "Horizontal dodged bar chart comparing Observed P(A and B) against Independence Benchmark P(A)P(B) across four OpenStax Chapter 3 examples. Spanish and German bars align identically at 8.0%, College club and part-time falls below independence (5.0% vs 20.0%), and Women with long hair (45.0% vs 30.0%) and Carlos soccer streaks (58.5% vs 42.3%) exceed independence."
+tibble(
+  scenario = c(
+    "College club & part-time",
+    "Spanish & German",
+    "Women & long hair",
+    "Carlos soccer streaks"
+  ),
+  `Observed P(A and B)` = c(0.05, 0.08, 0.45, 0.585),
+  `Independence P(A)P(B)` = c(0.40 * 0.50, 0.40 * 0.20, 0.60 * 0.50, 0.65 * 0.65)
+) |>
+  mutate(scenario = fct_reorder(scenario, `Observed P(A and B)`)) |>
+  pivot_longer(-scenario, names_to = "quantity", values_to = "probability") |>
+  ggplot(aes(x = probability, y = scenario, fill = quantity)) +
+  geom_col(position = position_dodge(width = 0.72), width = 0.65) +
+  scale_x_continuous(labels = label_percent()) +
+  theme_minimal() +
+  labs(
+    title = "Observed Joint Probabilities vs. Independence Benchmarks",
+    subtitle = "Positive dependence lifts joint probability above P(A)P(B), whereas negative dependence pulls it below",
+    x = "Joint Probability",
+    y = NULL,
+    fill = NULL,
+    caption = "Source: OpenStax Introductory Statistics (2nd ed.), Sections 3.2–3.5"
+  )
+```
+
+###
+
+Comparing $P(A \text{ AND } B)$ directly with $P(A)P(B)$ diagnoses both the existence and the direction of dependence: part-time work crowds out campus clubs (`5.0%` vs `20.0%`), whereas goal-scoring momentum boosts consecutive makes (`58.5%` vs `42.3%`).
+
+### Exercise 12
+
+Commit `analysis.qmd` with the message below, and push.
+
+```default
+Analyze sample spaces, independence, and probability rules
+```
+
+In the bash Terminal, run `git log --oneline -3`. CP/CR.
+
+```{r}
+#| label: sample-spaces-events-and-probability-rules-12
+#| echo: false
+learnr2::question(
+  "Commit analysis.qmd with the message below, and push. Analyze sample spaces, independence, and probability rules In the bash Terminal, run git log --oneline -3. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+8a41b2c (HEAD -> main, origin/main) Analyze sample spaces, independence, and probability rules
+18c4d90 Initial commit
+```
+
+###
+
+When an experiment tracks two multi-category variables or sequential stages without replacement, organizing counts and branch probabilities into *contingency tables* and *tree diagrams* keeps every marginal and conditional denominator explicit.
+
+## Contingency tables and tree diagrams
+
+A *contingency table* cross-tabulates two variables so marginal probabilities come from row or column totals and conditional probabilities divide an interior cell by its conditioning row or column total. A *tree diagram* multiplies sequential conditional probabilities along branches—making the contrast between sampling *with replacement* and *without replacement* transparent.
+
+### Exercise 1
+
+Start a new chunk in `analysis.qmd` for Section 3.4's study of `755` drivers cross-classified by cell-phone use while driving (`"Uses cell"` vs `"No cell"`) and speeding violations in the past year (`"Violation"` vs `"No violation"`), with cell counts `25`, `280`, `45`, and `405`. Summarize `total`, `p_cell`, `p_no_viol`, `p_cell_and_no_viol`, `p_cell_or_no_viol`, `p_cell_given_viol`, and `p_no_viol_given_no_cell`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: contingency-tables-and-tree-diagrams-1
+#| echo: false
+learnr2::question(
+  "Start a new chunk in analysis.qmd for Section 3.4's study of 755 drivers cross-classified by cell-phone use while driving (\"Uses cell\" vs \"No cell\") and speeding violations in the past year (\"Violation\" vs \"No violation\"), with cell counts 25, 280, 45, and 405. Summarize total, p_cell, p_no_viol, p_cell_and_no_viol, p_cell_or_no_viol, p_cell_given_viol, and p_no_viol_given_no_cell. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: contingency-tables-and-tree-diagrams-1-answer
+#| echo: true
+tibble(
+  cell_phone = c("Uses cell", "Uses cell", "No cell", "No cell"),
+  violation = c("Violation", "No violation", "Violation", "No violation"),
+  drivers = c(25, 280, 45, 405)
+) |>
+  summarize(
+    total = sum(drivers),
+    p_cell = sum(drivers[cell_phone == "Uses cell"]) / total,
+    p_no_viol = sum(drivers[violation == "No violation"]) / total,
+    p_cell_and_no_viol = sum(drivers[cell_phone == "Uses cell" & violation == "No violation"]) / total,
+    p_cell_or_no_viol = p_cell + p_no_viol - p_cell_and_no_viol,
+    p_cell_given_viol = sum(drivers[cell_phone == "Uses cell" & violation == "Violation"]) /
+      sum(drivers[violation == "Violation"]),
+    p_no_viol_given_no_cell = sum(drivers[cell_phone == "No cell" & violation == "No violation"]) /
+      sum(drivers[cell_phone == "No cell"])
+  )
+```
+
+###
+
+Marginal and joint probabilities divide by all `755` drivers (`p_cell = 0.404`, `p_cell_or_no_viol = 0.940`), whereas `p_cell_given_viol` restricts the sample space to the `70` ticketed drivers (`25 / 70 = 0.357`) and `p_no_viol_given_no_cell` restricts to the `450` non-users (`405 / 450 = 0.900`).
+
+### Exercise 2
+
+Turn to Section 3.4's sample of `100` hikers classified by `sex` (`"Women"` vs `"Men"`) and preferred `area` (`"Coastline"`, `"Lakes and streams"`, `"Mountain peaks"`), with counts `18, 16, 11` for women (`45` total) and `16, 25, 14` for men (`55` total). Replace the code in that chunk so that it summarizes `total`, `p_woman_and_coast`, the independence product `prod_woman_coast`, `p_man_given_lakes`, and `p_woman_or_peaks`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: contingency-tables-and-tree-diagrams-2
+#| echo: false
+learnr2::question(
+  "Turn to Section 3.4's sample of 100 hikers classified by sex (\"Women\" vs \"Men\") and preferred area (\"Coastline\", \"Lakes and streams\", \"Mountain peaks\"), with counts 18, 16, 11 for women (45 total) and 16, 25, 14 for men (55 total). Replace the code in that chunk so that it summarizes total, p_woman_and_coast, the independence product prod_woman_coast, p_man_given_lakes, and p_woman_or_peaks. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: contingency-tables-and-tree-diagrams-2-answer
+#| echo: true
+tibble(
+  sex = rep(c("Women", "Men"), each = 3),
+  area = rep(c("Coastline", "Lakes and streams", "Mountain peaks"), times = 2),
+  n = c(18, 16, 11, 16, 25, 14)
+) |>
+  summarize(
+    total = sum(n),
+    p_woman_and_coast = sum(n[sex == "Women" & area == "Coastline"]) / total,
+    prod_woman_coast = (sum(n[sex == "Women"]) / total) * (sum(n[area == "Coastline"]) / total),
+    p_man_given_lakes = sum(n[sex == "Men" & area == "Lakes and streams"]) /
+      sum(n[area == "Lakes and streams"]),
+    p_woman_or_peaks = sum(n[sex == "Women" | area == "Mountain peaks"]) / total
+  )
+```
+
+###
+
+Being a woman and preferring the coastline are dependent in this sample (`0.180` observed versus `0.45 * 0.34 = 0.153` under independence), `61.0%` (`25 / 41`) of lake-and-stream hikers are men, and `59.0%` (`45 + 25 - 11` of `100`) are women or mountain-peak hikers.
+
+### Exercise 3
+
+Section 3.4 features a *New England Journal of Medicine* study of `100,450` smokers in California and Hawaii across five ethnic groups (`"Black"`, `"Native Hawaiian"`, `"Hispanic/Latino"`, `"Japanese"`, `"White"`) and four daily cigarette levels: `"1-10"` (`9886, 2745, 12831, 8378, 7650`), `"11-20"` (`6514, 3062, 4932, 10680, 9877`), `"21-30"` (`1671, 1419, 1406, 4715, 6062`), and `"31+"` (`759, 788, 800, 2305, 3970`). Replace the code in that chunk so that it constructs this 20-row table and computes each daily smoking `level`'s marginal count `smokers`, study `total`, and marginal proportion `prop`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: contingency-tables-and-tree-diagrams-3
+#| echo: false
+learnr2::question(
+  "Section 3.4 features a New England Journal of Medicine study of 100,450 smokers in California and Hawaii across five ethnic groups (\"Black\", \"Native Hawaiian\", \"Hispanic/Latino\", \"Japanese\", \"White\") and four daily cigarette levels: \"1-10\" (9886, 2745, 12831, 8378, 7650), \"11-20\" (6514, 3062, 4932, 10680, 9877), \"21-30\" (1671, 1419, 1406, 4715, 6062), and \"31+\" (759, 788, 800, 2305, 3970). Replace the code in that chunk so that it constructs this 20-row table and computes each daily smoking level's marginal count smokers, study total, and marginal proportion prop. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: contingency-tables-and-tree-diagrams-3-answer
+#| echo: true
+expand_grid(
+  level = factor(c("1-10", "11-20", "21-30", "31+"), levels = c("1-10", "11-20", "21-30", "31+")),
+  ethnicity = c("Black", "Native Hawaiian", "Hispanic/Latino", "Japanese", "White")
+) |>
+  mutate(
+    smokers = c(
+      9886, 2745, 12831, 8378, 7650,
+      6514, 3062, 4932, 10680, 9877,
+      1671, 1419, 1406, 4715, 6062,
+      759, 788, 800, 2305, 3970
+    )
+  ) |>
+  summarize(smokers = sum(smokers), .by = level) |>
+  mutate(total = sum(smokers), prop = smokers / total)
+```
+
+###
+
+Across all `100,450` smokers, `41.3%` (`41,490`) smoke `1–10` cigarettes daily and `34.9%` (`35,065`) smoke `11–20`, while `15.2%` (`15,273`) smoke `21–30` and `8.58%` (`8,622`) smoke `31+` per day.
+
+### Exercise 4
+
+Test whether daily smoking intensity and ethnicity are independent in that `100,450`-smoker study. Replace the code in that chunk so that it summarizes each `ethnicity`'s `group_total`, count in `"21-30"` (`smokers_21_30`), and count smoking `21` or more cigarettes per day (`heavy_21_plus`), then computes marginal share `p_ethnicity`, conditional share `p_eth_given_21_30`, and within-group heavy-smoking rate `p_heavy_given_eth`, sorted in descending order of `p_heavy_given_eth`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: contingency-tables-and-tree-diagrams-4
+#| echo: false
+learnr2::question(
+  "Test whether daily smoking intensity and ethnicity are independent in that 100,450-smoker study. Replace the code in that chunk so that it summarizes each ethnicity's group_total, count in \"21-30\" (smokers_21_30), and count smoking 21 or more cigarettes per day (heavy_21_plus), then computes marginal share p_ethnicity, conditional share p_eth_given_21_30, and within-group heavy-smoking rate p_heavy_given_eth, sorted in descending order of p_heavy_given_eth. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: contingency-tables-and-tree-diagrams-4-answer
+#| echo: true
+expand_grid(
+  level = factor(c("1-10", "11-20", "21-30", "31+"), levels = c("1-10", "11-20", "21-30", "31+")),
+  ethnicity = c("Black", "Native Hawaiian", "Hispanic/Latino", "Japanese", "White")
+) |>
+  mutate(
+    smokers = c(
+      9886, 2745, 12831, 8378, 7650,
+      6514, 3062, 4932, 10680, 9877,
+      1671, 1419, 1406, 4715, 6062,
+      759, 788, 800, 2305, 3970
+    )
+  ) |>
+  summarize(
+    group_total = sum(smokers),
+    smokers_21_30 = sum(smokers[level == "21-30"]),
+    heavy_21_plus = sum(smokers[level %in% c("21-30", "31+")]),
+    .by = ethnicity
+  ) |>
+  mutate(
+    p_ethnicity = group_total / sum(group_total),
+    p_eth_given_21_30 = smokers_21_30 / sum(smokers_21_30),
+    p_heavy_given_eth = heavy_21_plus / group_total
+  ) |>
+  arrange(desc(p_heavy_given_eth))
+```
+
+###
+
+Ethnicity and smoking level are strongly dependent: Japanese participants represent `26.0%` of the cohort but `30.9%` (`4,715 / 15,273`) of `21–30` smokers, and `21+` daily smoking ranges more than threefold from `36.4%` among White smokers down to `12.9%` among Black and `11.0%` among Hispanic/Latino smokers.
+
+### Exercise 5
+
+Sections 3.3 and 3.4 examine `12,351` career hits by four Hall of Fame baseball players: `"Babe Ruth"` (`1517` singles, `506` doubles, `136` triples, `714` home runs), `"Jackie Robinson"` (`1054, 273, 54, 137`), `"Ty Cobb"` (`3053, 724, 295, 117`), and `"Hank Aaron"` (`2294, 624, 98, 755`). Replace the code in that chunk so that it builds this 4-row table and computes `total_hits`, marginal share `p_player`, `p_player_given_double`, and `p_player_given_hr`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: contingency-tables-and-tree-diagrams-5
+#| echo: false
+learnr2::question(
+  "Sections 3.3 and 3.4 examine 12,351 career hits by four Hall of Fame baseball players: \"Babe Ruth\" (1517 singles, 506 doubles, 136 triples, 714 home runs), \"Jackie Robinson\" (1054, 273, 54, 137), \"Ty Cobb\" (3053, 724, 295, 117), and \"Hank Aaron\" (2294, 624, 98, 755). Replace the code in that chunk so that it builds this 4-row table and computes total_hits, marginal share p_player, p_player_given_double, and p_player_given_hr. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: contingency-tables-and-tree-diagrams-5-answer
+#| echo: true
+tibble(
+  player = c("Babe Ruth", "Jackie Robinson", "Ty Cobb", "Hank Aaron"),
+  single = c(1517, 1054, 3053, 2294),
+  double = c(506, 273, 724, 624),
+  triple = c(136, 54, 295, 98),
+  home_run = c(714, 137, 117, 755)
+) |>
+  mutate(
+    total_hits = single + double + triple + home_run,
+    p_player = total_hits / sum(total_hits),
+    p_player_given_double = double / sum(double),
+    p_player_given_hr = home_run / sum(home_run)
+  )
+```
+
+###
+
+Hank Aaron accounts for `30.5%` (`3,771 / 12,351`) of all hits versus `29.3%` (`624 / 2,127`) of doubles—confirming mild dependence—while Ty Cobb owns `33.9%` of all hits yet only `6.79%` (`117 / 1,723`) of the group's home runs.
+
+### Exercise 6
+
+Section 3.5 constructs two tree diagrams for drawing two marbles from an urn holding `3` red (`"R"`) and `8` blue (`"B"`) marbles: once *with replacement* and once *without replacement*. Replace the code in that chunk so that it expands all four two-draw paths (`RR`, `RB`, `BR`, `BB`) under `"With replacement"` and `"Without replacement"`, multiplies first-draw probability `p_1` by second-draw conditional probability `p_2_given_1`, and summarizes `p_rr`, `p_one_each` (`RB` or `BR`), `p_bb`, and `p_r2_given_b1` by `scheme`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: contingency-tables-and-tree-diagrams-6
+#| echo: false
+learnr2::question(
+  "Section 3.5 constructs two tree diagrams for drawing two marbles from an urn holding 3 red (\"R\") and 8 blue (\"B\") marbles: once with replacement and once without replacement. Replace the code in that chunk so that it expands all four two-draw paths (RR, RB, BR, BB) under \"With replacement\" and \"Without replacement\", multiplies first-draw probability p_1 by second-draw conditional probability p_2_given_1, and summarizes p_rr, p_one_each (RB or BR), p_bb, and p_r2_given_b1 by scheme. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: contingency-tables-and-tree-diagrams-6-answer
+#| echo: true
+expand_grid(
+  scheme = c("With replacement", "Without replacement"),
+  draw_1 = c("R", "B"),
+  draw_2 = c("R", "B")
+) |>
+  mutate(
+    p_1 = if_else(draw_1 == "R", 3 / 11, 8 / 11),
+    p_2_given_1 = case_when(
+      scheme == "With replacement" & draw_2 == "R" ~ 3 / 11,
+      scheme == "With replacement" & draw_2 == "B" ~ 8 / 11,
+      draw_1 == "R" & draw_2 == "R" ~ 2 / 10,
+      draw_1 == "R" & draw_2 == "B" ~ 8 / 10,
+      draw_1 == "B" & draw_2 == "R" ~ 3 / 10,
+      draw_1 == "B" & draw_2 == "B" ~ 7 / 10
+    ),
+    path = paste0(draw_1, draw_2),
+    p_path = p_1 * p_2_given_1
+  ) |>
+  summarize(
+    p_rr = sum(p_path[path == "RR"]),
+    p_one_each = sum(p_path[path %in% c("RB", "BR")]),
+    p_bb = sum(p_path[path == "BB"]),
+    p_r2_given_b1 = p_2_given_1[path == "BR"],
+    .by = scheme
+  )
+```
+
+###
+
+Removing the first marble shifts `p_rr` down from `9 / 121 = 0.0744` to `6 / 110 = 0.0545` and `p_bb` down from `0.529` to `0.509`, while boosting mixed-color pairs (`RB` or `BR`) from `48 / 121 = 0.397` to `48 / 110 = 0.436`.
+
+### Exercise 7
+
+In Section 3.4's Muddy Mouse puzzle, Muddy chooses `"Door 1"`, `"Door 2"`, or `"Door 3"` equally (`1 / 3` each), and Alissa the cat catches him with conditional probabilities `1 / 5`, `1 / 4`, and `1 / 2`. Replace the code in that chunk so that it computes `p_door_and_caught`, `p_door_and_escaped`, total escape probability `p_total_escaped`, and each door's posterior probability given capture `p_door_given_caught`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: contingency-tables-and-tree-diagrams-7
+#| echo: false
+learnr2::question(
+  "In Section 3.4's Muddy Mouse puzzle, Muddy chooses \"Door 1\", \"Door 2\", or \"Door 3\" equally (1 / 3 each), and Alissa the cat catches him with conditional probabilities 1 / 5, 1 / 4, and 1 / 2. Replace the code in that chunk so that it computes p_door_and_caught, p_door_and_escaped, total escape probability p_total_escaped, and each door's posterior probability given capture p_door_given_caught. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: contingency-tables-and-tree-diagrams-7-answer
+#| echo: true
+tibble(
+  door = c("Door 1", "Door 2", "Door 3"),
+  p_door = 1 / 3,
+  p_caught_given_door = c(1 / 5, 1 / 4, 1 / 2)
+) |>
+  mutate(
+    p_door_and_caught = p_door * p_caught_given_door,
+    p_door_and_escaped = p_door * (1 - p_caught_given_door),
+    p_total_escaped = sum(p_door_and_escaped),
+    p_door_given_caught = p_door_and_caught / sum(p_door_and_caught)
+  )
+```
+
+###
+
+Muddy escapes `41 / 60 = 0.683` of the time overall, and when Alissa catches him (`19 / 60`), Door 3 accounts for `0.526` (`10 / 19`) of captures while Door 1 or Door 2 together account for `0.211 + 0.263 = 0.474` (`9 / 19`).
+
+### Exercise 8
+
+Section 3.5 converts a two-stage tree of licensed U.S. drivers (`48.60%` `"Women"` with age shares `0.0503`, `0.8136`, `0.1361` across `"19 and under"`, `"20-64"`, `"65 and over"`, and `51.40%` `"Men"` with age shares `0.0504`, `0.8143`, `0.1353`) into a contingency table. Replace the code in that chunk so that it computes `p_joint`, expected count `per_10000` out of `10,000` drivers, marginal age share `p_age_marginal`, and reverse conditional probability `p_gender_given_age` within each `age_group`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: contingency-tables-and-tree-diagrams-8
+#| echo: false
+learnr2::question(
+  "Section 3.5 converts a two-stage tree of licensed U.S. drivers (48.60% \"Women\" with age shares 0.0503, 0.8136, 0.1361 across \"19 and under\", \"20-64\", \"65 and over\", and 51.40% \"Men\" with age shares 0.0504, 0.8143, 0.1353) into a contingency table. Replace the code in that chunk so that it computes p_joint, expected count per_10000 out of 10,000 drivers, marginal age share p_age_marginal, and reverse conditional probability p_gender_given_age within each age_group. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: contingency-tables-and-tree-diagrams-8-answer
+#| echo: true
+expand_grid(
+  gender = c("Women", "Men"),
+  age_group = c("19 and under", "20-64", "65 and over")
+) |>
+  mutate(
+    p_gender = if_else(gender == "Women", 0.4860, 0.5140),
+    p_age_given_gender = c(0.0503, 0.8136, 0.1361, 0.0504, 0.8143, 0.1353),
+    p_joint = p_gender * p_age_given_gender,
+    per_10000 = round(10000 * p_joint, 1)
+  ) |>
+  mutate(
+    p_age_marginal = sum(p_joint),
+    p_gender_given_age = p_joint / p_age_marginal,
+    .by = age_group
+  )
+```
+
+###
+
+Notice the difference between conditional and joint statements: `13.61%` of women drivers are 65 or older, whereas `6.61%` (`661` per `10,000`) of all drivers are women aged 65 or older, and among `20–64` drivers (`81.4%` of the pool), `48.6%` are women.
+
+### Exercise 9
+
+Chapter 3's lab draws two candies from a cup of `40` mixed M&Ms—here `8` yellow (`"Y"`), `7` green (`"G"`), `9` blue (`"BL"`), `6` brown (`"B"`), `5` orange (`"O"`), and `5` red (`"R"`)—both with and without replacement. Replace the code in that chunk so that, with random seed `1`, it compares `"Theoretical"`, `"24 draws"`, and `"5,000 draws"` estimates of `p_two_reds`, `p_no_yellows`, and same-color `p_doubles` across `"With replacement"` and `"Without replacement"`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: contingency-tables-and-tree-diagrams-9
+#| echo: false
+learnr2::question(
+  "Chapter 3's lab draws two candies from a cup of 40 mixed M&Ms—here 8 yellow (\"Y\"), 7 green (\"G\"), 9 blue (\"BL\"), 6 brown (\"B\"), 5 orange (\"O\"), and 5 red (\"R\")—both with and without replacement. Replace the code in that chunk so that, with random seed 1, it compares \"Theoretical\", \"24 draws\", and \"5,000 draws\" estimates of p_two_reds, p_no_yellows, and same-color p_doubles across \"With replacement\" and \"Without replacement\". Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: contingency-tables-and-tree-diagrams-9-answer
+#| echo: true
+set.seed(1)
+bag <- rep(c("Y", "G", "BL", "B", "O", "R"), times = c(8, 7, 9, 6, 5, 5))
+counts <- c(Y = 8, G = 7, BL = 9, B = 6, O = 5, R = 5)
+sim_mm <- function(reps, replace_flag) {
+  draws <- replicate(reps, sample(bag, size = 2, replace = replace_flag))
+  tibble(
+    p_two_reds = mean(draws[1, ] == "R" & draws[2, ] == "R"),
+    p_no_yellows = mean(draws[1, ] != "Y" & draws[2, ] != "Y"),
+    p_doubles = mean(draws[1, ] == draws[2, ])
+  )
+}
+
+bind_rows(
+  tibble(
+    scheme = "With replacement", method = "Theoretical",
+    p_two_reds = (5 / 40)^2, p_no_yellows = (32 / 40)^2,
+    p_doubles = sum((counts / 40)^2)
+  ),
+  sim_mm(24, TRUE) |> mutate(scheme = "With replacement", method = "24 draws", .before = 1),
+  sim_mm(5000, TRUE) |> mutate(scheme = "With replacement", method = "5,000 draws", .before = 1),
+  tibble(
+    scheme = "Without replacement", method = "Theoretical",
+    p_two_reds = (5 / 40) * (4 / 39), p_no_yellows = (32 / 40) * (31 / 39),
+    p_doubles = sum((counts / 40) * ((counts - 1) / 39))
+  ),
+  sim_mm(24, FALSE) |> mutate(scheme = "Without replacement", method = "24 draws", .before = 1),
+  sim_mm(5000, FALSE) |> mutate(scheme = "Without replacement", method = "5,000 draws", .before = 1)
+)
+```
+
+###
+
+In just `24` classroom draws, rare events like two reds (`0.0156` with replacement, `0.0128` without) never appeared (`0`) and `p_no_yellows` without replacement jumped to `0.792`, whereas `5,000` simulated draws nail `p_doubles` within `0.002` of both exact benchmarks (`0.175` with replacement vs `0.154` without).
+
+### Exercise 10
+
+Visualize the conditional smoking distributions from the *New England Journal of Medicine* contingency table (`100,450` smokers). Replace the code in that chunk so that it plots a horizontal 100% stacked bar chart of daily cigarette levels (`"1-10"`, `"11-20"`, `"21-30"`, `"31+"`) within each ethnic group, ordered by the `"1-10"` light-smoking share and formatted with percentage axis labels. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: contingency-tables-and-tree-diagrams-10
+#| echo: false
+learnr2::question(
+  "Visualize the conditional smoking distributions from the New England Journal of Medicine contingency table (100,450 smokers). Replace the code in that chunk so that it plots a horizontal 100% stacked bar chart of daily cigarette levels (\"1-10\", \"11-20\", \"21-30\", \"31+\") within each ethnic group, ordered by the \"1-10\" light-smoking share and formatted with percentage axis labels. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: contingency-tables-and-tree-diagrams-10-answer
+#| echo: true
+#| fig-alt: "Horizontal 100% stacked bar chart of daily smoking intensity (1-10, 11-20, 21-30, and 31+ cigarettes per day) across five ethnic groups among 100,450 California and Hawaii smokers. Light smoking (1-10 per day) accounts for 64.3% of Hispanic/Latino and 52.5% of Black smokers, compared with 27.8% of White smokers, whose 21+ heavy-smoking share reaches 36.4%."
+expand_grid(
+  level = factor(c("1-10", "11-20", "21-30", "31+"), levels = c("1-10", "11-20", "21-30", "31+")),
+  ethnicity = c("Black", "Native Hawaiian", "Hispanic/Latino", "Japanese", "White")
+) |>
+  mutate(
+    smokers = c(
+      9886, 2745, 12831, 8378, 7650,
+      6514, 3062, 4932, 10680, 9877,
+      1671, 1419, 1406, 4715, 6062,
+      759, 788, 800, 2305, 3970
+    )
+  ) |>
+  mutate(
+    cond_prop = smokers / sum(smokers),
+    light_share = cond_prop[level == "1-10"],
+    .by = ethnicity
+  ) |>
+  mutate(ethnicity = fct_reorder(ethnicity, light_share)) |>
+  ggplot(aes(x = cond_prop, y = ethnicity, fill = level)) +
+  geom_col(width = 0.62) +
+  scale_x_continuous(labels = label_percent()) +
+  theme_minimal() +
+  labs(
+    title = "Daily Cigarette Consumption by Ethnicity Among Smokers",
+    subtitle = "Conditional distributions shift markedly across groups, refuting independence (n = 100,450)",
+    x = "Conditional Proportion Within Ethnic Group",
+    y = NULL,
+    fill = "Cigarettes / Day",
+    caption = "Source: Haiman et al., New England Journal of Medicine, via OpenStax Section 3.4"
+  )
+```
+
+###
+
+If smoking intensity and ethnicity were independent, all five horizontal bars would show identical segment widths (`41.3%`, `34.9%`, `15.2%`, `8.6%`), making the steep shift from `64.3%` light smokers among Hispanic/Latino participants to `27.8%` among White participants immediately visible.
+
+### Exercise 11
+
+Create a polished publication-quality plot for Section 3.5's marble urn (`3` red, `8` blue) comparing exact tree-diagram probabilities (`bars`) and `5,000`-draw simulated proportions with random seed `1` (`points`) across the three outcome events (`"Two reds (RR)"`, `"One of each (RB or BR)"`, `"Two blues (BB)"`) under `"With replacement"` versus `"Without replacement"`. Format the vertical axis as percentages and include a clear title, takeaway subtitle, and source caption. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: contingency-tables-and-tree-diagrams-11
+#| echo: false
+learnr2::question(
+  "Create a polished publication-quality plot for Section 3.5's marble urn (3 red, 8 blue) comparing exact tree-diagram probabilities (bars) and 5,000-draw simulated proportions with random seed 1 (points) across the three outcome events (\"Two reds (RR)\", \"One of each (RB or BR)\", \"Two blues (BB)\") under \"With replacement\" versus \"Without replacement\". Format the vertical axis as percentages and include a clear title, takeaway subtitle, and source caption. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: contingency-tables-and-tree-diagrams-11-answer
+#| echo: true
+#| fig-alt: "Dodged bar chart with overlaid simulation points comparing two-draw outcome probabilities from a 3-red, 8-blue urn with and without replacement. Sampling without replacement lowers Two reds from 7.4% to 5.5% and Two blues from 52.9% to 50.9% while raising One of each from 39.7% to 43.6%, with 5,000-trial simulated points landing squarely on top of every bar."
+set.seed(1)
+urn <- rep(c("R", "B"), times = c(3, 8))
+sim_urn <- function(replace_flag, label) {
+  draws <- replicate(5000, sample(urn, size = 2, replace = replace_flag))
+  reds <- (draws[1, ] == "R") + (draws[2, ] == "R")
+  tibble(
+    scheme = label,
+    event = factor(
+      c("Two reds (RR)", "One of each (RB or BR)", "Two blues (BB)"),
+      levels = c("Two reds (RR)", "One of each (RB or BR)", "Two blues (BB)")
+    ),
+    sim_prob = c(mean(reds == 2), mean(reds == 1), mean(reds == 0))
+  )
+}
+
+tibble(
+  scheme = rep(c("With replacement", "Without replacement"), each = 3),
+  event = factor(
+    rep(c("Two reds (RR)", "One of each (RB or BR)", "Two blues (BB)"), times = 2),
+    levels = c("Two reds (RR)", "One of each (RB or BR)", "Two blues (BB)")
+  ),
+  exact_prob = c(9 / 121, 48 / 121, 64 / 121, 6 / 110, 48 / 110, 56 / 110)
+) |>
+  left_join(
+    bind_rows(sim_urn(TRUE, "With replacement"), sim_urn(FALSE, "Without replacement")),
+    by = c("scheme", "event")
+  ) |>
+  ggplot(aes(x = event, y = exact_prob, fill = scheme)) +
+  geom_col(position = position_dodge(width = 0.75), width = 0.65) +
+  geom_point(
+    aes(y = sim_prob, group = scheme, shape = "5,000-draw simulation"),
+    position = position_dodge(width = 0.75),
+    size = 2.6,
+    color = "grey15"
+  ) +
+  scale_y_continuous(labels = label_percent()) +
+  theme_minimal() +
+  labs(
+    title = "Two-Draw Marble Probabilities With vs. Without Replacement",
+    subtitle = "Drawing without replacement suppresses matching pairs and boosts mixed pairs (3 red, 8 blue urn)",
+    x = "Two-Draw Outcome",
+    y = "Probability",
+    fill = "Sampling Scheme",
+    shape = NULL,
+    caption = "Source: OpenStax Introductory Statistics (2nd ed.), Section 3.5 (5,000 simulated draws, seed = 1)"
+  )
+```
+
+###
+
+Depleting the color drawn first always transfers probability mass away from matching pairs (`RR` drops by `2.0` percentage points and `BB` by `2.0` points) and onto mixed pairs (`RB` or `BR` rises by `4.0` points), with `5,000` Monte Carlo draws matching every exact tree branch closely.
+
+### Exercise 12
+
+Commit `analysis.qmd` with the message below, and push.
+
+```default
+Analyze contingency tables, tree diagrams, and replacement
+```
+
+In the bash Terminal, run `git log --oneline -3`. CP/CR.
+
+```{r}
+#| label: contingency-tables-and-tree-diagrams-12
+#| echo: false
+learnr2::question(
+  "Commit analysis.qmd with the message below, and push. Analyze contingency tables, tree diagrams, and replacement In the bash Terminal, run git log --oneline -3. CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{.output}
+c94e7d1 (HEAD -> main, origin/main) Analyze contingency tables, tree diagrams, and replacement
+8a41b2c Analyze sample spaces, independence, and probability rules
+18c4d90 Initial commit
+```
+
+###
+
+Together, contingency tables and tree diagrams represent the exact same joint probability law from two angles: tables group outcomes by marginal totals for quick cross-sectional conditioning, whereas trees chain sequential conditional probabilities step by step.
+
+## Summary
+
+This tutorial covered [Chapter 3: Probability Topics](https://openstax.org/books/introductory-statistics-2e/pages/3-introduction) from [*Introductory Statistics*](https://openstax.org/details/books/introductory-statistics-2e) (2nd edition) by Barbara Illowsky and Susan Dean. You have learned how to build finite sample spaces in R, distinguish independent events from mutually exclusive events, apply the multiplication and addition rules, verify the Law of Large Numbers by simulation, and compute marginal, joint, and conditional probabilities from contingency tables, Venn partitions, and tree diagrams with and without replacement.
+
+For deeper mathematical treatment of conditional probability, Bayes' rule, and symmetry arguments, explore Joseph K. Blitzstein and Jessica Hwang's [*Introduction to Probability*](https://projects.iq.harvard.edu/stat110/home) (2nd edition) and Charles M. Grinstead and J. Laurie Snell's open-access [*Introduction to Probability*](https://chance.dartmouth.edu/teaching_aids/books_articles/probability_book/book.html).
+
+Many sentences in this tutorial come from the chapter, used under the book's [CC BY-NC-SA 4.0 license](https://creativecommons.org/licenses/by-nc-sa/4.0/).
+
+### Exercise 1
+
+Render one last time. Commit and push.
+
+Open your repo on GitHub, click `analysis.qmd`, and paste the URL of that page below.
+
+```{r}
+#| label: summary-1
+#| echo: false
+learnr2::question(
+  "Render one last time. Commit and push. Open your repo on GitHub, click analysis.qmd, and paste the URL of that page below.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+Your answer should look like `https://github.com/your-github-username/probability-topics/blob/main/analysis.qmd`.
+
+###
+
+Your repository now documents empirical and theoretical probability analyses spanning diagnostic screening, large epidemiological contingency tables, and sequential sampling without replacement.
+
+### Exercise 2
+
+Publish your analysis to GitHub Pages. In a bash Terminal, run:
+
+```bash
+quarto publish gh-pages analysis.qmd
+```
+
+Paste the URL of your published page.
+
+```{r}
+#| label: summary-2
+#| echo: false
+learnr2::question(
+  "Publish your analysis to GitHub Pages. In a bash Terminal, run: quarto publish gh-pages analysis.qmd Paste the URL of your published page.",
+  type = "reflection_editable",
+  show_text = FALSE
+)
+```
+
+###
+
+Your answer should look like `https://your-github-username.github.io/probability-topics/`.
+
+###
+
+Mastering events, conditioning, and sampling with and without replacement prepares you directly for Chapter 4's discrete random variables and binomial probability distributions.
+
+## Your Answers
+
+```{r}
+#| label: your-answers-1
+#| echo: false
+learnr2::question(
+  "How many minutes, approximately, did it take you to complete this
+  tutorial? For example, an hour and a half would be 90 minutes.",
+  type = "reflection_editable",
+  validate = "integer"
+)
+```
+
+```{r}
+#| label: your-answers-2
+#| echo: false
+learnr2::download_answers_button(filename_prefix = "probability-topics")
+```
