@@ -29,7 +29,7 @@ learnr2::student_info()
 
 ## Introduction
 
-This tutorial covers [Chapter 5: Continuous Random Variables](https://openstax.org/books/introductory-statistics-2e/pages/5-introduction) from [*Introductory Statistics*](https://openstax.org/details/books/introductory-statistics-2e) (2nd edition) by Barbara Illowsky and Susan Dean. You will learn how continuous probability density functions represent probability as area under a curve, how to compute interval probabilities, percentiles, and conditional probabilities for the uniform distribution, and how to model waiting times, product lifetimes, memorylessness, and Poisson arrival counts with the exponential distribution.
+This tutorial covers [Chapter 5: Continuous Random Variables](https://openstax.org/books/introductory-statistics-2e/pages/5-introduction) from [*Introductory Statistics*](https://openstax.org/details/books/introductory-statistics-2e) (2nd edition) by Barbara Illowsky and Susan Dean. You will learn how a density curve turns probability into area, how to find probabilities and percentiles for the uniform distribution, and how the exponential distribution models waiting times. Open this tutorial in Chrome or Edge, so that its voice questions work.
 
 ### Exercise 1
 
@@ -67,7 +67,7 @@ analysis_files
 
 ###
 
-Whereas discrete random variables count distinct outcomes such as books in a backpack, continuous random variables measure quantities on a continuum—such as book weight, commute distance, or component lifetime—where probability equals the area under a density curve $f(x)$.
+A discrete random variable counts outcomes, such as books in a backpack. A continuous random variable measures a quantity on a continuum, such as a book's weight, and its probabilities are areas under a density curve $f(x)$.
 
 ### Exercise 2
 
@@ -95,15 +95,15 @@ library(scales)
 
 ###
 
-Base R's `stats` package (loaded automatically in every R session) provides exact density, cumulative probability, quantile, and simulation functions for both the continuous uniform family (`dunif`, `punif`, `qunif`, `runif`) and the exponential family (`dexp`, `pexp`, `qexp`, `rexp`).
+Base R supplies the density, cumulative probability, percentile, and random-draw functions for both the uniform and the exponential distributions. **scales** formats the labels on plot axes.
 
 ## Density curves and the uniform distribution
 
-For a continuous random variable $X$, the probability density function $f(x)$ stays nonnegative and encloses a total area of `1` above the horizontal axis. When every value on $[a, b]$ is equally likely, $X \sim U(a, b)$ has constant height $f(x) = 1 / (b - a)$, mean $\mu = (a + b) / 2$, and standard deviation $\sigma = \sqrt{(b - a)^2 / 12}$.
+A density curve $f(x)$ is never negative, and the total area under it is 1. The uniform distribution $U(a, b)$ has a flat density of height $1 / (b - a)$.
 
 ### Exercise 1
 
-Add a chunk to `analysis.qmd` that builds a five-row table for the horizontal density curve $f(x) = 1 / 20$ on $0 \le x \le 20$ from Section 5.1, covering `"Full domain (0 to 20)"` (`lower = 0`, `upper = 20`), `"Left tail (0 to 2)"` (`0` to `2`), `"Middle band (4 to 15)"` (`4` to `15`), `"Decimal band (2.3 to 12.7)"` (`2.3` to `12.7`), and `"Single point (15 to 15)"` (`15` to `15`). Compute `width = upper - lower`, constant `height = 1 / 20`, rectangle area `rect_area = width * height`, and cumulative distribution difference `cdf_prob` on $U(0, 20)$. Render.
+Section 5.1 uses the flat density $f(x) = 1/20$ from 0 to 20. Add a chunk to `analysis.qmd` that finds the probability of five intervals, both as rectangle areas and from the uniform distribution: 0 to 20, 0 to 2, 4 to 15, 2.3 to 12.7, and the single point 15. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -111,7 +111,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: density-curves-and-the-uniform-distribution-1
 #| echo: false
 learnr2::question(
-  "Add a chunk to analysis.qmd that builds a five-row table for the horizontal density curve f(x) = 1 / 20 on 0 <= x <= 20 from Section 5.1, covering \"Full domain (0 to 20)\" (lower = 0, upper = 20), \"Left tail (0 to 2)\" (0 to 2), \"Middle band (4 to 15)\" (4 to 15), \"Decimal band (2.3 to 12.7)\" (2.3 to 12.7), and \"Single point (15 to 15)\" (15 to 15). Compute width = upper - lower, constant height = 1 / 20, rectangle area rect_area = width * height, and cumulative distribution difference cdf_prob on U(0, 20). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Section 5.1 uses the flat density f(x) = 1/20 from 0 to 20. Add a chunk to analysis.qmd that finds the probability of five intervals, both as rectangle areas and from the uniform distribution: 0 to 20, 0 to 2, 4 to 15, 2.3 to 12.7, and the single point 15. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -143,11 +143,11 @@ tibble(
 
 ###
 
-Every interval's probability matches its rectangular area (`1.00`, `0.10`, `0.55`, and `0.52`), while a single point at $x = 15$ has `width = 0` and probability `0`, which is why $P(c < X < d)$ and $P(c \le X \le d)$ are identical for continuous distributions.
+Each probability equals the area of its rectangle, such as 0.55 for 4 to 15. A single point has zero width, so its probability is 0, and $P(c < X < d)$ equals $P(c \le X \le d)$.
 
 ### Exercise 2
 
-Examine Section 5.2's dataset of `55` smiling times (in seconds) recorded from an eight-week-old baby: `10.4, 19.6, 18.8, 13.9, 17.8, 16.8, 21.6, 17.9, 12.5, 11.1, 4.9, 12.8, 14.8, 22.8, 20.0, 15.9, 16.3, 13.4, 17.1, 14.5, 19.0, 22.8, 1.3, 0.7, 8.9, 11.9, 10.9, 7.3, 5.9, 3.7, 17.9, 19.2, 9.8, 5.8, 6.9, 2.6, 5.8, 21.7, 11.8, 3.4, 2.1, 4.5, 6.3, 10.7, 8.9, 9.4, 9.4, 7.6, 10.0, 3.3, 6.7, 7.8, 11.6, 13.8, 18.6`. Replace the code in that chunk so that it stores those 55 values in `smile_sec` and summarizes `n`, `min_sec`, `max_sec`, `sample_mean`, theoretical mean `theo_mean` under $U(0, 23)$, `sample_sd`, and theoretical standard deviation `theo_sd`. Render.
+Section 5.2 records 55 smiling times, in seconds, of an eight-week-old baby: 10.4, 19.6, 18.8, 13.9, 17.8, 16.8, 21.6, 17.9, 12.5, 11.1, 4.9, 12.8, 14.8, 22.8, 20.0, 15.9, 16.3, 13.4, 17.1, 14.5, 19.0, 22.8, 1.3, 0.7, 8.9, 11.9, 10.9, 7.3, 5.9, 3.7, 17.9, 19.2, 9.8, 5.8, 6.9, 2.6, 5.8, 21.7, 11.8, 3.4, 2.1, 4.5, 6.3, 10.7, 8.9, 9.4, 9.4, 7.6, 10.0, 3.3, 6.7, 7.8, 11.6, 13.8, 18.6. Replace the code so that it compares these times with the $U(0, 23)$ model, showing their count, range, mean, and standard deviation beside the model's mean and standard deviation. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -155,7 +155,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: density-curves-and-the-uniform-distribution-2
 #| echo: false
 learnr2::question(
-  "Examine Section 5.2's dataset of 55 smiling times (in seconds) recorded from an eight-week-old baby: 10.4, 19.6, 18.8, 13.9, 17.8, 16.8, 21.6, 17.9, 12.5, 11.1, 4.9, 12.8, 14.8, 22.8, 20.0, 15.9, 16.3, 13.4, 17.1, 14.5, 19.0, 22.8, 1.3, 0.7, 8.9, 11.9, 10.9, 7.3, 5.9, 3.7, 17.9, 19.2, 9.8, 5.8, 6.9, 2.6, 5.8, 21.7, 11.8, 3.4, 2.1, 4.5, 6.3, 10.7, 8.9, 9.4, 9.4, 7.6, 10.0, 3.3, 6.7, 7.8, 11.6, 13.8, 18.6. Replace the code in that chunk so that it stores those 55 values in smile_sec and summarizes n, min_sec, max_sec, sample_mean, theoretical mean theo_mean under U(0, 23), sample_sd, and theoretical standard deviation theo_sd. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Section 5.2 records 55 smiling times, in seconds, of an eight-week-old baby: 10.4, 19.6, 18.8, 13.9, 17.8, 16.8, 21.6, 17.9, 12.5, 11.1, 4.9, 12.8, 14.8, 22.8, 20.0, 15.9, 16.3, 13.4, 17.1, 14.5, 19.0, 22.8, 1.3, 0.7, 8.9, 11.9, 10.9, 7.3, 5.9, 3.7, 17.9, 19.2, 9.8, 5.8, 6.9, 2.6, 5.8, 21.7, 11.8, 3.4, 2.1, 4.5, 6.3, 10.7, 8.9, 9.4, 9.4, 7.6, 10.0, 3.3, 6.7, 7.8, 11.6, 13.8, 18.6. Replace the code so that it compares these times with the U(0, 23) model, showing their count, range, mean, and standard deviation beside the model's mean and standard deviation. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -188,11 +188,11 @@ tibble(
 
 ###
 
-Observed smiling durations span `0.7` to `22.8` seconds with a sample mean of `11.65` seconds (printed as `11.7`) and sample SD of `6.08` seconds, closely tracking the $U(0, 23)$ theoretical mean $\mu = 11.5$ seconds and standard deviation $\sigma = 6.64$ seconds.
+The smiles have a mean of 11.65 seconds, close to the $U(0, 23)$ mean of 11.5. The mean of a uniform distribution is the midpoint of its range, $(a + b) / 2$.
 
 ### Exercise 3
 
-Replace the code in that chunk so that, using the same 55 baby smiling times and the $U(0, 23)$ model, it compares the empirical fraction of smiles strictly between `2` and `18` seconds (`emp_between_2_18`) against the theoretical probability $P(2 < X < 18)$ (`theo_between_2_18`), alongside the sample 90th percentile (`emp_p90`) and theoretical 90th percentile (`theo_p90`). Render.
+Replace the code so that it compares the share of smiles between 2 and 18 seconds with the $U(0, 23)$ probability, and the sample 90th percentile with the model's. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -200,7 +200,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: density-curves-and-the-uniform-distribution-3
 #| echo: false
 learnr2::question(
-  "Replace the code in that chunk so that, using the same 55 baby smiling times and the U(0, 23) model, it compares the empirical fraction of smiles strictly between 2 and 18 seconds (emp_between_2_18) against the theoretical probability P(2 < X < 18) (theo_between_2_18), alongside the sample 90th percentile (emp_p90) and theoretical 90th percentile (theo_p90). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code so that it compares the share of smiles between 2 and 18 seconds with the U(0, 23) probability, and the sample 90th percentile with the model's. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -230,11 +230,11 @@ tibble(
 
 ###
 
-Under $U(0, 23)$, $P(2 < X < 18) = 16 / 23 = 0.696$ (compared with `43 / 55 = 0.782` in the sample) and 90% of smiles fall below $0.90 \times 23 = 20.7$ seconds (compared with `19.4` seconds empirically).
+The model gives $P(2 < X < 18) = 16/23 = 0.696$, against 0.782 in the sample. Its 90th percentile is $0.90 \times 23 = 20.7$ seconds.
 
 ### Exercise 4
 
-Conditioning a uniform variable on $X > c$ restricts the sample space from $[a, b]$ to $[c, b]$ with rescaled height $1 / (b - c)$, which gives the exact same answer as the conditional probability ratio $P(X > d) / P(X > c)$ for $d > c$. Replace the code in that chunk so that it evaluates both methods on Section 5.2's two conditional examples—`"Baby smiles U(0, 23)"` ($P(X > 12 \mid X > 8)$) and `"Donut eating U(0.5, 4)"` ($P(X > 2 \mid X > 1.5)$)—reporting `scenario`, `uncond_prob`, `restricted_prob`, and `ratio_prob`. Render.
+Replace the code so that it solves Section 5.2's two conditional problems, both directly and as a ratio of probabilities. Baby smiles, $U(0, 23)$: the chance of more than 12 seconds, given more than 8. Donut eating, $U(0.5, 4)$: the chance of more than 2 minutes, given more than 1.5. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -242,7 +242,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: density-curves-and-the-uniform-distribution-4
 #| echo: false
 learnr2::question(
-  "Conditioning a uniform variable on X > c restricts the sample space from [a, b] to [c, b] with rescaled height 1 / (b - c), which gives the exact same answer as the conditional probability ratio P(X > d) / P(X > c) for d > c. Replace the code in that chunk so that it evaluates both methods on Section 5.2's two conditional examples—\"Baby smiles U(0, 23)\" (probability X > 12 given X > 8) and \"Donut eating U(0.5, 4)\" (probability X > 2 given X > 1.5)—reporting scenario, uncond_prob, restricted_prob, and ratio_prob. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code so that it solves Section 5.2's two conditional problems, both directly and as a ratio of probabilities. Baby smiles, U(0, 23): the chance of more than 12 seconds, given more than 8. Donut eating, U(0.5, 4): the chance of more than 2 minutes, given more than 1.5. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -271,11 +271,11 @@ tibble(
 
 ###
 
-Knowing a baby has already smiled past 8 seconds raises $P(X > 12)$ from `11 / 23 = 0.478` to `11 / 15 = 0.733`, and knowing a nine-year-old has eaten a donut for over 1.5 minutes raises $P(X > 2)$ from `2 / 3.5 = 0.571` to `4 / 5 = 0.800`.
+Conditioning on $X > c$ shrinks a uniform distribution so that it runs from $c$ to $b$. Knowing that a smile has passed 8 seconds raises the chance it passes 12 from 0.478 to 0.733.
 
 ### Exercise 5
 
-When $a > 0$, lower-tail area starts at $a$ rather than zero, so $P(X < k) = (k - a) / (b - a)$ and the $p$-th percentile is $a + p(b - a)$. Replace the code in that chunk so that it compares Section 5.2's `"Bus wait (min)"` model ($U(0, 15)$ with `cutoff = 12.5`) and Ace Heating's `"Furnace repair (hr)"` model ($U(1.5, 4)$ with `cutoff = 3.0`), selecting `model`, `density`, `mean_val`, `sd_val`, `prob_below`, 30th percentile `p30`, and 75th percentile `p75` (the threshold for the longest 25% of times). Render.
+Replace the code so that it compares two uniform models from Section 5.2. Bus waits: $U(0, 15)$, and the chance of less than 12.5 minutes. Furnace repairs: $U(1.5, 4)$, and the chance of less than 3 hours. Show each model's height, mean, standard deviation, 30th percentile, and 75th percentile. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -283,7 +283,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: density-curves-and-the-uniform-distribution-5
 #| echo: false
 learnr2::question(
-  "When a > 0, lower-tail area starts at a rather than zero, so the probability X < k equals (k - a) / (b - a) and the p-th percentile is a + p * (b - a). Replace the code in that chunk so that it compares Section 5.2's \"Bus wait (min)\" model (uniform on 0 to 15 with cutoff = 12.5) and Ace Heating's \"Furnace repair (hr)\" model (uniform on 1.5 to 4 with cutoff = 3.0), selecting model, density, mean_val, sd_val, prob_below, 30th percentile p30, and 75th percentile p75 (the threshold for the longest 25% of times). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code so that it compares two uniform models from Section 5.2. Bus waits: U(0, 15), and the chance of less than 12.5 minutes. Furnace repairs: U(1.5, 4), and the chance of less than 3 hours. Show each model's height, mean, standard deviation, 30th percentile, and 75th percentile. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -313,11 +313,11 @@ tibble(
 
 ###
 
-Because furnace repairs start at $a = 1.5$ hours with density $1 / 2.5 = 0.40$, $P(X < 3) = (3 - 1.5) \times 0.40 = 0.60$, the 30th percentile is `2.25` hours, and the longest 25% of repairs take at least `3.375` hours (printed as `3.38`).
+When $a > 0$, the area starts at $a$, so $P(X < k) = (k - a) / (b - a)$. For furnace repairs, $P(X < 3) = 1.5 / 2.5 = 0.60$.
 
 ### Exercise 6
 
-Replace the code in that chunk so that it evaluates two empirical datasets from Section 5.2 against their proposed uniform models: `35` charter fishing boat catches in pounds (`1, 12, 4, 10, 4, 14, 11, 7, 11, 4, 13, 2, 4, 6, 3, 10, 0, 12, 6, 9, 10, 5, 13, 4, 10, 14, 12, 11, 6, 10, 11, 0, 11, 13, 2` against $U(0, 14)$) and `28` residential home areas in thousands of square feet (`1.5, 2.4, 3.6, 2.6, 1.6, 2.4, 2.0, 3.5, 2.5, 1.8, 2.4, 2.5, 3.5, 4.0, 2.6, 1.6, 2.2, 1.8, 3.8, 2.5, 1.5, 2.8, 1.8, 4.5, 1.9, 1.9, 3.1, 1.6` against $U(1.5, 4.5)$), reporting `n`, `sample_mean`, `theo_mean`, `sample_sd`, and `theo_sd` by `study`. Render.
+Replace the code so that it compares two Section 5.2 samples with their uniform models. Charter boat catches, in pounds, against $U(0, 14)$: 1, 12, 4, 10, 4, 14, 11, 7, 11, 4, 13, 2, 4, 6, 3, 10, 0, 12, 6, 9, 10, 5, 13, 4, 10, 14, 12, 11, 6, 10, 11, 0, 11, 13, 2. Home areas, in thousands of square feet, against $U(1.5, 4.5)$: 1.5, 2.4, 3.6, 2.6, 1.6, 2.4, 2.0, 3.5, 2.5, 1.8, 2.4, 2.5, 3.5, 4.0, 2.6, 1.6, 2.2, 1.8, 3.8, 2.5, 1.5, 2.8, 1.8, 4.5, 1.9, 1.9, 3.1, 1.6. Show each sample's size, mean, and standard deviation beside the model's. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -325,7 +325,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: density-curves-and-the-uniform-distribution-6
 #| echo: false
 learnr2::question(
-  "Replace the code in that chunk so that it evaluates two empirical datasets from Section 5.2 against their proposed uniform models: 35 charter fishing boat catches in pounds (1, 12, 4, 10, 4, 14, 11, 7, 11, 4, 13, 2, 4, 6, 3, 10, 0, 12, 6, 9, 10, 5, 13, 4, 10, 14, 12, 11, 6, 10, 11, 0, 11, 13, 2 against U(0, 14)) and 28 residential home areas in thousands of square feet (1.5, 2.4, 3.6, 2.6, 1.6, 2.4, 2.0, 3.5, 2.5, 1.8, 2.4, 2.5, 3.5, 4.0, 2.6, 1.6, 2.2, 1.8, 3.8, 2.5, 1.5, 2.8, 1.8, 4.5, 1.9, 1.9, 3.1, 1.6 against U(1.5, 4.5)), reporting n, sample_mean, theo_mean, sample_sd, and theo_sd by study. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code so that it compares two Section 5.2 samples with their uniform models. Charter boat catches, in pounds, against U(0, 14): 1, 12, 4, 10, 4, 14, 11, 7, 11, 4, 13, 2, 4, 6, 3, 10, 0, 12, 6, 9, 10, 5, 13, 4, 10, 14, 12, 11, 6, 10, 11, 0, 11, 13, 2. Home areas, in thousands of square feet, against U(1.5, 4.5): 1.5, 2.4, 3.6, 2.6, 1.6, 2.4, 2.0, 3.5, 2.5, 1.8, 2.4, 2.5, 3.5, 4.0, 2.6, 1.6, 2.2, 1.8, 3.8, 2.5, 1.5, 2.8, 1.8, 4.5, 1.9, 1.9, 3.1, 1.6. Show each sample's size, mean, and standard deviation beside the model's. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -368,11 +368,11 @@ bind_rows(
 
 ###
 
-Both small samples match their uniform standard deviations closely (`4.33` vs `4.04` lb for charter boats and `0.830` vs `0.866` thousand sq ft for homes), while the home sample mean (`2.50`) sits half a thousand square feet below the $U(1.5, 4.5)$ midpoint (`3.00`) due to a cluster of smaller starter homes.
+Both samples have standard deviations close to their models. But the home sample's mean of 2.50 sits half a thousand square feet below the model's midpoint of 3.00.
 
 ### Exercise 7
 
-Conditioning can also truncate the upper tail rather than the lower tail. Replace the code in that chunk so that, for a suburban college staff parking lot where car ages (in years) follow $X \sim U(0.5, 9.5)$, it computes `density`, `mean_age`, unconditional `prob_under_4` ($P(X < 4)$), upper-conditioned `cond_under_4_given_7_5` ($P(X < 4 \mid X < 7.5)$), and third quartile `q75_age`. Render.
+Car ages in a staff parking lot follow $U(0.5, 9.5)$, in years. Replace the code so that it finds the height of the density, the mean age, the chance that a car is under 4 years old, that same chance given that the car is under 7.5 years old, and the third quartile. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -380,7 +380,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: density-curves-and-the-uniform-distribution-7
 #| echo: false
 learnr2::question(
-  "Conditioning can also truncate the upper tail rather than the lower tail. Replace the code in that chunk so that, for a suburban college staff parking lot where car ages (in years) follow X uniform on 0.5 to 9.5, it computes density, mean_age, unconditional prob_under_4, upper-conditioned cond_under_4_given_7_5 (probability X < 4 given X < 7.5), and third quartile q75_age. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Car ages in a staff parking lot follow U(0.5, 9.5), in years. Replace the code so that it finds the height of the density, the mean age, the chance that a car is under 4 years old, that same chance given that the car is under 7.5 years old, and the third quartile. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -404,11 +404,11 @@ tibble(a = 0.5, b = 9.5) |>
 
 ###
 
-Across the full 9-year span $[0.5, 9.5]$, `3.5 / 9 = 0.389` of staff cars are under 4 years old and 75% are at most `7.25` years old, whereas restricting to cars under `7.5` years narrows the span to `7` years and lifts the share under 4 years to `3.5 / 7 = 0.500`.
+Of all the cars, $3.5 / 9 = 0.389$ are under 4 years old. Among cars under 7.5 years, the span shrinks to 7 years, and the share rises to $3.5 / 7 = 0.500$.
 
 ### Exercise 8
 
-Chapter 5's Continuous Distribution lab asks students to draw `50` uniform numbers on $[0, 1]$, compare empirical summaries with $U(0, 1)$, and predict what changes when the sample grows to `500`. Replace the code in that chunk so that, with random seed `1`, it simulates `"Sample (n = 50)"` and `"Sample (n = 500)"` from $U(0, 1)$ and binds a `"Theoretical U(0, 1)"` row comparing `mean_x`, `sd_x`, `q25`, `median_x`, `q75`, and `iqr_x`. Render.
+Chapter 5's lab draws uniform numbers between 0 and 1. Replace the code so that, with random seed 1, it draws samples of 50 and of 500, and compares their mean, standard deviation, quartiles, median, and interquartile range with the values for $U(0, 1)$. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -416,7 +416,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: density-curves-and-the-uniform-distribution-8
 #| echo: false
 learnr2::question(
-  "Chapter 5's Continuous Distribution lab asks students to draw 50 uniform numbers on [0, 1], compare empirical summaries with U(0, 1), and predict what changes when the sample grows to 500. Replace the code in that chunk so that, with random seed 1, it simulates \"Sample (n = 50)\" and \"Sample (n = 500)\" from U(0, 1) and binds a \"Theoretical U(0, 1)\" row comparing mean_x, sd_x, q25, median_x, q75, and iqr_x. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Chapter 5's lab draws uniform numbers between 0 and 1. Replace the code so that, with random seed 1, it draws samples of 50 and of 500, and compares their mean, standard deviation, quartiles, median, and interquartile range with the values for U(0, 1). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -456,11 +456,11 @@ bind_rows(
 
 ###
 
-At $n = 50$, sampling noise nudges the first quartile to `0.348` and median to `0.563`, whereas increasing to $n = 500$ pulls every empirical summary (`mean_x = 0.496`, `sd_x = 0.284`, `q25 = 0.260`, `q75 = 0.732`) tightly toward the theoretical $U(0, 1)$ benchmarks (`0.500`, `0.289`, `0.250`, `0.750`).
+With 50 draws, the median lands at 0.563, well off the true 0.50. With 500 draws, every summary sits close to its theoretical value.
 
 ### Exercise 9
 
-The Chapter 5 lab also asks whether a $U(0, 1)$ sample produces any $1.5 \times \text{IQR}$ boxplot outliers below $Q_1 - 1.5 \times \text{IQR}$ or above $Q_3 + 1.5 \times \text{IQR}$. Replace the code in that chunk so that, with random seed `1` and `50` draws from $U(0, 1)$, it computes `q25`, `q75`, `iqr_val`, `lower_fence`, `upper_fence`, `min_x`, `max_x`, and the count of `outliers`. Render.
+Replace the code so that, with random seed 1, it draws 50 numbers from $U(0, 1)$ and counts the boxplot outliers, the values more than 1.5 interquartile ranges beyond the quartiles. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -468,7 +468,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: density-curves-and-the-uniform-distribution-9
 #| echo: false
 learnr2::question(
-  "The Chapter 5 lab also asks whether a U(0, 1) sample produces any 1.5 * IQR boxplot outliers below Q1 - 1.5 * IQR or above Q3 + 1.5 * IQR. Replace the code in that chunk so that, with random seed 1 and 50 draws from U(0, 1), it computes q25, q75, iqr_val, lower_fence, upper_fence, min_x, max_x, and the count of outliers. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code so that, with random seed 1, it draws 50 numbers from U(0, 1) and counts the boxplot outliers, the values more than 1.5 interquartile ranges beyond the quartiles. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -495,11 +495,11 @@ tibble(x = runif(50, min = 0, max = 1)) |>
 
 ###
 
-Because a uniform distribution spans bounded endpoints (`0.0134` to `0.992` in the sample) while its middle half covers roughly half the domain (`iqr_val = 0.412`), the outlier fences (`-0.270` and `1.38`, or `-0.50` and `1.50` in theory) extend far past $[0, 1]$, leaving `0` outliers.
+The outlier fences fall at -0.270 and 1.38, far outside the range from 0 to 1. A uniform distribution has no tails, so it produces no outliers.
 
 ### Exercise 10
 
-Return to Section 5.2's 55 eight-week-old baby smiling times and plot a density histogram (`binwidth = 3` starting at `0`, with density on the vertical axis) overlaid with a horizontal dashed line at the theoretical $U(0, 23)$ density height $1 / 23$ from `0` to `23` seconds. Render.
+Replace the code so that it plots a histogram of the 55 smiling times, scaled to density, in 3-second bins starting at 0. Add a dashed line at the $U(0, 23)$ height of 1/23. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
@@ -507,7 +507,7 @@ Take a screenshot of the plot in your rendered page and paste it below.
 #| label: density-curves-and-the-uniform-distribution-10
 #| echo: false
 learnr2::question(
-  "Return to Section 5.2's 55 eight-week-old baby smiling times and plot a density histogram (binwidth = 3 starting at 0, with density on the vertical axis) overlaid with a horizontal dashed line at the theoretical U(0, 23) density height 1 / 23 from 0 to 23 seconds. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Replace the code so that it plots a histogram of the 55 smiling times, scaled to density, in 3-second bins starting at 0. Add a dashed line at the U(0, 23) height of 1/23. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -537,11 +537,11 @@ tibble(
 
 ###
 
-Scaling the vertical axis to probability density (`after_stat(density)`) makes the total histogram bar area equal `1`, putting empirical bin heights on the exact same vertical scale as the flat $U(0, 23)$ curve at $1 / 23 = 0.0435$.
+On a density scale, the areas of the bars add up to 1. That puts the bars on the same scale as the flat model, at $1/23 = 0.0435$.
 
 ### Exercise 11
 
-Polish the baby smiling-time density plot for publication. Draw the full $U(0, 23)$ theoretical density rectangle from `0` to `23` at height `1 / 23`, add vertical reference lines for the theoretical mean (`11.50` s) and 90th percentile (`20.70` s), format axes cleanly, add a descriptive title, a subtitle reporting the sample vs theoretical center and spread (`11.65` s vs `11.50` s, SD `6.08` s vs `6.64` s), and a caption crediting OpenStax *Introductory Statistics* Chapter 5, using a minimal theme. Render.
+Improve the plot. Draw the full $U(0, 23)$ rectangle, and add lines at the model's mean and 90th percentile. Add a title, axis labels, a subtitle that compares the sample with the model, and a caption giving the source. Give it a minimal theme. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
@@ -549,7 +549,7 @@ Take a screenshot of the plot in your rendered page and paste it below.
 #| label: density-curves-and-the-uniform-distribution-11
 #| echo: false
 learnr2::question(
-  "Polish the baby smiling-time density plot for publication. Draw the full U(0, 23) theoretical density rectangle from 0 to 23 at height 1 / 23, add vertical reference lines for the theoretical mean (11.50 s) and 90th percentile (20.70 s), format axes cleanly, add a descriptive title, a subtitle reporting the sample vs theoretical center and spread (11.65 s vs 11.50 s, SD 6.08 s vs 6.64 s), and a caption crediting OpenStax Introductory Statistics Chapter 5, using a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Improve the plot. Draw the full U(0, 23) rectangle, and add lines at the model's mean and 90th percentile. Add a title, axis labels, a subtitle that compares the sample with the model, and a caption giving the source. Give it a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -606,11 +606,36 @@ tibble(
 
 ###
 
-Framing the entire $U(0, 23)$ rectangle makes clear both why the uniform model captures the flat spread across `0.7` to `22.8` seconds and how modest sample-size fluctuations at $n = 55$ bounce individual 3-second bins around `0.0435`.
+The bars bounce around the flat height of 0.0435 because a sample of only 55 smiles is noisy.
 
 ### Exercise 12
 
-Commit and push all changes in your repository with a clear message such as:
+Describe what this graphic shows.
+
+```{r}
+#| label: density-curves-and-the-uniform-distribution-12
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The graphic shows a histogram of 55 baby smiling times, from 0.7 to 22.8 seconds, with the flat $U(0, 23)$ model drawn as a rectangle at height 0.0435. The bars scatter around that height, and the sample mean of 11.65 seconds is close to the model's 11.5.
+
+###
+
+The standard deviation of a uniform distribution, $\sqrt{(b - a)^2 / 12}$, depends only on the width of its range.
+
+### Exercise 13
+
+Commit `analysis.qmd` with the message below, and push.
 
 ```default
 Finish density curves and uniform distribution section
@@ -619,10 +644,10 @@ Finish density curves and uniform distribution section
 In the bash Terminal, run `git log --oneline -3`. CP/CR.
 
 ```{r}
-#| label: density-curves-and-the-uniform-distribution-12
+#| label: density-curves-and-the-uniform-distribution-13
 #| echo: false
 learnr2::question(
-  "Commit and push all changes in your repository with a clear message such as: Finish density curves and uniform distribution section. In the bash Terminal, run git log --oneline -3. CP/CR.",
+  "Commit analysis.qmd with the message below, and push. Finish density curves and uniform distribution section In the bash Terminal, run git log --oneline -3. CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -637,15 +662,15 @@ e4f5g6h Initial setup of analysis.qmd and .gitignore
 
 ###
 
-Committing after completing a coherent modeling section creates a clean checkpoint before starting a new probability family.
+Probabilities for a uniform distribution are areas of rectangles. Other continuous distributions need calculus, or R, to find the area under a curve.
 
 ## Exponential waiting times and memorylessness
 
-When $X$ measures the waiting time until an event or the lifetime of a component with mean $\mu$ and decay parameter $m = 1 / \mu$, we write $X \sim \text{Exp}(m)$ with density $f(x) = m e^{-mx}$ for $x \ge 0$, cumulative distribution $P(X \le x) = 1 - e^{-mx}$, upper-tail survival $P(X > x) = e^{-mx}$, and standard deviation $\sigma = \mu$.
+The exponential distribution $\text{Exp}(m)$ models waiting times and lifetimes, with decay rate $m = 1 / \mu$ and $P(X > x) = e^{-mx}$. Its standard deviation equals its mean.
 
 ### Exercise 1
 
-Add a new chunk to `analysis.qmd` for Section 5.3's postal clerk example, where customer service time has mean $\mu = 4$ minutes and decay rate $m = 1 / 4 = 0.25$. Evaluate `rate_m`, density height `pdf_height`, cumulative probability `cdf_left` ($P(X \le x)$), and upper-tail survival `surv_right` ($P(X > x)$) at `minutes` equal to `0, 2, 4, 5, 10`. Render.
+Section 5.3's postal clerk spends an exponential amount of time with each customer, with a mean of 4 minutes. Add a new chunk to `analysis.qmd` that shows the density, the chance of finishing by each time, and the chance of taking longer, at 0, 2, 4, 5, and 10 minutes. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -653,7 +678,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: exponential-waiting-times-and-memorylessness-1
 #| echo: false
 learnr2::question(
-  "Add a new chunk to analysis.qmd for Section 5.3's postal clerk example, where customer service time has mean 4 minutes and decay rate m = 1 / 4 = 0.25. Evaluate rate_m, density height pdf_height, cumulative probability cdf_left, and upper-tail survival surv_right at minutes equal to 0, 2, 4, 5, 10. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Section 5.3's postal clerk spends an exponential amount of time with each customer, with a mean of 4 minutes. Add a new chunk to analysis.qmd that shows the density, the chance of finishing by each time, and the chance of taking longer, at 0, 2, 4, 5, and 10 minutes. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -675,11 +700,11 @@ tibble(minutes = c(0, 2, 4, 5, 10)) |>
 
 ###
 
-Unlike a flat uniform density, the exponential curve peaks at the origin with $f(0) = m = 0.25$ and decays exponentially (`0.0920` at 4 minutes and `0.0716` at 5 minutes), accumulating `63.2%` of customers by 4 minutes and `71.3%` by 5 minutes.
+The exponential curve peaks at zero, where $f(0) = m = 0.25$, and then decays. By 4 minutes, the mean, 63.2% of customers are done.
 
 ### Exercise 2
 
-Replace the code in that chunk so that, for the same postal clerk distribution $\text{Exp}(0.25)$ with `mean_min = 4`, it computes standard deviation `sd_min`, the probability a clerk spends between 4 and 5 minutes (`prob_4_to_5`), the 50th percentile `median_min`, and the fraction of customers who finish below the mean (`prob_below_mean`). Render.
+Replace the code so that, for the same postal clerk, it shows the standard deviation, the chance of a visit lasting 4 to 5 minutes, the median, and the share of visits shorter than the mean. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -687,7 +712,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: exponential-waiting-times-and-memorylessness-2
 #| echo: false
 learnr2::question(
-  "Replace the code in that chunk so that, for the same postal clerk distribution Exp(0.25) with mean_min = 4, it computes standard deviation sd_min, the probability a clerk spends between 4 and 5 minutes (prob_4_to_5), the 50th percentile median_min, and the fraction of customers who finish below the mean (prob_below_mean). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code so that, for the same postal clerk, it shows the standard deviation, the chance of a visit lasting 4 to 5 minutes, the median, and the share of visits shorter than the mean. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -709,11 +734,11 @@ tibble(mean_min = 4, rate_m = 1 / 4) |>
 
 ###
 
-Only `0.7135 - 0.6321 = 0.0814` (`8.14%`) of postal visits last between 4 and 5 minutes, and half of all customers finish within `2.77` minutes—well below the `4.00`-minute mean because right-skewness places $1 - e^{-1} = 63.2\%$ of every exponential distribution below its own mean.
+Half of all customers finish within 2.77 minutes, well below the mean of 4. In every exponential distribution, $1 - e^{-1} = 63.2\%$ of values fall below the mean.
 
 ### Exercise 3
 
-Exponential distributions are workhorses of product reliability. Replace the code in that chunk so that it compares Section 5.3's two reliability problems—`"Computer part (yr)"` (`mean_life = 10`, `target_age = 7`, `units_seq = 5`) and `"Running shoes (mo)"` (`mean_life = 18`, `target_age = 15`, `units_seq = 6`)—computing `rate_m`, survival past `target_age` (`prob_survive`), expected sequential lifetime of `units_seq` replacements (`seq_life`), and 80th percentile lifetime (`p80_life`). Render.
+Replace the code so that it solves Section 5.3's two lifetime problems, with the 80th percentile of each. A computer part lasts 10 years on average: find the chance it lasts past 7 years, and the total life of 5 parts used one after another. Running shoes last 18 months on average: past 15 months, and 6 pairs. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -721,7 +746,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: exponential-waiting-times-and-memorylessness-3
 #| echo: false
 learnr2::question(
-  "Exponential distributions are workhorses of product reliability. Replace the code in that chunk so that it compares Section 5.3's two reliability problems—\"Computer part (yr)\" (mean_life = 10, target_age = 7, units_seq = 5) and \"Running shoes (mo)\" (mean_life = 18, target_age = 15, units_seq = 6)—computing rate_m, survival past target_age (prob_survive), expected sequential lifetime of units_seq replacements (seq_life), and 80th percentile lifetime (p80_life). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code so that it solves Section 5.3's two lifetime problems, with the 80th percentile of each. A computer part lasts 10 years on average: find the chance it lasts past 7 years, and the total life of 5 parts used one after another. Running shoes last 18 months on average: past 15 months, and 6 pairs. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -749,11 +774,11 @@ tibble(
 
 ###
 
-A single computer part has a `49.7%` chance ($e^{-0.7} = 0.4966$) of surviving past 7 years, five sequential parts average `50` years total, and 80% of parts fail by $-\ln(0.20) / 0.10 = 16.1$ years (`29.0` months for daily running shoes).
+A computer part has a 49.7% chance of lasting past 7 years. Five parts in a row last 50 years on average, because their means simply add.
 
 ### Exercise 4
 
-Suppose an average of `30` customers per hour arrive at a store and inter-arrival gaps follow an exponential distribution. Replace the code in that chunk so that, starting from `arrivals_per_hr = 30`, it computes average minutes between arrivals `mean_gap_min`, per-minute decay rate `rate_m`, average minutes for three customers to arrive `three_cust_min`, `prob_under_1` ($P(X < 1)$), `prob_over_5` ($P(X > 5)$), and 70th percentile `p70_min`. Render.
+Customers arrive at a store at an average of 30 per hour, with exponential gaps between arrivals. Replace the code so that it finds the average gap in minutes, the average time for three customers, the chance of a gap under 1 minute or over 5 minutes, and the 70th percentile. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -761,7 +786,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: exponential-waiting-times-and-memorylessness-4
 #| echo: false
 learnr2::question(
-  "Suppose an average of 30 customers per hour arrive at a store and inter-arrival gaps follow an exponential distribution. Replace the code in that chunk so that, starting from arrivals_per_hr = 30, it computes average minutes between arrivals mean_gap_min, per-minute decay rate rate_m, average minutes for three customers to arrive three_cust_min, prob_under_1, prob_over_5, and 70th percentile p70_min. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Customers arrive at a store at an average of 30 per hour, with exponential gaps between arrivals. Replace the code so that it finds the average gap in minutes, the average time for three customers, the chance of a gap under 1 minute or over 5 minutes, and the 70th percentile. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -786,11 +811,11 @@ tibble(arrivals_per_hr = 30) |>
 
 ###
 
-At 30 arrivals per hour ($\mu = 2$ minutes, $m = 0.50$), three arrivals average `6` minutes, `39.3%` of gaps are under 1 minute, `70%` finish within `2.41` minutes, and only `8.21%` exceed 5 minutes—though real store traffic can violate the model when shoppers arrive in groups or rush hours shift the arrival rate.
+At 30 arrivals an hour, the average gap is 2 minutes, and 39.3% of gaps are under 1 minute. Real traffic can break the model when shoppers arrive in groups.
 
 ### Exercise 5
 
-The exponential distribution is the unique continuous distribution on $[0, \infty)$ with the *memoryless property* $P(X > r + t \mid X > r) = P(X > t)$: elapsed waiting time $r$ never changes the distribution of remaining time $t$. Replace the code in that chunk so that it tests all three memoryless scenarios from Section 5.3—`"Store gap Exp(0.5)"` (`elapsed_r = 5`, `extra_t = 1`), `"Computer part Exp(0.1)"` (`10` and `7`), and `"Postal clerk Exp(0.25)"` (`4` and `3`)—comparing `cond_prob` ($P(X > r + t) / P(X > r)$), `fresh_prob` ($P(X > t)$), and `difference`. Render.
+Exponential waiting times are *memoryless*: the time already waited does not change the chance of waiting longer. Replace the code so that it checks this for three Section 5.3 cases, comparing $P(X > r + t \mid X > r)$ with $P(X > t)$. Store gaps: m = 0.5, r = 5, t = 1. Computer part: m = 0.1, r = 10, t = 7. Postal clerk: m = 0.25, r = 4, t = 3. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -798,7 +823,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: exponential-waiting-times-and-memorylessness-5
 #| echo: false
 learnr2::question(
-  "The exponential distribution is the unique continuous distribution on [0, infinity) with the memoryless property P(X > r + t | X > r) = P(X > t): elapsed waiting time r never changes the distribution of remaining time t. Replace the code in that chunk so that it tests all three memoryless scenarios from Section 5.3—\"Store gap Exp(0.5)\" (elapsed_r = 5, extra_t = 1), \"Computer part Exp(0.1)\" (10 and 7), and \"Postal clerk Exp(0.25)\" (4 and 3)—comparing cond_prob, fresh_prob, and difference. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Exponential waiting times are memoryless: the time already waited does not change the chance of waiting longer. Replace the code so that it checks this for three Section 5.3 cases, comparing P(X > r + t | X > r) with P(X > t). Store gaps: m = 0.5, r = 5, t = 1. Computer part: m = 0.1, r = 10, t = 7. Postal clerk: m = 0.25, r = 4, t = 3. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -826,11 +851,11 @@ tibble(
 
 ###
 
-Because $e^{-m(r + t)} / e^{-mr} = e^{-mt}$, `cond_prob` and `fresh_prob` match to machine precision (`0.607`, `0.497`, and `0.472`), meaning a 10-year-old exponential component is statistically "as good as new" until sudden failure—unlike mechanical parts that suffer physical wear.
+Because $e^{-m(r + t)} / e^{-mr} = e^{-mt}$, the two probabilities match exactly. A computer part that has already lasted 10 years is as good as new.
 
 ### Exercise 6
 
-Verify the memoryless property by simulation on the store inter-arrival model ($m = 0.50$). Replace the code in that chunk so that, with random seed `5`, it draws `10,000` exponential waiting times `gap_min` and summarizes `n_total`, the overall proportion exceeding 1 minute (`emp_over_1`), the count of gaps exceeding 5 minutes (`n_already_over_5`), the conditional proportion of those 5-minute survivors that exceed 6 minutes (`emp_over_6_given_5`), and exact `theo_prob` ($e^{-0.5}$). Render.
+Replace the code so that, with random seed 5, it simulates 10,000 store gaps with m = 0.5. Compare the share of all gaps over 1 minute with the share of gaps over 5 minutes that last past 6, and with $e^{-0.5}$. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -838,7 +863,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: exponential-waiting-times-and-memorylessness-6
 #| echo: false
 learnr2::question(
-  "Verify the memoryless property by simulation on the store inter-arrival model (m = 0.50). Replace the code in that chunk so that, with random seed 5, it draws 10,000 exponential waiting times gap_min and summarizes n_total, the overall proportion exceeding 1 minute (emp_over_1), the count of gaps exceeding 5 minutes (n_already_over_5), the conditional proportion of those 5-minute survivors that exceed 6 minutes (emp_over_6_given_5), and exact theo_prob. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code so that, with random seed 5, it simulates 10,000 store gaps with m = 0.5. Compare the share of all gaps over 1 minute with the share of gaps over 5 minutes that last past 6, and with e^(-0.5). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -862,19 +887,44 @@ tibble(gap_min = rexp(10000, rate = 0.5)) |>
 
 ###
 
-Among the `793` simulated lulls that had already lasted past 5 minutes, `62.3%` waited at least 1 additional minute past 6—right alongside the `61.3%` unconditional rate across all `10,000` gaps and the exact $e^{-0.5} = 0.607$ benchmark.
+Of the 793 gaps that had already lasted 5 minutes, 62.3% lasted at least 1 more minute. That matches the 61.3% of all gaps over 1 minute, as the memoryless property predicts.
 
 ### Exercise 7
 
-Section 5.3 establishes the fundamental duality between continuous waiting times and discrete event counts: independent $\text{Exp}(\lambda)$ gaps between events produce $\text{Poisson}(\lambda)$ event counts per unit time. Replace the code in that chunk so that, for the city police station receiving `calls_per_min = 4`, it computes `mean_gap_sec`, the exponential probability that the next call arrives in under 10 seconds (`prob_gap_under_10s`), the Poisson probability of `5` calls in a minute (`prob_exact_5_in_1m`), fewer than `5` calls in a minute (`prob_under_5_in_1m`), and more than `40` calls in an 8-minute window (`prob_over_40_in_8m`). Render.
-
-In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+In your own words, what is the memoryless property of the exponential distribution?
 
 ```{r}
 #| label: exponential-waiting-times-and-memorylessness-7
 #| echo: false
 learnr2::question(
-  "Section 5.3 establishes the fundamental duality between continuous waiting times and discrete event counts: independent Exp(lambda) gaps between events produce Poisson(lambda) event counts per unit time. Replace the code in that chunk so that, for the city police station receiving calls_per_min = 4, it computes mean_gap_sec, the exponential probability that the next call arrives in under 10 seconds (prob_gap_under_10s), the Poisson probability of 5 calls in a minute (prob_exact_5_in_1m), fewer than 5 calls in a minute (prob_under_5_in_1m), and more than 40 calls in an 8-minute window (prob_over_40_in_8m). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "In your own words, what is the memoryless property of the exponential distribution?",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The time you have already waited does not change how much longer you are likely to wait. A part that has lasted 10 years is as likely to last 7 more years as a brand-new part.
+
+###
+
+The exponential distribution is the only continuous distribution with the memoryless property. Parts that wear out with age do not follow it.
+
+### Exercise 8
+
+If the gaps between events are exponential with rate $\lambda$, the number of events per unit of time is Poisson with mean $\lambda$. A police station gets 4 calls a minute. Replace the code so that it finds the average gap in seconds, the chance of a gap under 10 seconds, and the Poisson chances of exactly 5 calls in a minute, fewer than 5, and more than 40 in 8 minutes. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: exponential-waiting-times-and-memorylessness-8
+#| echo: false
+learnr2::question(
+  "If the gaps between events are exponential with rate lambda, the number of events per unit of time is Poisson with mean lambda. A police station gets 4 calls a minute. Replace the code so that it finds the average gap in seconds, the chance of a gap under 10 seconds, and the Poisson chances of exactly 5 calls in a minute, fewer than 5, and more than 40 in 8 minutes. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -883,7 +933,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: exponential-waiting-times-and-memorylessness-7-answer
+#| label: exponential-waiting-times-and-memorylessness-8-answer
 #| echo: true
 tibble(calls_per_min = 4) |>
   mutate(
@@ -898,19 +948,19 @@ tibble(calls_per_min = 4) |>
 
 ###
 
-With calls arriving every `15` seconds on average ($T \sim \text{Exp}(4)$ minutes), `48.7%` of consecutive calls arrive within 10 seconds, while discrete counts follow $\text{Poisson}(4)$ per minute (`15.6%` chance of 5 calls, `62.9%` chance of at most 4 calls) and $\text{Poisson}(32)$ per 8 minutes (`7.07%` chance of exceeding 40 calls).
+Calls arrive every 15 seconds on average, and 48.7% of gaps are under 10 seconds. Over 8 minutes, the count of calls is Poisson with mean 32.
 
-### Exercise 8
+### Exercise 9
 
-Demonstrate that continuous exponential inter-arrival times generate discrete Poisson counts directly. Replace the code in that chunk so that, with random seed `5`, it simulates `10,000` independent $\text{Exp}(4)$ call gaps, accumulates arrival timestamps into integer minutes `0` through `1999` (filling zero-call minutes with `0`), and compares empirical `emp_mean`, `emp_var`, `emp_exact_5`, and `emp_under_5` against `theo_exact_5` and `theo_under_5` from $\text{Poisson}(4)$. Render.
+Replace the code so that, with random seed 5, it simulates 10,000 exponential gaps at 4 calls a minute, counts the calls in each of the first 2,000 minutes, including minutes with none, and compares those counts with Poisson(4). Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
 ```{r}
-#| label: exponential-waiting-times-and-memorylessness-8
+#| label: exponential-waiting-times-and-memorylessness-9
 #| echo: false
 learnr2::question(
-  "Demonstrate that continuous exponential inter-arrival times generate discrete Poisson counts directly. Replace the code in that chunk so that, with random seed 5, it simulates 10,000 independent Exp(4) call gaps, accumulates arrival timestamps into integer minutes 0 through 1999 (filling zero-call minutes with 0), and compares empirical emp_mean, emp_var, emp_exact_5, and emp_under_5 against theo_exact_5 and theo_under_5 from Poisson(4). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code so that, with random seed 5, it simulates 10,000 exponential gaps at 4 calls a minute, counts the calls in each of the first 2,000 minutes, including minutes with none, and compares those counts with Poisson(4). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -919,7 +969,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: exponential-waiting-times-and-memorylessness-8-answer
+#| label: exponential-waiting-times-and-memorylessness-9-answer
 #| echo: true
 set.seed(5)
 tibble(gap = rexp(10000, rate = 4)) |>
@@ -940,19 +990,19 @@ tibble(gap = rexp(10000, rate = 4)) |>
 
 ###
 
-Purely from continuous $\text{Exp}(4)$ time gaps, the `2,000` one-minute windows exhibit equal mean and variance (`4.00` and `3.87`) and match $\text{Poisson}(4)$ probabilities to within half a percentage point (`0.158` vs `0.156` for 5 calls and `0.624` vs `0.629` for under 5 calls).
+Counts built only from exponential gaps have a mean of 4.00 and a variance of 3.87. A Poisson distribution has equal mean and variance.
 
-### Exercise 9
+### Exercise 10
 
-Radioactive isotopes obey the exact same exponential law over millennia. Replace the code in that chunk so that, for Carbon-14 with annual `decay_rate = 0.000121` from Section 5.3's practice exercises, it computes mean lifetime `mean_years`, exact median `exact_half_life`, the fraction decaying before `5,730` years (`prob_by_5730`), the fraction surviving past `10,000` years (`prob_over_10000`), and the 30th percentile `p30_years`. Render.
+Carbon-14 decays exponentially at a rate of 0.000121 per year, as in Section 5.3's practice exercises. Replace the code so that it finds the mean lifetime, the median, the share decayed by 5,730 years, the share surviving past 10,000 years, and the 30th percentile. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
 ```{r}
-#| label: exponential-waiting-times-and-memorylessness-9
+#| label: exponential-waiting-times-and-memorylessness-10
 #| echo: false
 learnr2::question(
-  "Radioactive isotopes obey the exact same exponential law over millennia. Replace the code in that chunk so that, for Carbon-14 with annual decay_rate = 0.000121 from Section 5.3's practice exercises, it computes mean lifetime mean_years, exact median exact_half_life, the fraction decaying before 5,730 years (prob_by_5730), the fraction surviving past 10,000 years (prob_over_10000), and the 30th percentile p30_years. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Carbon-14 decays exponentially at a rate of 0.000121 per year, as in Section 5.3's practice exercises. Replace the code so that it finds the mean lifetime, the median, the share decayed by 5,730 years, the share surviving past 10,000 years, and the 30th percentile. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -961,7 +1011,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: exponential-waiting-times-and-memorylessness-9-answer
+#| label: exponential-waiting-times-and-memorylessness-10-answer
 #| echo: true
 tibble(decay_rate = 0.000121) |>
   mutate(
@@ -976,19 +1026,19 @@ tibble(decay_rate = 0.000121) |>
 
 ###
 
-Carbon-14's physical half-life (`5,728.5` years at $m = 0.000121$, where `50.01%` has decayed by year `5,730`) is simply the median of its exponential lifetime distribution, while its mean lifetime stretches to `8,264` years because `29.8%` of atoms survive past `10,000` years (`30%` decay by `2,948` years).
+The half-life of carbon-14, 5,728.5 years, is simply the median of its exponential lifetime. The mean lifetime is longer, 8,264 years, because a long right tail of atoms survives.
 
-### Exercise 10
+### Exercise 11
 
-Replace the code in that chunk so that it plots exponential density curves across `x` from `0` to `15` (in steps of `0.1`) comparing three Chapter 5 decay rates on one chart: `"Store arrivals (m = 0.50)"`, `"Postal clerk (m = 0.25)"`, and `"Computer part (m = 0.10)"`. Render.
+Replace the code so that it plots, on one graph from 0 to 15, the exponential densities for three of the chapter's rates: store arrivals, m = 0.50, the postal clerk, m = 0.25, and the computer part, m = 0.10. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: exponential-waiting-times-and-memorylessness-10
+#| label: exponential-waiting-times-and-memorylessness-11
 #| echo: false
 learnr2::question(
-  "Replace the code in that chunk so that it plots exponential density curves across x from 0 to 15 (in steps of 0.1) comparing three Chapter 5 decay rates on one chart: \"Store arrivals (m = 0.50)\", \"Postal clerk (m = 0.25)\", and \"Computer part (m = 0.10)\". Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Replace the code so that it plots, on one graph from 0 to 15, the exponential densities for three of the chapter's rates: store arrivals, m = 0.50, the postal clerk, m = 0.25, and the computer part, m = 0.10. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -999,7 +1049,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: exponential-waiting-times-and-memorylessness-10-answer
+#| label: exponential-waiting-times-and-memorylessness-11-answer
 #| echo: true
 #| fig-alt: "Line chart comparing three exponential probability density curves from x = 0 to 15 for decay rates m = 0.50, 0.25, and 0.10. Higher decay rates start higher on the y-axis at f(0) = m (0.50 vs. 0.25 vs. 0.10) and drop much more steeply toward zero."
 expand_grid(
@@ -1021,19 +1071,19 @@ expand_grid(
 
 ###
 
-Every exponential density curve intercepts the vertical axis at $f(0) = m$: larger decay rates (`m = 0.50`) pack probability near zero and plunge rapidly, whereas smaller decay rates (`m = 0.10`) start low and stretch a long right tail.
+Every exponential curve starts at $f(0) = m$. A larger rate packs probability near zero, while a smaller one stretches into a long right tail.
 
-### Exercise 11
+### Exercise 12
 
-Create a polished publication-quality plot of the postal clerk exponential distribution ($\text{Exp}(0.25)$) across `0` to `16` minutes. Shade the area under $f(x) = 0.25 e^{-0.25x}$ between `4` and `5` minutes ($P(4 < X < 5) = 0.0814$), add vertical reference lines at the median (`2.77` min) and mean (`4.00` min), format axes cleanly, and include a clear title, a subtitle stating the shaded interval probability and median-versus-mean gap, and an OpenStax Chapter 5 caption with a minimal theme. Render.
+Replace the code with a plot of the postal clerk's density from 0 to 16 minutes, shading the area from 4 to 5 minutes, with lines at the median and the mean. Add a title, axis labels, a subtitle that states the main finding, and a caption giving the source. Give it a minimal theme. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: exponential-waiting-times-and-memorylessness-11
+#| label: exponential-waiting-times-and-memorylessness-12
 #| echo: false
 learnr2::question(
-  "Create a polished publication-quality plot of the postal clerk exponential distribution (Exp(0.25)) across 0 to 16 minutes. Shade the area under f(x) = 0.25 * e^(-0.25 * x) between 4 and 5 minutes (probability 0.0814), add vertical reference lines at the median (2.77 min) and mean (4.00 min), format axes cleanly, and include a clear title, a subtitle stating the shaded interval probability and median-versus-mean gap, and an OpenStax Chapter 5 caption with a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Replace the code with a plot of the postal clerk's density from 0 to 16 minutes, shading the area from 4 to 5 minutes, with lines at the median and the mean. Add a title, axis labels, a subtitle that states the main finding, and a caption giving the source. Give it a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -1044,7 +1094,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: exponential-waiting-times-and-memorylessness-11-answer
+#| label: exponential-waiting-times-and-memorylessness-12-answer
 #| echo: true
 #| fig-alt: "Exponential density curve for postal clerk service times Exp(0.25) from 0 to 16 minutes, shading the region between 4 and 5 minutes (area 0.0814) and marking the 2.77-minute median and 4.00-minute mean. Density falls smoothly from 0.25 at 0 minutes to below 0.005 at 16 minutes."
 tibble(minutes = seq(0, 16, by = 0.05)) |>
@@ -1076,11 +1126,36 @@ tibble(minutes = seq(0, 16, by = 0.05)) |>
 
 ###
 
-Visualizing $f(x) = 0.25 e^{-0.25x}$ alongside the shaded 4-to-5-minute slice (`0.0814`) shows immediately why most service interactions are brief (`50%` under `2.77` minutes) even as occasional long transactions pull the average up to `4.00` minutes.
+The shaded slice holds only 0.0814 of the probability. Most visits are short, with half under 2.77 minutes, but a few long ones pull the mean up to 4.00.
 
-### Exercise 12
+### Exercise 13
 
-Commit and push all changes in your repository with a clear message such as:
+Describe what this graphic shows.
+
+```{r}
+#| label: exponential-waiting-times-and-memorylessness-13
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The graphic shows the postal clerk's exponential density, falling from 0.25 at zero to nearly nothing by 16 minutes. The shaded area from 4 to 5 minutes is 0.0814, and the median of 2.77 minutes sits left of the mean of 4.00 minutes.
+
+###
+
+In a right-skewed distribution, the mean sits above the median. The exponential distribution is always skewed this way.
+
+### Exercise 14
+
+Commit `analysis.qmd` with the message below, and push.
 
 ```default
 Finish exponential waiting times and memorylessness section
@@ -1089,10 +1164,10 @@ Finish exponential waiting times and memorylessness section
 In the bash Terminal, run `git log --oneline -3`. CP/CR.
 
 ```{r}
-#| label: exponential-waiting-times-and-memorylessness-12
+#| label: exponential-waiting-times-and-memorylessness-14
 #| echo: false
 learnr2::question(
-  "Commit and push all changes in your repository with a clear message such as: Finish exponential waiting times and memorylessness section. In the bash Terminal, run git log --oneline -3. CP/CR.",
+  "Commit analysis.qmd with the message below, and push. Finish exponential waiting times and memorylessness section In the bash Terminal, run git log --oneline -3. CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -1108,13 +1183,13 @@ e4f5g6h Initial setup of analysis.qmd and .gitignore
 
 ###
 
-Your repository now documents both continuous probability models from Chapter 5 with reproducible analytical checks, simulations, and density plots.
+The uniform distribution models a quantity that is equally likely anywhere in a range. The exponential distribution models the time until an event, when events happen at a steady average rate.
 
 ## Summary
 
-This tutorial covered [Chapter 5: Continuous Random Variables](https://openstax.org/books/introductory-statistics-2e/pages/5-introduction) from [*Introductory Statistics*](https://openstax.org/details/books/introductory-statistics-2e) (2nd edition) by Barbara Illowsky and Susan Dean. You have learned how continuous probability density functions represent probabilities as interval areas with zero mass at single points, how to compute moments, quantiles, and conditional probabilities on restricted domains for $U(a, b)$, and how to model waiting times, component lifetimes, the memoryless property, and Poisson event counts with $\text{Exp}(m)$.
+This tutorial covered [Chapter 5: Continuous Random Variables](https://openstax.org/books/introductory-statistics-2e/pages/5-introduction) from [*Introductory Statistics*](https://openstax.org/details/books/introductory-statistics-2e) (2nd edition) by Barbara Illowsky and Susan Dean. You learned how a density curve turns probability into area, how to find probabilities and percentiles for the uniform distribution, and how the exponential distribution models waiting times.
 
-For deeper mathematical treatment of continuous random variables, memorylessness, and Poisson processes, see Joseph K. Blitzstein and Jessica Hwang's [*Introduction to Probability*](https://projects.iq.harvard.edu/stat110/home) (2nd edition, CRC Press) and Sheldon M. Ross's [*Introduction to Probability Models*](https://www.sciencedirect.com/book/9780128143469/introduction-to-probability-models). To explore R's built-in distribution functions further, consult the [Distributions reference page](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/Distributions.html) in base R.
+For more on continuous random variables and Poisson processes, see Joseph K. Blitzstein and Jessica Hwang's [*Introduction to Probability*](https://projects.iq.harvard.edu/stat110/home) and Sheldon M. Ross's [*Introduction to Probability Models*](https://www.sciencedirect.com/book/9780128143469/introduction-to-probability-models). R's [Distributions reference page](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/Distributions.html) lists every distribution built into base R.
 
 Many sentences in this tutorial come from the chapter, used under the book's [CC BY-NC-SA 4.0 license](https://creativecommons.org/licenses/by-nc-sa/4.0/).
 
@@ -1140,7 +1215,7 @@ Your answer should look like `https://github.com/your-github-username/continuous
 
 ###
 
-Replacing graphing-calculator menu keystrokes with readable R scripts makes every distribution parameter, cutoff, and random seed inspectable and reproducible.
+For any continuous distribution, the cumulative probability $P(X \le x)$ is the area under $f(x)$ to the left of $x$. A percentile runs the other way, from an area back to a value of $x$.
 
 ### Exercise 2
 
@@ -1168,7 +1243,7 @@ Your answer should look like `https://your-github-username.github.io/continuous-
 
 ###
 
-Next in Chapter 6, you will apply the exact same density-curve and cumulative-area principles to bell-shaped normal distributions and standard $z$-scores.
+The normal distribution is another continuous distribution. Its probabilities, too, are areas under a density curve.
 
 ## Your Answers
 

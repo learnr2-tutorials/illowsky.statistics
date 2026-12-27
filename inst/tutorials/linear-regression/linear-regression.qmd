@@ -30,7 +30,7 @@ learnr2::student_info()
 
 ## Introduction
 
-This tutorial covers [Chapter 12: Linear Regression and Correlation](https://openstax.org/books/introductory-statistics-2e/pages/12-introduction) from [*Introductory Statistics*](https://openstax.org/details/books/introductory-statistics-2e) (2nd edition) by Barbara Illowsky and Susan Dean. You will learn how to fit and interpret least-squares regression lines, measure linear association with the correlation coefficient $r$ and coefficient of determination $r^2$, test whether a population correlation differs significantly from zero, and diagnose prediction pitfalls, outliers, and influential points.
+This tutorial covers [Chapter 12: Linear Regression and Correlation](https://openstax.org/books/introductory-statistics-2e/pages/12-introduction) from [*Introductory Statistics*](https://openstax.org/details/books/introductory-statistics-2e) (2nd edition) by Barbara Illowsky and Susan Dean. You will fit least-squares lines, measure linear association with the correlation coefficient $r$ and its square $r^2$, test whether a correlation is significant, and look for outliers and influential points. Open this tutorial in Chrome or Edge, so that its voice questions work.
 
 ### Exercise 1
 
@@ -68,7 +68,7 @@ analysis_files
 
 ###
 
-In statistics, a bivariate linear equation is written $y = a + bx$, where $x$ is the independent (explanatory) variable, $y$ is the dependent (response) variable, $a$ is the $y$-intercept at $x = 0$, and $b$ is the slope measuring average change in $y$ per one-unit increase in $x$.
+A linear equation $y = a + bx$ has a *y-intercept* $a$, the value of $y$ when $x$ is 0, and a *slope* $b$, the change in $y$ for each one-unit increase in $x$.
 
 ### Exercise 2
 
@@ -97,15 +97,15 @@ library(scales)
 
 ###
 
-Instead of relying on graphing-calculator menus, we fit linear models in R and use **broom** to extract tidy tables of coefficients, fitted values, residuals, and goodness-of-fit summaries.
+**broom** turns a fitted model into tidy tables of coefficients, fitted values, residuals, and summary statistics.
 
 ## Least-Squares Lines, Residuals, and Correlation
 
-Real bivariate measurements rarely fall on a single straight line. When a scatter plot reveals a linear pattern, the *least-squares regression line* $\hat{y} = a + bx$ chooses the intercept $a$ and slope $b$ that minimize the Sum of Squared Errors, $SSE = \sum (y_i - \hat{y}_i)^2$, while Pearson's correlation coefficient $r$ and its square $r^2$ quantify how tightly the points cluster around that line.
+Real data rarely fall on a straight line. The *least-squares line* is the line that makes the sum of squared vertical distances from the points as small as possible.
 
 ### Exercise 1
 
-Start a new chunk in `analysis.qmd` that compares three exact linear cost equations from Section 12.1: `"Svetlana tutoring"` (a \$25 one-time fee plus \$15 per hour), `"Tax return prep"` (a \$31.50 fixed charge plus \$32 per hour), and `"Resort SCUBA"` (a \$25 up-front fee plus \$12.50 per hour). Evaluate `total_cost = intercept + slope * hours` at `0`, `1`, `3`, and `6` hours and reshape the hours across columns `hr_0`, `hr_1`, `hr_3`, and `hr_6`. Render.
+Start a new chunk with three of the chapter's cost equations: tutoring at \$25 plus \$15 an hour, tax preparation at \$31.50 plus \$32 an hour, and SCUBA rental at \$25 plus \$12.50 an hour. Show each total cost at 0, 1, 3, and 6 hours, with one column for each number of hours. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -113,7 +113,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: least-squares-lines-residuals-and-correlation-1
 #| echo: false
 learnr2::question(
-  "Start a new chunk in analysis.qmd that compares three exact linear cost equations from Section 12.1: \"Svetlana tutoring\" (a $25 one-time fee plus $15 per hour), \"Tax return prep\" (a $31.50 fixed charge plus $32 per hour), and \"Resort SCUBA\" (a $25 up-front fee plus $12.50 per hour). Evaluate total_cost = intercept + slope * hours at 0, 1, 3, and 6 hours and reshape the hours across columns hr_0, hr_1, hr_3, and hr_6. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Start a new chunk with three of the chapter's cost equations: tutoring at $25 plus $15 an hour, tax preparation at $31.50 plus $32 an hour, and SCUBA rental at $25 plus $12.50 an hour. Show each total cost at 0, 1, 3, and 6 hours, with one column for each number of hours. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -136,11 +136,11 @@ tibble(
 
 ###
 
-At `hr_0`, each total cost equals its $y$-intercept (`25`, `31.5`, and `25` dollars), and every additional hour adds exactly `slope` dollars, pushing a 6-hour tax job to \$223.50 compared with \$115 for tutoring and \$100 for SCUBA rental.
+At 0 hours, each cost equals its y-intercept, and each extra hour adds the slope. Six hours of tax preparation cost \$223.50, against \$115 for tutoring.
 
 ### Exercise 2
 
-Turn to Chapter 12's central empirical dataset: a random sample of 11 statistics students with `third_exam` scores (out of 80): `65, 67, 71, 71, 66, 75, 67, 70, 71, 69, 69`, and `final_exam` scores (out of 200): `175, 133, 185, 163, 126, 198, 153, 163, 159, 151, 159`. Replace the code in that chunk so that it creates this 11-row tibble and summarizes sample size `n`, means `mean_x` and `mean_y`, standard deviations `sd_x` and `sd_y`, and Pearson correlation `r`. Render.
+Replace the code with the chapter's sample of 11 statistics students, with `third_exam` scores out of 80 (65, 67, 71, 71, 66, 75, 67, 70, 71, 69, 69) and `final_exam` scores out of 200 (175, 133, 185, 163, 126, 198, 153, 163, 159, 151, 159). Calculate the mean and standard deviation of each, and the correlation between them. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -148,7 +148,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: least-squares-lines-residuals-and-correlation-2
 #| echo: false
 learnr2::question(
-  "Turn to Chapter 12's central empirical dataset: a random sample of 11 statistics students with third_exam scores (out of 80): 65, 67, 71, 71, 66, 75, 67, 70, 71, 69, 69, and final_exam scores (out of 200): 175, 133, 185, 163, 126, 198, 153, 163, 159, 151, 159. Replace the code in that chunk so that it creates this 11-row tibble and summarizes sample size n, means mean_x and mean_y, standard deviations sd_x and sd_y, and Pearson correlation r. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code with the chapter's sample of 11 statistics students, with third_exam scores out of 80 (65, 67, 71, 71, 66, 75, 67, 70, 71, 69, 69) and final_exam scores out of 200 (175, 133, 185, 163, 126, 198, 153, 163, 159, 151, 159). Calculate the mean and standard deviation of each, and the correlation between them. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -177,11 +177,11 @@ exams |>
 
 ###
 
-Third-exam scores average `69.2` (`sd_x = 2.86`) and final-exam scores average `160.5` (`sd_y = 20.8`), with a moderately strong positive correlation of $r = 0.663$ indicating that higher third-exam scores tend to pair with higher final-exam scores.
+The *correlation coefficient* $r$, between −1 and 1, measures how closely the points follow a straight line. Here $r = 0.663$, a moderately strong positive association.
 
 ### Exercise 3
 
-Always inspect a scatter plot before trusting a regression equation. Replace the code in that chunk so that it plots `final_exam` on the vertical axis against `third_exam` on the horizontal axis for the 11 students, adds a linear trend line without a confidence ribbon, and marks the sample centroid $(\bar{x}, \bar{y})$ as a distinct diamond point. Render.
+Replace the code with a scatter plot of `final_exam` against `third_exam`, with a straight trend line and a diamond at the point of the two means. Add a title, axis labels, and a minimal theme. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
@@ -189,7 +189,7 @@ Take a screenshot of the plot in your rendered page and paste it below.
 #| label: least-squares-lines-residuals-and-correlation-3
 #| echo: false
 learnr2::question(
-  "Always inspect a scatter plot before trusting a regression equation. Replace the code in that chunk so that it plots final_exam on the vertical axis against third_exam on the horizontal axis for the 11 students, adds a linear trend line without a confidence ribbon, and marks the sample centroid as a distinct diamond point. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Replace the code with a scatter plot of final_exam against third_exam, with a straight trend line and a diamond at the point of the two means. Add a title, axis labels, and a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -225,11 +225,11 @@ ggplot(exams, aes(x = third_exam, y = final_exam)) +
 
 ###
 
-Every least-squares regression line passes directly through the sample center of gravity $(\bar{x}, \bar{y}) = (69.2, 160.5)$, while the scatter plot immediately flags one student at `(65, 175)` sitting well above the upward pattern.
+Every least-squares line passes through the point of means, $(\bar{x}, \bar{y}) = (69.2, 160.5)$. The plot also shows one student, at (65, 175), well above the pattern.
 
 ### Exercise 4
 
-Verify Chapter 12's algebraic formulas for the least-squares line on the 11 exam pairs. Replace the code in that chunk so that it computes `ss_xx` $\sum (x_i - \bar{x})^2$, `ss_xy` $\sum (x_i - \bar{x})(y_i - \bar{y})$, `slope = ss_xy / ss_xx`, `slope_from_r = r * (sd_y / sd_x)`, `intercept` $\bar{y} - b\bar{x}$, correlation `r`, coefficient of determination `r_squared`, and unexplained variation share `1 - r_squared`. Render.
+Replace the code to calculate the slope and intercept of the least-squares line with the chapter's formulas, once from sums of squares and once from r and the two standard deviations. Also find r, r squared, and 1 minus r squared. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -237,7 +237,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: least-squares-lines-residuals-and-correlation-4
 #| echo: false
 learnr2::question(
-  "Verify Chapter 12's algebraic formulas for the least-squares line on the 11 exam pairs. Replace the code in that chunk so that it computes ss_xx, ss_xy, slope = ss_xy / ss_xx, slope_from_r = r * (sd_y / sd_x), intercept, correlation r, coefficient of determination r_squared, and unexplained variation share 1 - r_squared. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code to calculate the slope and intercept of the least-squares line with the chapter's formulas, once from sums of squares and once from r and the two standard deviations. Also find r, r squared, and 1 minus r squared. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -268,19 +268,44 @@ exams |>
 
 ###
 
-Both formulas produce `slope = 4.83` (`4.8274`) and `intercept = -173.51`, meaning each 1-point gain on the third exam predicts an average increase of `4.83` final-exam points, while $r^2 = 0.440$ indicates that `44.0%` of the variation in final-exam scores is explained by third-exam scores (leaving `56.0%` unexplained).
+Both formulas give a slope of 4.83. The *coefficient of determination*, $r^2 = 0.440$, says that third-exam scores explain 44.0% of the variation in final-exam scores.
 
 ### Exercise 5
 
-Now fit the linear regression of `final_exam` on `third_exam` using R's built-in linear modeling engine and **broom**. Replace the code in that chunk so that it prints the tidied coefficient table (`term`, `estimate`, `std.error`, `statistic`, `p.value`) alongside the single-row model summary (`r.squared`, `sigma`, `statistic`, `p.value`, `df.residual`). Render.
-
-In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+In your own words, what does the coefficient of determination, r squared, tell you?
 
 ```{r}
 #| label: least-squares-lines-residuals-and-correlation-5
 #| echo: false
 learnr2::question(
-  "Now fit the linear regression of final_exam on third_exam using R's built-in linear modeling engine and broom. Replace the code in that chunk so that it prints the tidied coefficient table (term, estimate, std.error, statistic, p.value) alongside the single-row model summary (r.squared, sigma, statistic, p.value, df.residual). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "In your own words, what does the coefficient of determination, r squared, tell you?",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+It tells you the share of the variation in the response that the regression line explains. Here, third-exam scores explain 44% of the variation in final-exam scores.
+
+###
+
+The remaining 56.0%, which is $1 - r^2$, is variation in final-exam scores that the line does not explain.
+
+### Exercise 6
+
+Replace the code to fit a linear regression of `final_exam` on `third_exam`, and show its coefficient table and model summary. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: least-squares-lines-residuals-and-correlation-6
+#| echo: false
+learnr2::question(
+  "Replace the code to fit a linear regression of final_exam on third_exam, and show its coefficient table and model summary. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -289,7 +314,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: least-squares-lines-residuals-and-correlation-5-answer
+#| label: least-squares-lines-residuals-and-correlation-6-answer
 #| echo: true
 exams <- tibble(
   third_exam = c(65, 67, 71, 71, 66, 75, 67, 70, 71, 69, 69),
@@ -304,19 +329,19 @@ glance(exam_fit) |>
 
 ###
 
-The fitted equation $\hat{y} = -173.51 + 4.83x$ matches Chapter 12's results without rounding loss, with residual standard deviation `sigma = 16.4` points on `df.residual = 9` degrees of freedom ($n - 2$ because estimating both intercept and slope consumes two degrees of freedom).
+The fitted line is $\hat{y} = -173.51 + 4.83x$, so each extra point on the third exam predicts 4.83 more points on the final. The residual standard deviation is 16.4 points, on $n - 2 = 9$ degrees of freedom.
 
-### Exercise 6
+### Exercise 7
 
-For each student, the *residual* $\varepsilon_i = y_i - \hat{y}_i$ measures the vertical signed distance from the regression line to the observed data point. Replace the code in that chunk so that it augments `exams` with fitted values `.fitted`, residuals `.resid`, and squared residuals `sq_resid`, sorted from largest to smallest absolute residual, and then summarizes `sum_resid` and `sse`. Render.
+Replace the code to add each student's fitted value, residual, and squared residual, sorted from the largest residual in absolute size to the smallest. Then find the sum of the residuals and the sum of squared errors. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
 ```{r}
-#| label: least-squares-lines-residuals-and-correlation-6
+#| label: least-squares-lines-residuals-and-correlation-7
 #| echo: false
 learnr2::question(
-  "For each student, the residual measures the vertical signed distance from the regression line to the observed data point. Replace the code in that chunk so that it augments exams with fitted values .fitted, residuals .resid, and squared residuals sq_resid, sorted from largest to smallest absolute residual, and then summarizes sum_resid and sse. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code to add each student's fitted value, residual, and squared residual, sorted from the largest residual in absolute size to the smallest. Then find the sum of the residuals and the sum of squared errors. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -325,7 +350,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: least-squares-lines-residuals-and-correlation-6-answer
+#| label: least-squares-lines-residuals-and-correlation-7-answer
 #| echo: true
 exams <- tibble(
   third_exam = c(65, 67, 71, 71, 66, 75, 67, 70, 71, 69, 69),
@@ -345,19 +370,19 @@ aug_exams |>
 
 ###
 
-Positive residuals lie above the line (underestimates, led by `(65, 175)` at `+34.7` points above `.fitted = 140.3`) and negative residuals lie below it (overestimates, led by `(66, 126)` at `-19.1` points), balancing to `sum_resid = 0` while their squares total `sse = 2,424` (nearly half contributed by that single `1,206` squared error).
+A *residual* is the observed $y$ minus the fitted $\hat{y}$, positive above the line and negative below it. The residuals sum to 0, and their squares sum to $SSE$ = 2,424.
 
-### Exercise 7
+### Exercise 8
 
-Confirm numerically that no competing line beats least squares on $SSE$. Replace the code in that chunk so that it evaluates four lines passing through $(\bar{x}, \bar{y})$—`"Horizontal mean (b = 0)"`, `"Flatter guess (b = 3.5)"`, `"Least squares (b = 4.83)"`, and `"Steeper guess (b = 6.0)"`—computing each line's intercept `a`, sum of squared errors `sse`, and proportional error reduction `1 - sse / sst` relative to the horizontal mean line. Render.
+Replace the code to compare four lines through the point of means, with slopes 0, 3.5, the least-squares slope, and 6.0. For each, find the intercept, the sum of squared errors, and the share of error removed compared with the flat line. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
 ```{r}
-#| label: least-squares-lines-residuals-and-correlation-7
+#| label: least-squares-lines-residuals-and-correlation-8
 #| echo: false
 learnr2::question(
-  "Confirm numerically that no competing line beats least squares on SSE. Replace the code in that chunk so that it evaluates four lines passing through the sample centroid—\"Horizontal mean (b = 0)\", \"Flatter guess (b = 3.5)\", \"Least squares (b = 4.83)\", and \"Steeper guess (b = 6.0)\"—computing each line's intercept a, sum of squared errors sse, and proportional error reduction 1 - sse / sst relative to the horizontal mean line. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code to compare four lines through the point of means, with slopes 0, 3.5, the least-squares slope, and 6.0. For each, find the intercept, the sum of squared errors, and the share of error removed compared with the flat line. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -366,7 +391,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: least-squares-lines-residuals-and-correlation-7-answer
+#| label: least-squares-lines-residuals-and-correlation-8-answer
 #| echo: true
 exams <- tibble(
   third_exam = c(65, 67, 71, 71, 66, 75, 67, 70, 71, 69, 69),
@@ -396,19 +421,19 @@ tibble(
 
 ###
 
-Tilting the slope away from `4.83` in either direction raises `sse` from its global minimum of `2,424` (`2,568` at `b = 3.5` and `2,537` at `b = 6.0`), and the proportional drop from the horizontal mean line's `4,327` to `2,424` is `0.440`—identical to $r^2$.
+No other line beats least squares, whose $SSE$ of 2,424 is the smallest. Its share of error removed compared with the flat line, 0.440, equals $r^2$.
 
-### Exercise 8
+### Exercise 9
 
-Examine Section 12.3's ice-cream shop study, which recorded noon temperature in degrees Fahrenheit (`70, 85, 65, 72, 80, 61, 75, 78, 68`) and daily ice-cream cones sold (`105, 240, 49, 147, 231, 38, 193, 196, 89`) across 9 randomly chosen days. Replace the code in that chunk so that it fits the linear regression of `cones` on `temp_f` and summarizes `n`, `intercept`, `slope`, `r`, `r_squared`, and residual standard deviation `s`. Render.
+Replace the code with the chapter's ice-cream study: noon temperature in degrees Fahrenheit (70, 85, 65, 72, 80, 61, 75, 78, 68) and cones sold (105, 240, 49, 147, 231, 38, 193, 196, 89) on 9 random days. Name the variables `temp_f` and `cones`. Fit a regression of `cones` on `temp_f`, and show the intercept, slope, r, r squared, and residual standard deviation. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
 ```{r}
-#| label: least-squares-lines-residuals-and-correlation-8
+#| label: least-squares-lines-residuals-and-correlation-9
 #| echo: false
 learnr2::question(
-  "Examine Section 12.3's ice-cream shop study, which recorded noon temperature in degrees Fahrenheit (70, 85, 65, 72, 80, 61, 75, 78, 68) and daily ice-cream cones sold (105, 240, 49, 147, 231, 38, 193, 196, 89) across 9 randomly chosen days. Replace the code in that chunk so that it fits the linear regression of cones on temp_f and summarizes n, intercept, slope, r, r_squared, and residual standard deviation s. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code with the chapter's ice-cream study: noon temperature in degrees Fahrenheit (70, 85, 65, 72, 80, 61, 75, 78, 68) and cones sold (105, 240, 49, 147, 231, 38, 193, 196, 89) on 9 random days. Name the variables temp_f and cones. Fit a regression of cones on temp_f, and show the intercept, slope, r, r squared, and residual standard deviation. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -417,7 +442,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: least-squares-lines-residuals-and-correlation-8-answer
+#| label: least-squares-lines-residuals-and-correlation-9-answer
 #| echo: true
 ice_cream <- tibble(
   temp_f = c(70, 85, 65, 72, 80, 61, 75, 78, 68),
@@ -438,19 +463,19 @@ tibble(
 
 ###
 
-Each additional degree Fahrenheit at noon is associated with `9.78` more cones sold (`intercept = -567`), with $r = 0.975$ and $r^2 = 0.950$ indicating that noon temperature accounts for `95.0%` of the variation in daily cone sales across these nine days.
+Each extra degree at noon goes with 9.78 more cones sold. With $r^2 = 0.950$, temperature explains 95.0% of the variation in daily sales.
 
-### Exercise 9
+### Exercise 10
 
-A *residuals plot* places the explanatory variable $x$ on the horizontal axis and the residual $y - \hat{y}$ on the vertical axis to verify linearity and constant error variance. Replace the code in that chunk so that it plots `.resid` against `temp_f` for the 9 ice-cream days with a dashed horizontal reference line at `0`. Render.
+Replace the code with a residual plot for the ice-cream model: the residuals against `temp_f`, with a dashed horizontal line at 0. Add a title, axis labels, and a minimal theme. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: least-squares-lines-residuals-and-correlation-9
+#| label: least-squares-lines-residuals-and-correlation-10
 #| echo: false
 learnr2::question(
-  "A residuals plot places the explanatory variable x on the horizontal axis and the residual y - yhat on the vertical axis to verify linearity and constant error variance. Replace the code in that chunk so that it plots .resid against temp_f for the 9 ice-cream days with a dashed horizontal reference line at 0. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Replace the code with a residual plot for the ice-cream model: the residuals against temp_f, with a dashed horizontal line at 0. Add a title, axis labels, and a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -461,7 +486,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: least-squares-lines-residuals-and-correlation-9-answer
+#| label: least-squares-lines-residuals-and-correlation-10-answer
 #| echo: true
 #| fig-alt: "Residual scatter plot of daily ice-cream cone residuals (-26 to +27 cones) against noon temperature (61 to 85 degrees Fahrenheit) across 9 random days, with a dashed horizontal reference line at 0. Points scatter above and below zero across cool and warm days without curvature, funneling spread, or extreme outliers."
 ice_cream <- tibble(
@@ -484,19 +509,25 @@ lm(cones ~ temp_f, data = ice_cream) |>
 
 ###
 
-Because the residuals bounce unpredictably between `-26` and `+27` cones across the full `61` to `85` degree range with no U-shape or widening fan, a straight-line model with constant variance is well supported.
+If a straight line fits, a *residual plot* shows no curve and no widening fan. These residuals scatter between −26 and 27 cones with no pattern, so the line fits well.
 
-### Exercise 10
+### Exercise 11
 
-Compare how the sign and magnitude of $r$ track the slope and $r^2$ across three additional Chapter 12 datasets: `"Athlete endorsements vs pay"` (`x = 0, 3, 2, 1, 5, 5, 4, 3, 0, 4` endorsements and `y = 2, 8, 7, 3, 13, 12, 9, 9, 3, 10` million dollars), `"SCUBA depth vs max dive time"` (`x = 50, 60, 70, 80, 90, 100` feet and `y = 80, 55, 45, 35, 25, 22` minutes), and `"Swim time vs heart rate"` (`x = 34.12, 35.72, 34.72, 34.05, 34.13, 35.73, 36.17, 35.57, 35.37, 35.57` minutes for 2,000 yards and `y = 144, 152, 124, 140, 152, 146, 128, 136, 144, 148` beats per minute). Replace the code in that chunk so that it summarizes `n`, `intercept`, `slope`, `r`, and `r_squared` for each study. Render.
+Replace the code with three more of the chapter's datasets, and find the intercept, slope, r, and r squared for each:
+
+- Athlete endorsements and pay in millions of dollars: x = 0, 3, 2, 1, 5, 5, 4, 3, 0, 4 and y = 2, 8, 7, 3, 13, 12, 9, 9, 3, 10.
+- SCUBA depth in feet and maximum dive time in minutes: x = 50, 60, 70, 80, 90, 100 and y = 80, 55, 45, 35, 25, 22.
+- Time in minutes to swim 2,000 yards and heart rate: x = 34.12, 35.72, 34.72, 34.05, 34.13, 35.73, 36.17, 35.57, 35.37, 35.57 and y = 144, 152, 124, 140, 152, 146, 128, 136, 144, 148.
+
+Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
 ```{r}
-#| label: least-squares-lines-residuals-and-correlation-10
+#| label: least-squares-lines-residuals-and-correlation-11
 #| echo: false
 learnr2::question(
-  "Compare how the sign and magnitude of r track the slope and r^2 across three additional Chapter 12 datasets: \"Athlete endorsements vs pay\" (x = 0, 3, 2, 1, 5, 5, 4, 3, 0, 4 endorsements and y = 2, 8, 7, 3, 13, 12, 9, 9, 3, 10 million dollars), \"SCUBA depth vs max dive time\" (x = 50, 60, 70, 80, 90, 100 feet and y = 80, 55, 45, 35, 25, 22 minutes), and \"Swim time vs heart rate\" (x = 34.12, 35.72, 34.72, 34.05, 34.13, 35.73, 36.17, 35.57, 35.37, 35.57 minutes for 2,000 yards and y = 144, 152, 124, 140, 152, 146, 128, 136, 144, 148 beats per minute). Replace the code in that chunk so that it summarizes n, intercept, slope, r, and r_squared for each study. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code with three more of the chapter's datasets, and find the intercept, slope, r, and r squared for each: Athlete endorsements and pay in millions of dollars: x = 0, 3, 2, 1, 5, 5, 4, 3, 0, 4 and y = 2, 8, 7, 3, 13, 12, 9, 9, 3, 10. SCUBA depth in feet and maximum dive time in minutes: x = 50, 60, 70, 80, 90, 100 and y = 80, 55, 45, 35, 25, 22. Time in minutes to swim 2,000 yards and heart rate: x = 34.12, 35.72, 34.72, 34.05, 34.13, 35.73, 36.17, 35.57, 35.37, 35.57 and y = 144, 152, 124, 140, 152, 146, 128, 136, 144, 148. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -505,7 +536,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: least-squares-lines-residuals-and-correlation-10-answer
+#| label: least-squares-lines-residuals-and-correlation-11-answer
 #| echo: true
 bind_rows(
   tibble(
@@ -536,19 +567,19 @@ bind_rows(
 
 ###
 
-The sign of $r$ always matches the sign of `slope`: athlete pay rises strongly with endorsements (`slope = +1.99` million dollars per deal, $r = +0.979$, $r^2 = 0.958$), maximum dive time drops steeply with depth (`slope = -1.11` minutes per foot, $r = -0.963$, $r^2 = 0.927$), and post-swim heart rate shows virtually no linear tie to swim time ($r = -0.124$, explaining just `1.53%` of heart-rate variation).
+The sign of $r$ always matches the sign of the slope. Dive time falls steeply with depth, with $r = -0.963$, while heart rate shows almost no linear link to swim time, with $r = -0.124$.
 
-### Exercise 11
+### Exercise 12
 
-Build a polished graphic of least-squares geometry on the 11-student exam dataset. Replace the code in that chunk so that it plots `final_exam` against `third_exam` with the fitted regression line, vertical dashed residual segments connecting each student's observed score `final_exam` to `.fitted` colored by residual sign (`"Positive (underestimated)"` vs `"Negative (overestimated)"`), and a labeled diamond at the centroid `(69.2, 160.5)`, complete with informative title, subtitle citing the fitted equation and $r^2$, axis labels, and source caption. Render.
+Replace the code with a scatter plot of the exam scores showing the least-squares line, a dashed vertical segment from the line to each point, colored by whether the residual is positive or negative, and a diamond at the point of means. Add a title, a subtitle with the fitted equation and r squared, axis labels, a source caption, and a minimal theme. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: least-squares-lines-residuals-and-correlation-11
+#| label: least-squares-lines-residuals-and-correlation-12
 #| echo: false
 learnr2::question(
-  "Build a polished graphic of least-squares geometry on the 11-student exam dataset. Replace the code in that chunk so that it plots final_exam against third_exam with the fitted regression line, vertical dashed residual segments connecting each student's observed score final_exam to .fitted colored by residual sign (\"Positive (underestimated)\" vs \"Negative (overestimated)\"), and a labeled diamond at the centroid (69.2, 160.5), complete with informative title, subtitle citing the fitted equation and r^2, axis labels, and source caption. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Replace the code with a scatter plot of the exam scores showing the least-squares line, a dashed vertical segment from the line to each point, colored by whether the residual is positive or negative, and a diamond at the point of means. Add a title, a subtitle with the fitted equation and r squared, axis labels, a source caption, and a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -559,7 +590,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: least-squares-lines-residuals-and-correlation-11-answer
+#| label: least-squares-lines-residuals-and-correlation-12-answer
 #| echo: true
 #| fig-alt: "Scatter plot of final exam score (126 to 198) against third exam score (65 to 75) for 11 statistics students, showing the least-squares line yhat = -173.51 + 4.83x, a black diamond at the centroid (69.2, 160.5), and vertical dashed residual segments colored by sign. Four positive residuals above the line (largest +34.7 at x = 65) balance seven negative residuals below the line while minimizing SSE at 2,424."
 exams <- tibble(
@@ -608,9 +639,34 @@ ggplot(aug_exams, aes(x = third_exam, y = final_exam)) +
 
 ###
 
-Visualizing each vertical residual $\varepsilon_i = y_i - \hat{y}_i$ makes clear why squaring distances gives extra pull to extreme points like `(65, 175)`, whose `+34.7`-point gap tilts the left end of the line upward.
+Squaring the residuals gives extra pull to points far from the line, such as (65, 175), whose residual of 34.7 points tilts the left end of the line upward.
 
-### Exercise 12
+### Exercise 13
+
+Describe what this graphic shows.
+
+```{r}
+#| label: least-squares-lines-residuals-and-correlation-13
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The graphic shows final-exam against third-exam scores for 11 students, with the least-squares line and each residual drawn as a dashed segment. The line, $\hat{y} = -173.51 + 4.83x$, passes through the point of means, and $r^2$ is 44%.
+
+###
+
+Points above the line have positive residuals, so the line underestimates them. Points below it have negative residuals, so the line overestimates them.
+
+### Exercise 14
 
 Commit `analysis.qmd` with the message below, and push.
 
@@ -621,7 +677,7 @@ Fit least-squares regression lines and analyze residuals
 In the bash Terminal, run `git log --oneline -3`. CP/CR.
 
 ```{r}
-#| label: least-squares-lines-residuals-and-correlation-12
+#| label: least-squares-lines-residuals-and-correlation-14
 #| echo: false
 learnr2::question(
   "Commit analysis.qmd with the message below, and push. Fit least-squares regression lines and analyze residuals In the bash Terminal, run git log --oneline -3. CP/CR.",
@@ -639,15 +695,15 @@ learnr2::question(
 
 ###
 
-Even when a sample correlation $r$ looks substantial, a tiny sample can produce large $r$ values purely by chance, so we must formally test whether the unknown population correlation $\rho$ differs from zero before using the line for prediction.
+In a small sample, a large $r$ can arise by chance. A hypothesis test asks whether the population correlation $\rho$ differs from 0.
 
 ## Correlation Significance, Prediction, and Outliers
 
-Under the five regression conditions—a *Linear* population relationship, *Independent* residuals, *Normally* distributed responses around the line with *Equal* standard deviation across $x$, and a *Random* sample or experiment—the statistic $t = r\sqrt{n - 2} / \sqrt{1 - r^2}$ follows Student's $t$-distribution on $df = n - 2$ degrees of freedom under $H_0: \rho = 0$. Even when $r$ is significant, reliable prediction requires interpolating inside the observed $x$-domain, checking scatter plots for curvature, and inspecting $\pm 2s$ vertical outliers and high-leverage horizontal points.
+A significant correlation does not guarantee good predictions. This section tests correlations, compares interpolation with extrapolation, and looks for outliers and influential points.
 
 ### Exercise 1
 
-Start a new chunk in `analysis.qmd` that tests $H_0: \rho = 0$ against $H_a: \rho \neq 0$ at $\alpha = 0.05$ on the 11-student exam data using both Section 12.4 methods: compute `n`, `df = n - 2`, `r`, `t_stat` $= r\sqrt{df} / \sqrt{1 - r^2}$, the two-sided $t$-distribution `p_value`, `t_crit` at the 97.5th percentile, and the exact 95% correlation critical value `r_crit` $= t_{\text{crit}} / \sqrt{df + t_{\text{crit}}^2}$. Render.
+Start a new chunk that tests, at the 0.05 level, whether the population correlation between the two exam scores is 0. Use both of the book's methods: a t statistic with its p-value, and a comparison of r with the critical value of r. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -655,7 +711,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: correlation-significance-prediction-and-outliers-1
 #| echo: false
 learnr2::question(
-  "Start a new chunk in analysis.qmd that tests H_0: rho = 0 against H_a: rho != 0 at alpha = 0.05 on the 11-student exam data using both Section 12.4 methods: compute n, df = n - 2, r, t_stat, the two-sided t-distribution p_value, t_crit at the 97.5th percentile, and the exact 95% correlation critical value r_crit. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Start a new chunk that tests, at the 0.05 level, whether the population correlation between the two exam scores is 0. Use both of the book's methods: a t statistic with its p-value, and a comparison of r with the critical value of r. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -685,11 +741,18 @@ exams |>
 
 ###
 
-Both methods reach the identical decision on `df = 9`: `p_value = 0.0262 < 0.05` and $r = 0.663$ exceeds the 95% critical cutoff `r_crit = 0.602` (`t_stat = 2.66 > 2.26`), providing convincing evidence of a positive linear association in the population.
+Both methods agree. The p-value is 0.0262, and $r = 0.663$ exceeds the critical value of 0.602, so there is evidence of a positive linear association in the population.
 
 ### Exercise 2
 
-Notice how sample size governs `r_crit` across four Chapter 12 studies: `"Third vs final exam"` ($n = 11$), `"Sparrow hawk return vs new %"` (`x = 74, 66, 81, 52, 73, 62, 52, 45, 62, 46, 60, 46, 38` returning percent and `y = 5, 6, 8, 11, 12, 15, 16, 17, 18, 18, 19, 20, 20` new-bird percent across 13 colonies), `"Driver age vs fatality rate"` (`x = 17.5, 22, 29.5, 44.5, 64.5, 80` age midpoints and `y = 38, 36, 24, 20, 18, 28` deaths per 100,000), and `"Page number vs dining discount"` (`x = 4, 14, 25, 32, 43, 57, 72, 85, 90` and `y = 16, 19, 15, 17, 19, 15, 16, 15, 17` dollars). Replace the code in that chunk so that it computes `n`, `df`, `r`, `r_crit`, `t_stat`, `p_value`, and `significant` (`|r| > r_crit`) for each study. Render.
+Replace the code to run the same test for four of the chapter's studies. For each, find r, the critical value of r, the t statistic and p-value, and whether r is significant:
+
+- Third and final exam: the 11 students above.
+- Sparrow hawk colonies, percent returning and percent new: x = 74, 66, 81, 52, 73, 62, 52, 45, 62, 46, 60, 46, 38 and y = 5, 6, 8, 11, 12, 15, 16, 17, 18, 18, 19, 20, 20.
+- Driver age and deaths per 100,000: x = 17.5, 22, 29.5, 44.5, 64.5, 80 and y = 38, 36, 24, 20, 18, 28.
+- Page number and dining discount in dollars: x = 4, 14, 25, 32, 43, 57, 72, 85, 90 and y = 16, 19, 15, 17, 19, 15, 16, 15, 17.
+
+Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -697,7 +760,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: correlation-significance-prediction-and-outliers-2
 #| echo: false
 learnr2::question(
-  "Notice how sample size governs r_crit across four Chapter 12 studies: \"Third vs final exam\" (n = 11), \"Sparrow hawk return vs new %\" (x = 74, 66, 81, 52, 73, 62, 52, 45, 62, 46, 60, 46, 38 returning percent and y = 5, 6, 8, 11, 12, 15, 16, 17, 18, 18, 19, 20, 20 new-bird percent across 13 colonies), \"Driver age vs fatality rate\" (x = 17.5, 22, 29.5, 44.5, 64.5, 80 age midpoints and y = 38, 36, 24, 20, 18, 28 deaths per 100,000), and \"Page number vs dining discount\" (x = 4, 14, 25, 32, 43, 57, 72, 85, 90 and y = 16, 19, 15, 17, 19, 15, 16, 15, 17 dollars). Replace the code in that chunk so that it computes n, df, r, r_crit, t_stat, p_value, and significant (|r| > r_crit) for each study. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code to run the same test for four of the chapter's studies. For each, find r, the critical value of r, the t statistic and p-value, and whether r is significant: Third and final exam: the 11 students above. Sparrow hawk colonies, percent returning and percent new: x = 74, 66, 81, 52, 73, 62, 52, 45, 62, 46, 60, 46, 38 and y = 5, 6, 8, 11, 12, 15, 16, 17, 18, 18, 19, 20, 20. Driver age and deaths per 100,000: x = 17.5, 22, 29.5, 44.5, 64.5, 80 and y = 38, 36, 24, 20, 18, 28. Page number and dining discount in dollars: x = 4, 14, 25, 32, 43, 57, 72, 85, 90 and y = 16, 19, 15, 17, 19, 15, 16, 15, 17. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -744,11 +807,11 @@ bind_rows(
 
 ###
 
-Sparrow hawk colonies show a significant negative correlation ($r = -0.748$ beyond `-0.553`, `p = 0.00325`), whereas driver fatality rates ($r = -0.579$, `p = 0.229`) fail significance because `n = 6` (`df = 4`) demands `|r| > 0.811`—and fatality rates turn back upward for drivers aged 75+ (`28` vs `18`).
+The critical value of $r$ depends on the sample size. With only 6 driver age groups, $r$ must exceed 0.811 in size, so the driver correlation of −0.579 is not significant.
 
 ### Exercise 3
 
-Check the parametric $t$-test against a distribution-free randomization test on the 11 exam pairs. Replace the code in that chunk so that, with random seed `1`, it randomly shuffles `final_exam` 2,000 times under $H_0: \rho = 0$ and summarizes `r_obs`, `exact_t_p`, and the two-sided permutation proportion `perm_p` where $|r_{\text{perm}}| \ge |r_{\text{obs}}|$. Render.
+With seed 1, shuffle `final_exam` 2,000 times to build a randomization test of zero correlation. Compare its two-sided p-value with the t-test's. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -756,7 +819,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: correlation-significance-prediction-and-outliers-3
 #| echo: false
 learnr2::question(
-  "Check the parametric t-test against a distribution-free randomization test on the 11 exam pairs. Replace the code in that chunk so that, with random seed 1, it randomly shuffles final_exam 2,000 times under H_0: rho = 0 and summarizes r_obs, exact_t_p, and the two-sided permutation proportion perm_p where |r_perm| >= |r_obs|. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "With seed 1, shuffle final_exam 2,000 times to build a randomization test of zero correlation. Compare its two-sided p-value with the t-test's. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -785,11 +848,11 @@ tibble(
 
 ###
 
-Breaking the pairing between exams produces a correlation at least as extreme as `0.663` in only `2.55%` of random shuffles (`perm_p = 0.0255`), closely matching the Student-$t$ p-value of `0.0262` even on a sample of size 11.
+Only 2.55% of shuffles give a correlation at least as extreme as 0.663, close to the t-test's p-value of 0.0262. A randomization test makes no assumption about the shape of the distribution.
 
 ### Exercise 4
 
-Contrast *interpolation* (predicting inside the observed domain `[65, 75]`) with *extrapolation* (predicting outside `[65, 75]`) in Section 12.5. Replace the code in that chunk so that it predicts `final_exam` from the 11-student model at `third_exam` values `66`, `73`, and `90`, reporting `fitted`, the 95% confidence interval for the mean score (`mean_ci_low`, `mean_ci_high`), and the 95% prediction interval for an individual student (`indiv_pi_low`, `indiv_pi_high`). Render.
+Replace the code to predict `final_exam` from the exam model at third-exam scores of 66, 73, and 90. Show each prediction with a 95% confidence interval for the mean score and a 95% prediction interval for one student. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -797,7 +860,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: correlation-significance-prediction-and-outliers-4
 #| echo: false
 learnr2::question(
-  "Contrast interpolation (predicting inside the observed domain [65, 75]) with extrapolation (predicting outside [65, 75]) in Section 12.5. Replace the code in that chunk so that it predicts final_exam from the 11-student model at third_exam values 66, 73, and 90, reporting fitted, the 95% confidence interval for the mean score (mean_ci_low, mean_ci_high), and the 95% prediction interval for an individual student (indiv_pi_low, indiv_pi_high). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code to predict final_exam from the exam model at third-exam scores of 66, 73, and 90. Show each prediction with a 95% confidence interval for the mean score and a 95% prediction interval for one student. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -834,11 +897,11 @@ new_scores |>
 
 ###
 
-At `third_exam = 73`, the model predicts `178.9` points (`95%` mean CI `160.1` to `197.7`, wider individual PI `137.3` to `220.5`), whereas extrapolating to `90` (beyond an 80-point exam and outside `[65, 75]`) predicts `261.0`—impossible on a 200-point final exam!
+*Interpolation* predicts inside the observed range of $x$, here 65 to 75, and *extrapolation* predicts outside it. The prediction of 261.0 at 90 is impossible on a 200-point exam.
 
 ### Exercise 5
 
-Test Section 12.5's US flu surveillance series for `year = 1981:2002` (excluding `"Pre-1981"`, which lacks a single year value), with diagnosed cases `319, 1170, 3076, 6240, 11776, 19032, 28564, 35447, 42674, 48634, 59660, 78530, 78834, 71874, 68505, 59347, 47149, 38393, 25174, 25522, 25643, 26464`. Replace the code in that chunk so that it fits a linear regression of `cases` on `year` and computes `n`, `intercept`, `slope`, `r`, `r_crit`, `p_value`, and predicted case counts for `1985`, `1990`, and `1970`. Render.
+Replace the code with the chapter's yearly diagnosed cases from 1981 to 2002: 319, 1170, 3076, 6240, 11776, 19032, 28564, 35447, 42674, 48634, 59660, 78530, 78834, 71874, 68505, 59347, 47149, 38393, 25174, 25522, 25643, 26464. Fit a regression of `cases` on `year`, find r, its critical value, and the p-value, and predict cases for 1985, 1990, and 1970. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -846,7 +909,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: correlation-significance-prediction-and-outliers-5
 #| echo: false
 learnr2::question(
-  "Test Section 12.5's US flu surveillance series for year = 1981:2002 (excluding \"Pre-1981\", which lacks a single year value), with diagnosed cases 319, 1170, 3076, 6240, 11776, 19032, 28564, 35447, 42674, 48634, 59660, 78530, 78834, 71874, 68505, 59347, 47149, 38393, 25174, 25522, 25643, 26464. Replace the code in that chunk so that it fits a linear regression of cases on year and computes n, intercept, slope, r, r_crit, p_value, and predicted case counts for 1985, 1990, and 1970. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code with the chapter's yearly diagnosed cases from 1981 to 2002: 319, 1170, 3076, 6240, 11776, 19032, 28564, 35447, 42674, 48634, 59660, 78530, 78834, 71874, 68505, 59347, 47149, 38393, 25174, 25522, 25643, 26464. Fit a regression of cases on year, find r, its critical value, and the p-value, and predict cases for 1985, 1990, and 1970. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -883,11 +946,11 @@ tibble(
 
 ###
 
-Blindly trusting numbers here would be disastrous: $r = 0.453$ beats `r_crit = 0.423` (`p_value = 0.0344 < 0.05`), yet extrapolating back to 1970 predicts `-1,164` cases and even in-range predictions (`25,082` in 1985 vs `11,776` actual) miss badly.
+The correlation is significant, yet the line predicts −1,164 cases for 1970. Even for 1985, inside the data, it predicts 25,082 cases against 11,776 actual.
 
 ### Exercise 6
 
-Plot the 1981–2002 diagnosed cases series to see why that statistically significant correlation ($r = 0.453$) fails as a linear model. Replace the code in that chunk so that it plots `cases` (formatted with comma labels) against `year`, connecting consecutive years with a line alongside the dashed least-squares straight line. Render.
+Replace the code with a plot of `cases` by `year`, joining the years with a line, and add the least-squares line, dashed. Show the y-axis with comma labels, and add a title, axis labels, and a minimal theme. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
@@ -895,7 +958,7 @@ Take a screenshot of the plot in your rendered page and paste it below.
 #| label: correlation-significance-prediction-and-outliers-6
 #| echo: false
 learnr2::question(
-  "Plot the 1981–2002 diagnosed cases series to see why that statistically significant correlation (r = 0.453) fails as a linear model. Replace the code in that chunk so that it plots cases (formatted with comma labels) against year, connecting consecutive years with a line alongside the dashed least-squares straight line. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Replace the code with a plot of cases by year, joining the years with a line, and add the least-squares line, dashed. Show the y-axis with comma labels, and add a title, axis labels, and a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -931,11 +994,11 @@ tibble(
 
 ###
 
-Diagnoses surged from `319` in 1981 to `78,834` in 1993 and then fell steeply through 2002 (`26,464`), proving that passing $H_0: \rho = 0$ (`p = 0.0344`) never substitutes for checking whether the scatter plot actually follows a straight line.
+Cases rose from 319 in 1981 to 78,834 in 1993 and then fell. A significant correlation never replaces checking whether the scatter plot actually follows a straight line.
 
 ### Exercise 7
 
-Apply Section 12.6's numerical $\pm 2s$ rule to flag potential vertical outliers in the 11-student exam dataset, where $s = \sqrt{SSE / (n - 2)}$ is the residual standard deviation. Replace the code in that chunk so that it augments the 11 exam pairs with `.fitted`, `.resid`, `cutoff = 2 * s`, and `is_outlier` (`|.resid| >= cutoff`). Render.
+Replace the code to flag potential outliers in the exam data with the book's rule: a residual at least 2s in size, where s is the residual standard deviation. Show each student's fitted value, residual, the cutoff, and the flag. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -943,7 +1006,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: correlation-significance-prediction-and-outliers-7
 #| echo: false
 learnr2::question(
-  "Apply Section 12.6's numerical +/- 2s rule to flag potential vertical outliers in the 11-student exam dataset, where s is the residual standard deviation. Replace the code in that chunk so that it augments the 11 exam pairs with .fitted, .resid, cutoff = 2 * s, and is_outlier (|.resid| >= cutoff). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code to flag potential outliers in the exam data with the book's rule: a residual at least 2s in size, where s is the residual standard deviation. Show each student's fitted value, residual, the cutoff, and the flag. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -972,11 +1035,11 @@ augment(exam_fit, exams) |>
 
 ###
 
-With $s = 16.41$ and `cutoff = 32.82` points, only the first student `(65, 175)` crosses the $2s$ threshold (`+.resid = 34.73`), while all ten other students sit within `19.1` points of the line.
+With $s = 16.41$, the cutoff is 32.82 points. Only the student at (65, 175), with a residual of 34.73, crosses it.
 
 ### Exercise 8
 
-Outliers should never be deleted automatically—researchers investigate whether an outlier stems from a recording error and report results both with and without it. Following Section 12.6's check where `(65, 175)` was found to be a data-entry error, replace the code in that chunk so that it compares `"All 11 students"` and `"Outlier (65, 175) removed"` on `n`, `intercept`, `slope`, `r`, `r_squared`, residual standard deviation `s`, `p_value`, and predicted final score `pred_73` at `third_exam = 73`. Render.
+The chapter finds that the point (65, 175) was a data-entry error. Replace the code to fit the exam model with all 11 students and again without that point. For each, show the intercept, slope, r, r squared, residual standard deviation, p-value, and predicted final score at 73. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -984,7 +1047,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: correlation-significance-prediction-and-outliers-8
 #| echo: false
 learnr2::question(
-  "Outliers should never be deleted automatically—researchers investigate whether an outlier stems from a recording error and report results both with and without it. Following Section 12.6's check where (65, 175) was found to be a data-entry error, replace the code in that chunk so that it compares \"All 11 students\" and \"Outlier (65, 175) removed\" on n, intercept, slope, r, r_squared, residual standard deviation s, p_value, and predicted final score pred_73 at third_exam = 73. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "The chapter finds that the point (65, 175) was a data-entry error. Replace the code to fit the exam model with all 11 students and again without that point. For each, show the intercept, slope, r, r squared, residual standard deviation, p-value, and predicted final score at 73. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -1026,11 +1089,16 @@ bind_rows(
 
 ###
 
-Removing `(65, 175)` steepens `slope` from `4.83` to `7.39`, lifts `r` from `0.663` to `0.912` ($r^2$ jumps from `44.0%` to `83.2%`), cuts residual spread `s` nearly in half (`16.41` to `9.28`), and raises the predicted final-exam score at `73` from `178.9` to `184.5`.
+Removing the outlier raises $r$ from 0.663 to 0.912. Never delete an outlier automatically, but investigate it and report results with and without it.
 
 ### Exercise 9
 
-Besides vertical outliers, *influential points* sit far from the bulk of the data horizontally in $x$ and can flatten or twist the slope. Enter Chapter 12's top-10 colleges dataset (`Princeton`, `Harvey Mudd`, `CalTech`, `US Naval Academy`, `West Point`, `MIT`, `Lehigh University`, `NYU-Poly`, `Babson College`, `Stanford`) with `salary_k` (`137, 135, 127, 122, 120, 118, 118, 117, 117, 114` thousand dollars) and yearly `tuition` (`57410, 62817, 60864, 0, 0, 57986, 59930, 58168, 56576, 56169` dollars), convert tuition to thousands (`tuition_k = tuition / 1000`), and compare `n`, `intercept`, `slope_per_1k`, `r`, `r_squared`, and `p_value` for `"All 10 colleges"` versus `"8 civilian colleges (tuition > 0)"`. Render.
+Replace the code with the chapter's top 10 colleges, with mid-career salary in thousands of dollars and yearly tuition in dollars:
+
+- Salary: Princeton 137, Harvey Mudd 135, CalTech 127, US Naval Academy 122, West Point 120, MIT 118, Lehigh University 118, NYU-Poly 117, Babson College 117, Stanford 114.
+- Tuition, in the same order: 57410, 62817, 60864, 0, 0, 57986, 59930, 58168, 56576, 56169.
+
+Regress salary on tuition in thousands of dollars, for all 10 colleges and again for the 8 that charge tuition. Show the intercept, slope, r, r squared, and p-value for each. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -1038,7 +1106,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: correlation-significance-prediction-and-outliers-9
 #| echo: false
 learnr2::question(
-  "Besides vertical outliers, influential points sit far from the bulk of the data horizontally in x and can flatten or twist the slope. Enter Chapter 12's top-10 colleges dataset (Princeton, Harvey Mudd, CalTech, US Naval Academy, West Point, MIT, Lehigh University, NYU-Poly, Babson College, Stanford) with salary_k (137, 135, 127, 122, 120, 118, 118, 117, 117, 114 thousand dollars) and yearly tuition (57410, 62817, 60864, 0, 0, 57986, 59930, 58168, 56576, 56169 dollars), convert tuition to thousands (tuition_k = tuition / 1000), and compare n, intercept, slope_per_1k, r, r_squared, and p_value for \"All 10 colleges\" versus \"8 civilian colleges (tuition > 0)\". Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code with the chapter's top 10 colleges, with mid-career salary in thousands of dollars and yearly tuition in dollars: Salary: Princeton 137, Harvey Mudd 135, CalTech 127, US Naval Academy 122, West Point 120, MIT 118, Lehigh University 118, NYU-Poly 117, Babson College 117, Stanford 114. Tuition, in the same order: 57410, 62817, 60864, 0, 0, 57986, 59930, 58168, 56576, 56169. Regress salary on tuition in thousands of dollars, for all 10 colleges and again for the 8 that charge tuition. Show the intercept, slope, r, r squared, and p-value for each. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -1083,11 +1151,11 @@ bind_rows(
 
 ###
 
-Dropping the two \$0-tuition federal service academies multiplies the slope 46-fold (from `0.0454` to `2.09` thousand dollars of mid-career salary per \$1,000 of tuition) and boosts $r$ from `0.142` to `0.533`, though `p_value = 0.173` shows that even among the eight private colleges the linear correlation is not statistically significant.
+Dropping the two service academies, with \$0 tuition, raises $r$ from 0.142 to 0.533. Even so, the correlation among the eight remaining colleges is not significant, with p = 0.173.
 
 ### Exercise 10
 
-Inspect why a simple residual check misses those two service academies. Replace the code in that chunk so that it augments the 10-college regression (`salary_k ~ tuition_k`) and displays `school`, `tuition_k`, `salary_k`, `.fitted`, `.resid`, horizontal leverage `.hat`, and Cook's distance `.cooksd`, sorted by `.hat` descending. Render.
+Replace the code to show, for each of the 10 colleges, its fitted salary, residual, leverage, and Cook's distance, sorted from highest leverage to lowest. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -1095,7 +1163,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: correlation-significance-prediction-and-outliers-10
 #| echo: false
 learnr2::question(
-  "Inspect why a simple residual check misses those two service academies. Replace the code in that chunk so that it augments the 10-college regression (salary_k ~ tuition_k) and displays school, tuition_k, salary_k, .fitted, .resid, horizontal leverage .hat, and Cook's distance .cooksd, sorted by .hat descending. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code to show, for each of the 10 colleges, its fitted salary, residual, leverage, and Cook's distance, sorted from highest leverage to lowest. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -1124,11 +1192,11 @@ lm(salary_k ~ tuition_k, data = colleges) |>
 
 ###
 
-Because `US Naval Academy` and `West Point` sit at `tuition_k = 0`—nearly \$58,000 below the other eight colleges—each commands massive horizontal leverage (`.hat = 0.497`, almost `1.00` combined out of the total leverage sum of `2.00`), pulling the fitted line directly through `(0, 120.4)` so their own vertical residuals look deceptively tiny (`1.63` and `-0.366`).
+An *influential point* sits far from the others in $x$ and pulls the line toward itself. The two service academies each have leverage 0.497, so their own residuals look deceptively small.
 
 ### Exercise 11
 
-Create a polished outlier-diagnostic plot reproducing Section 12.6's graphical $\pm 2s$ method and refitted comparison on the 11 statistics students. Replace the code in that chunk so that it plots the 11 exam pairs distinguishing `"Flagged outlier (|e| >= 2s)"` at `(65, 175)` from `"Within +/- 2s band"`, overlays the 11-student least-squares line alongside its parallel dashed $\hat{y} \pm 2s$ (`±32.8`-point) boundary lines, and adds the steeper 10-student refitted line, with clear title, subtitle, legend labels, and caption. Render.
+Replace the code with a scatter plot of the exam scores that marks the flagged outlier, shows the least-squares line with dashed lines 2s above and below it, and adds the steeper line fitted without the outlier. Add a title, a subtitle stating the main finding, axis labels, a source caption, and a minimal theme. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
@@ -1136,7 +1204,7 @@ Take a screenshot of the plot in your rendered page and paste it below.
 #| label: correlation-significance-prediction-and-outliers-11
 #| echo: false
 learnr2::question(
-  "Create a polished outlier-diagnostic plot reproducing Section 12.6's graphical +/- 2s method and refitted comparison on the 11 statistics students. Replace the code in that chunk so that it plots the 11 exam pairs distinguishing \"Flagged outlier (|e| >= 2s)\" at (65, 175) from \"Within +/- 2s band\", overlays the 11-student least-squares line alongside its parallel dashed yhat +/- 2s boundary lines, and adds the steeper 10-student refitted line, with clear title, subtitle, legend labels, and caption. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Replace the code with a scatter plot of the exam scores that marks the flagged outlier, shows the least-squares line with dashed lines 2s above and below it, and adds the steeper line fitted without the outlier. Add a title, a subtitle stating the main finding, axis labels, a source caption, and a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -1250,9 +1318,34 @@ ggplot(pts, aes(x = third_exam, y = final_exam)) +
 
 ###
 
-Plotting the parallel $\hat{y} \pm 2s$ bands reveals both why `(65, 175)` barely crosses the upper `+32.8`-point cutoff (`+34.7`) and how strongly one corner observation was pulling down the slope for the remaining ten students.
+The point (65, 175) lies just beyond the upper band, 34.7 points above the line against a cutoff of 32.8. Without it, the line for the other ten students is much steeper.
 
 ### Exercise 12
+
+Describe what this graphic shows.
+
+```{r}
+#| label: correlation-significance-prediction-and-outliers-12
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The graphic shows the exam scores with the least-squares line and dashed bands 2s, or 32.8 points, above and below it. One student, at (65, 175), lies above the upper band, and removing that student gives a steeper line with r = 0.912.
+
+###
+
+An outlier sits far from the line vertically, while an influential point sits far from the other points horizontally. Either kind can change the fitted line a lot.
+
+### Exercise 13
 
 Commit `analysis.qmd` with the message below, and push.
 
@@ -1263,7 +1356,7 @@ Test correlation significance and diagnose regression outliers
 In the bash Terminal, run `git log --oneline -3`. CP/CR.
 
 ```{r}
-#| label: correlation-significance-prediction-and-outliers-12
+#| label: correlation-significance-prediction-and-outliers-13
 #| echo: false
 learnr2::question(
   "Commit analysis.qmd with the message below, and push. Test correlation significance and diagnose regression outliers In the bash Terminal, run git log --oneline -3. CP/CR.",
@@ -1282,13 +1375,13 @@ d47e118 (HEAD -> main, origin/main) Test correlation significance and diagnose r
 
 ###
 
-Combining visual diagnostics, formal $t$-tests of $H_0: \rho = 0$, domain-aware interpolation, and sensitivity checks for both $\pm 2s$ outliers and high-leverage $x$-points turns simple linear regression into a trustworthy modeling workflow.
+The regression conditions are a linear relationship, independent residuals, normal responses around the line, equal standard deviations across $x$, and a random sample.
 
 ## Summary
 
-This tutorial covered [Chapter 12: Linear Regression and Correlation](https://openstax.org/books/introductory-statistics-2e/pages/12-introduction) from [*Introductory Statistics*](https://openstax.org/details/books/introductory-statistics-2e) (2nd edition) by Barbara Illowsky and Susan Dean. You have learned how to fit least-squares regression lines $\hat{y} = a + bx$, inspect residuals and $r^2$, test $H_0: \rho = 0$ with $t$-statistics and critical values, distinguish safe interpolation from unreliable extrapolation, and diagnose vertical outliers and high-leverage points.
+This tutorial covered [Chapter 12: Linear Regression and Correlation](https://openstax.org/books/introductory-statistics-2e/pages/12-introduction) from [*Introductory Statistics*](https://openstax.org/details/books/introductory-statistics-2e) (2nd edition) by Barbara Illowsky and Susan Dean. You fit least-squares lines, measured association with $r$ and $r^2$, tested correlations for significance, compared interpolation with extrapolation, and looked for outliers and influential points.
 
-To deepen your regression modeling toolkit in R—including multiple regression, categorical predictors, interaction terms, and residual diagnostics—explore [*Introduction to Modern Statistics*](https://openintro-ims.netlify.app/) by Mine Çetinkaya-Rundel and Johanna Hardin and the [**broom** package documentation](https://broom.tidymodels.org/).
+For multiple regression and more diagnostics, read [*Introduction to Modern Statistics*](https://openintro-ims.netlify.app/) by Mine Çetinkaya-Rundel and Johanna Hardin, and the [**broom** package documentation](https://broom.tidymodels.org/).
 
 Many sentences in this tutorial come from the chapter, used under the book's [CC BY-NC-SA 4.0 license](https://creativecommons.org/licenses/by-nc-sa/4.0/).
 
@@ -1314,7 +1407,7 @@ Your answer should look like `https://github.com/your-github-username/linear-reg
 
 ###
 
-Keeping the full data pipeline, regression fits, diagnostic plots, and sensitivity checks inside a version-controlled `analysis.qmd` lets any reader verify how outliers or model assumptions affect your conclusions.
+Correlation does not imply causation. A strong $r$ shows that two variables move together, not that one causes the other.
 
 ### Exercise 2
 
@@ -1342,7 +1435,7 @@ Your answer should look like `https://your-github-username.github.io/linear-regr
 
 ###
 
-Publishing rendered scatter plots, residual checks, and fitted equations side by side ensures readers see both the numerical strength of a relationship and whether a straight line actually fits the data.
+A regression line is useful for prediction only when the scatter plot is roughly linear and the prediction stays inside the range of the data.
 
 ## Your Answers
 

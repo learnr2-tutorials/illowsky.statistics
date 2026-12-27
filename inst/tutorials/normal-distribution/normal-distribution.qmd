@@ -29,7 +29,7 @@ learnr2::student_info()
 
 ## Introduction
 
-This tutorial covers [Chapter 6: The Normal Distribution](https://openstax.org/books/introductory-statistics-2e/pages/6-introduction) from [*Introductory Statistics*](https://openstax.org/details/books/introductory-statistics-2e) (2nd edition) by Barbara Illowsky and Susan Dean. You will learn how to standardize observations into z-scores to compare differently scaled distributions, apply the 68-95-99.7 Empirical Rule, compute normal tail probabilities and percentiles in R, and evaluate how closely real sample data follow a fitted normal curve.
+This tutorial covers [Chapter 6: The Normal Distribution](https://openstax.org/books/introductory-statistics-2e/pages/6-introduction) from [*Introductory Statistics*](https://openstax.org/details/books/introductory-statistics-2e) (2nd edition) by Barbara Illowsky and Susan Dean. You will learn to compare values with z-scores, use the Empirical Rule, find normal probabilities and percentiles, and check how well a normal curve fits real data. Open this tutorial in Chrome or Edge, so that its voice questions work.
 
 ### Exercise 1
 
@@ -67,7 +67,7 @@ analysis_files
 
 ###
 
-A continuous random variable $X \sim \text{N}(\mu, \sigma)$ follows a symmetric, bell-shaped density curve centered at its mean $\mu$ (which equals its median) whose spread is governed entirely by its standard deviation $\sigma$.
+A normal distribution has a symmetric, bell-shaped curve centered at its mean, which equals its median. Its standard deviation alone sets how spread out the curve is.
 
 ### Exercise 2
 
@@ -95,15 +95,15 @@ library(scales)
 
 ###
 
-Base R's normal distribution family—density, cumulative probability, quantile, and random generation—replaces printed z-tables and calculator menus with exact, reproducible calculations inside **tidyverse** pipelines.
+Base R has functions for the normal distribution's density, cumulative probability, percentiles, and random draws. They replace the printed z-tables and calculator menus that the book uses.
 
 ## Standard Normal Scores and the Empirical Rule
 
-Transforming $X \sim \text{N}(\mu, \sigma)$ via $z = (x - \mu) / \sigma$ produces the standard normal distribution $Z \sim \text{N}(0, 1)$, measuring how many standard deviations $x$ lies above or below $\mu$. This section uses z-scores and the 68-95-99.7 Empirical Rule to compare Chilean adolescent heights, World Health Organization child weights, college entrance exams, and National Basketball Association roster heights.
+A z-score says how many standard deviations a value lies above or below the mean. This section uses z-scores and the 68-95-99.7 Empirical Rule to compare heights, weights, and exam scores.
 
 ### Exercise 1
 
-Add a chunk to `analysis.qmd` that creates a two-row table comparing Chilean 15-to-18-year-old male heights across two cohorts from Section 6.1: `"1984-1985"` (`mean_cm = 172.36`, `sd_cm = 6.34`, `height_cm = 162.85`) and `"2009-2010"` (`mean_cm = 170.00`, `sd_cm = 6.28`, `height_cm = 160.58`). Compute each student's `z_score` as `(height_cm - mean_cm) / sd_cm` and verify the inverse transformation `reconstructed_cm = mean_cm + z_score * sd_cm`. Render.
+Add a chunk to `analysis.qmd` that builds a table of two Chilean 15-to-18-year-old males from Section 6.1, one from each cohort, and computes each one's z-score. The 1984-1985 cohort has mean 172.36 cm and SD 6.34 cm, and its student is 162.85 cm. The 2009-2010 cohort has mean 170.00 cm and SD 6.28 cm, and its student is 160.58 cm. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -111,7 +111,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: standard-normal-scores-and-the-empirical-rule-1
 #| echo: false
 learnr2::question(
-  "Add a chunk to analysis.qmd that creates a two-row table comparing Chilean 15-to-18-year-old male heights across two cohorts from Section 6.1: \"1984-1985\" (mean_cm = 172.36, sd_cm = 6.34, height_cm = 162.85) and \"2009-2010\" (mean_cm = 170.00, sd_cm = 6.28, height_cm = 160.58). Compute each student's z_score as (height_cm - mean_cm) / sd_cm and verify the inverse transformation reconstructed_cm = mean_cm + z_score * sd_cm. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Add a chunk to analysis.qmd that builds a table of two Chilean 15-to-18-year-old males from Section 6.1, one from each cohort, and computes each one's z-score. The 1984-1985 cohort has mean 172.36 cm and SD 6.34 cm, and its student is 162.85 cm. The 2009-2010 cohort has mean 170.00 cm and SD 6.28 cm, and its student is 160.58 cm. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -136,11 +136,11 @@ tibble(
 
 ###
 
-Although `162.85` cm and `160.58` cm differ by `2.27` cm on the raw scale, both teenagers have `z_score = -1.50`—each stands exactly `1.50` standard deviations below his own cohort's mean.
+The two heights differ by 2.27 cm, but both z-scores are -1.50. Each student stands 1.50 standard deviations below his own cohort's mean.
 
 ### Exercise 2
 
-Examine the World Health Organization 2009 reference weights for 80 cm girls ($X \sim \text{N}(10.2, 0.8)$ in kilograms) from Section 6.1. Replace the code in that chunk so that it evaluates three girls weighing `11.0`, `7.9`, and `12.2` kg, computing `z_score`, absolute distance `sd_distance` in standard deviations, and `direction` (`"above mean"` or `"below mean"`). Render.
+Replace the code in that chunk so that it computes the z-scores of three 80 cm girls who weigh 11.0, 7.9, and 12.2 kg. The World Health Organization's 2009 reference weights for such girls have mean 10.2 kg and SD 0.8 kg. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -148,7 +148,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: standard-normal-scores-and-the-empirical-rule-2
 #| echo: false
 learnr2::question(
-  "Examine the World Health Organization 2009 reference weights for 80 cm girls (mean 10.2 kg and SD 0.8 kg) from Section 6.1. Replace the code in that chunk so that it evaluates three girls weighing 11.0, 7.9, and 12.2 kg, computing z_score, absolute distance sd_distance in standard deviations, and direction (\"above mean\" or \"below mean\"). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it computes the z-scores of three 80 cm girls who weigh 11.0, 7.9, and 12.2 kg. The World Health Organization's 2009 reference weights for such girls have mean 10.2 kg and SD 0.8 kg. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -174,19 +174,44 @@ tibble(
 
 ###
 
-Pediatricians track growth with z-scores because a `7.9` kg weight (`z = -2.875`, nearly three standard deviations below `10.2` kg) flags potential undernutrition much more clearly than a raw kilogram deficit alone, while `11.0` kg (`z = 1.00`) and `12.2` kg (`z = 2.50`) sit `1.0` and `2.5` standard deviations above average.
+The 7.9 kg girl has a z-score of -2.875, nearly three standard deviations below the mean. Pediatricians use z-scores because one that far out flags possible undernutrition more clearly than a raw kilogram deficit.
 
 ### Exercise 3
 
-Standardization also lets admissions offices compare exams scored on incompatible scales. Replace the code in that chunk so that it compares a `"SAT Math"` score of `700` (`mean_score = 514`, `sd_score = 117`) against an `"ACT Math"` score of `30` (`mean_score = 21.0`, `sd_score = 5.3`), computing each applicant's `z_score` and normal `percentile` (`100` times the standard normal cumulative probability at `z_score`). Render.
-
-In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+In your own words, what does a z-score tell you?
 
 ```{r}
 #| label: standard-normal-scores-and-the-empirical-rule-3
 #| echo: false
 learnr2::question(
-  "Standardization also lets admissions offices compare exams scored on incompatible scales. Replace the code in that chunk so that it compares a \"SAT Math\" score of 700 (mean_score = 514, sd_score = 117) against an \"ACT Math\" score of 30 (mean_score = 21.0, sd_score = 5.3), computing each applicant's z_score and normal percentile (100 times the standard normal cumulative probability at z_score). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "In your own words, what does a z-score tell you?",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+A z-score tells you how many standard deviations a value lies above or below the mean. A negative z-score means the value is below the mean.
+
+###
+
+Because z-scores have no units, they let you compare values measured on different scales, such as SAT and ACT scores.
+
+### Exercise 4
+
+Replace the code in that chunk so that it compares an SAT Math score of 700 with an ACT Math score of 30, using each score's z-score and percentile. SAT Math has mean 514 and SD 117. ACT Math has mean 21.0 and SD 5.3. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: standard-normal-scores-and-the-empirical-rule-4
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it compares an SAT Math score of 700 with an ACT Math score of 30, using each score's z-score and percentile. SAT Math has mean 514 and SD 117. ACT Math has mean 21.0 and SD 5.3. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -195,7 +220,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: standard-normal-scores-and-the-empirical-rule-3-answer
+#| label: standard-normal-scores-and-the-empirical-rule-4-answer
 #| echo: true
 tibble(
   exam = c("SAT Math", "ACT Math"),
@@ -211,19 +236,19 @@ tibble(
 
 ###
 
-Relative to fellow test-takers, the ACT Math score of `30` (`z = 1.70`, `95.5th` percentile) edges out the SAT Math score of `700` (`z = 1.59`, `94.4th` percentile).
+The ACT score of 30 sits at the 95.5th percentile and the SAT score of 700 at the 94.4th. Relative to other test-takers, the ACT score is slightly better.
 
-### Exercise 4
+### Exercise 5
 
-Evaluate Section 6.1's National Basketball Association roster height distribution ($X \sim \text{N}(79, 3.89)$ inches across `430` players). Replace the code in that chunk so that it builds a three-row table for `77` inches, `85` inches, and a player claiming `z = 3.5` (`79 + 3.5 * 3.89` inches), computing `feet` (integer division by `12`), remaining `inches`, `z_score`, upper-tail probability `upper_prob`, and `expected_of_430` (`430 * upper_prob`). Render.
+Replace the code in that chunk so that it finds the proportion of NBA players taller than 77 inches, taller than 85 inches, and taller than a player who claims a z-score of 3.5. NBA heights have mean 79 inches and SD 3.89 inches across 430 players. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
 ```{r}
-#| label: standard-normal-scores-and-the-empirical-rule-4
+#| label: standard-normal-scores-and-the-empirical-rule-5
 #| echo: false
 learnr2::question(
-  "Evaluate Section 6.1's National Basketball Association roster height distribution (mean 79 inches and SD 3.89 inches across 430 players). Replace the code in that chunk so that it builds a three-row table for 77 inches, 85 inches, and a player claiming z = 3.5 (79 + 3.5 * 3.89 inches), computing feet (integer division by 12), remaining inches, z_score, upper-tail probability upper_prob, and expected_of_430 (430 * upper_prob). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it finds the proportion of NBA players taller than 77 inches, taller than 85 inches, and taller than a player who claims a z-score of 3.5. NBA heights have mean 79 inches and SD 3.89 inches across 430 players. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -232,7 +257,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: standard-normal-scores-and-the-empirical-rule-4-answer
+#| label: standard-normal-scores-and-the-empirical-rule-5-answer
 #| echo: true
 tibble(
   case = c("Guard (77 in)", "Center (85 in)", "Claimed z = 3.5"),
@@ -249,19 +274,19 @@ tibble(
 
 ###
 
-A `77`-inch (`6'5"`) player is shorter than `69.6%` of NBA teammates (`z = -0.514`), an `85`-inch (`7'1"`) center sits in the tallest `6.15%` (`z = 1.54`, roughly `26.4` players), and `z = 3.5` corresponds to `92.6` inches (`7'8.6"`)—an upper-tail probability of `0.000233` (`0.10` expected players in a `430`-player league), making that claim implausible.
+A z-score of 3.5 means a height of 92.6 inches. The normal model expects only 0.10 players that tall in a league of 430, so the claim is implausible.
 
-### Exercise 5
+### Exercise 6
 
-Verify the exact normal probabilities behind the 68-95-99.7 Empirical Rule. Replace the code in that chunk so that for `k` equal to `1`, `2`, and `3` standard deviations on $Z \sim \text{N}(0, 1)$, it computes `central_prob` between `-k` and `k`, two-sided `tail_prob` outside `[-k, k]`, and `band_prob` lying between `k - 1` and `k` standard deviations from the mean (combining both sides). Render.
+Replace the code in that chunk so that it computes the exact share of a standard normal distribution that lies within 1, 2, and 3 standard deviations of the mean. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
 ```{r}
-#| label: standard-normal-scores-and-the-empirical-rule-5
+#| label: standard-normal-scores-and-the-empirical-rule-6
 #| echo: false
 learnr2::question(
-  "Verify the exact normal probabilities behind the 68-95-99.7 Empirical Rule. Replace the code in that chunk so that for k equal to 1, 2, and 3 standard deviations on the standard normal distribution, it computes central_prob between -k and k, two-sided tail_prob outside [-k, k], and band_prob lying between k - 1 and k standard deviations from the mean (combining both sides). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it computes the exact share of a standard normal distribution that lies within 1, 2, and 3 standard deviations of the mean. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -270,7 +295,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: standard-normal-scores-and-the-empirical-rule-5-answer
+#| label: standard-normal-scores-and-the-empirical-rule-6-answer
 #| echo: true
 tibble(k = 1:3) |>
   mutate(
@@ -282,19 +307,19 @@ tibble(k = 1:3) |>
 
 ###
 
-More precisely than the rounded `68%`, `95%`, and `99.7%` mnemonics, a normal distribution places `68.27%` within $\pm 1\sigma$, `95.45%` within $\pm 2\sigma$ (`27.18%` between $1\sigma$ and $2\sigma$), and `99.73%` within $\pm 3\sigma$ (`4.28%` between $2\sigma$ and $3\sigma$, leaving only `0.27%` beyond $\pm 3\sigma$).
+This is the Empirical Rule: about 68% of a normal distribution lies within one standard deviation of the mean, 95% within two, and 99.7% within three. The exact shares in the table round to these.
 
-### Exercise 6
+### Exercise 7
 
-Apply the Empirical Rule intervals $\mu \pm k\sigma$ to two Section 6.1 distributions: `"Chile males 1984-1985 (cm)"` ($\mu = 172.36$, $\sigma = 6.34$) and `"College entrance exam (pts)"` ($\mu = 52$, $\sigma = 11$). Replace the code in that chunk so that it crosses both distributions with `k` in `1:3` and computes `lower`, `upper`, interval `width`, and `exact_pct`. Render.
+Replace the code in that chunk so that it finds the Empirical Rule intervals, the mean plus or minus 1, 2, and 3 standard deviations, for 1984-1985 Chilean male heights (mean 172.36 cm, SD 6.34 cm) and for college entrance exam scores (mean 52, SD 11). Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
 ```{r}
-#| label: standard-normal-scores-and-the-empirical-rule-6
+#| label: standard-normal-scores-and-the-empirical-rule-7
 #| echo: false
 learnr2::question(
-  "Apply the Empirical Rule intervals mu +/- k * sigma to two Section 6.1 distributions: \"Chile males 1984-1985 (cm)\" (mean 172.36, SD 6.34) and \"College entrance exam (pts)\" (mean 52, SD 11). Replace the code in that chunk so that it crosses both distributions with k in 1:3 and computes lower, upper, interval width, and exact_pct. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it finds the Empirical Rule intervals, the mean plus or minus 1, 2, and 3 standard deviations, for 1984-1985 Chilean male heights (mean 172.36 cm, SD 6.34 cm) and for college entrance exam scores (mean 52, SD 11). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -303,7 +328,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: standard-normal-scores-and-the-empirical-rule-6-answer
+#| label: standard-normal-scores-and-the-empirical-rule-7-answer
 #| echo: true
 expand_grid(
   distribution = c("Chile males 1984-1985 (cm)", "College entrance exam (pts)"),
@@ -321,19 +346,19 @@ expand_grid(
 
 ###
 
-For `1984-1985` Chilean teen males, `68.3%` of heights fall between `166.02` and `178.70` cm, `95.4%` between `159.68` and `185.04` cm, and `99.7%` between `153.34` and `191.38` cm, while college entrance exam scores span `[41, 63]`, `[30, 74]`, and `[19, 85]` points at the same z-cutoffs.
+About 95% of the Chilean males stand between 159.68 and 185.04 cm. About 95% of exam scores fall between 30 and 74 points.
 
-### Exercise 7
+### Exercise 8
 
-Check standardization and the Empirical Rule via simulation. Replace the code in that chunk so that, with random seed `601`, it draws `10,000` simulated heights from the `2009-2010` Chilean male distribution ($\mu = 170$, $\sigma = 6.28$), standardizes them to `z = (height_cm - 170) / 6.28`, and summarizes `mean_z`, `sd_z`, `within_1sd`, `within_2sd`, and `within_3sd`. Render.
+Replace the code in that chunk so that, with seed 601, it draws 10,000 heights from a normal distribution with mean 170 cm and SD 6.28 cm, converts them to z-scores, and finds the share within 1, 2, and 3 standard deviations. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
 ```{r}
-#| label: standard-normal-scores-and-the-empirical-rule-7
+#| label: standard-normal-scores-and-the-empirical-rule-8
 #| echo: false
 learnr2::question(
-  "Check standardization and the Empirical Rule via simulation. Replace the code in that chunk so that, with random seed 601, it draws 10,000 simulated heights from the 2009-2010 Chilean male distribution (mean 170, SD 6.28), standardizes them to z = (height_cm - 170) / 6.28, and summarizes mean_z, sd_z, within_1sd, within_2sd, and within_3sd. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that, with seed 601, it draws 10,000 heights from a normal distribution with mean 170 cm and SD 6.28 cm, converts them to z-scores, and finds the share within 1, 2, and 3 standard deviations. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -342,7 +367,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: standard-normal-scores-and-the-empirical-rule-7-answer
+#| label: standard-normal-scores-and-the-empirical-rule-8-answer
 #| echo: true
 set.seed(601)
 tibble(height_cm = rnorm(10000, mean = 170, sd = 6.28)) |>
@@ -358,19 +383,19 @@ tibble(height_cm = rnorm(10000, mean = 170, sd = 6.28)) |>
 
 ###
 
-Across `10,000` random draws, the standardized scores have mean `-0.024` and standard deviation `1.00`, with `68.2%`, `95.5%`, and `99.7%` falling within `1`, `2`, and `3` standard deviations—matching theoretical $Z \sim \text{N}(0, 1)$ behavior to three decimal places.
+The simulated z-scores have a mean near 0 and a standard deviation of 1.00. Standardizing any normal variable gives the standard normal distribution, N(0, 1).
 
-### Exercise 8
+### Exercise 9
 
-Section 6.0 emphasizes that changing $\mu$ shifts a normal curve horizontally without changing its shape, whereas changing $\sigma$ alters its peak height and width so total area stays equal to `1`. Replace the code in that chunk so that it compares four normal specifications—`"Baseline N(170, 6.28)"`, `"Shifted mean N(176, 6.28)"`, `"Narrower spread N(170, 4.00)"`, and `"Wider spread N(170, 9.50)"`—computing `peak_density` at `mu`, central 95% endpoints `q025` and `q975`, and `width_95`. Render.
+Replace the code in that chunk so that it compares four normal curves, N(170, 6.28), N(176, 6.28), N(170, 4.00), and N(170, 9.50), by the height of each one's peak and the width of its middle 95%. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
 ```{r}
-#| label: standard-normal-scores-and-the-empirical-rule-8
+#| label: standard-normal-scores-and-the-empirical-rule-9
 #| echo: false
 learnr2::question(
-  "Section 6.0 emphasizes that changing mu shifts a normal curve horizontally without changing its shape, whereas changing sigma alters its peak height and width so total area stays equal to 1. Replace the code in that chunk so that it compares four normal specifications—\"Baseline N(170, 6.28)\", \"Shifted mean N(176, 6.28)\", \"Narrower spread N(170, 4.00)\", and \"Wider spread N(170, 9.50)\"—computing peak_density at mu, central 95% endpoints q025 and q975, and width_95. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it compares four normal curves, N(170, 6.28), N(176, 6.28), N(170, 4.00), and N(170, 9.50), by the height of each one's peak and the width of its middle 95%. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -379,7 +404,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: standard-normal-scores-and-the-empirical-rule-8-answer
+#| label: standard-normal-scores-and-the-empirical-rule-9-answer
 #| echo: true
 tibble(
   scenario = c(
@@ -401,19 +426,19 @@ tibble(
 
 ###
 
-Shifting $\mu$ from `170` to `176` cm leaves both `peak_density` (`0.0635`) and `width_95` (`24.6` cm) untouched, whereas raising $\sigma$ from `4.00` to `9.50` cm cuts peak density from `0.0997` down to `0.0420` and widens the central 95% span from `15.7` cm to `37.2` cm.
+Moving the mean from 170 to 176 cm slides the curve without changing its peak or its width. A larger standard deviation gives a lower peak and a wider middle 95%.
 
-### Exercise 9
+### Exercise 10
 
-Visualize how $\mu$ and $\sigma$ shape the bell curve. Replace the code in that chunk so that it evaluates normal density across a sequence of `x` values from `140` to `205` cm (step `0.25`) for those four scenarios and plots `density` against `x` colored by `scenario`. Render.
+Replace the code in that chunk with a plot of those four density curves over heights from 140 to 205 cm, one color for each. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: standard-normal-scores-and-the-empirical-rule-9
+#| label: standard-normal-scores-and-the-empirical-rule-10
 #| echo: false
 learnr2::question(
-  "Visualize how mu and sigma shape the bell curve. Replace the code in that chunk so that it evaluates normal density across a sequence of x values from 140 to 205 cm (step 0.25) for those four scenarios and plots density against x colored by scenario. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Replace the code in that chunk with a plot of those four density curves over heights from 140 to 205 cm, one color for each. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -424,7 +449,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: standard-normal-scores-and-the-empirical-rule-9-answer
+#| label: standard-normal-scores-and-the-empirical-rule-10-answer
 #| echo: true
 #| fig-alt: "Line chart of four normal probability density curves plotted across 140 to 205 cm. Shifting the mean from 170 to 176 cm slides an identical bell curve peaking at 0.0635 to the right, while changing SD from 4.00 to 9.50 cm at mean 170 flattens the peak from 0.0997 to 0.0420 and spreads the tails across nearly the full 140 to 200 cm range."
 tibble(
@@ -453,19 +478,19 @@ tibble(
 
 ###
 
-Because the total area under every density curve equals `1`, a smaller standard deviation forces probability mass upward near $\mu$ (`1 / (\sigma \sqrt{2\pi})`), while a larger standard deviation redistributes that same unit area into broader tails.
+The total area under every density curve equals 1. A smaller standard deviation piles that area up near the mean, and a larger one spreads it into the tails.
 
-### Exercise 10
+### Exercise 11
 
-Next, sketch the Empirical Rule directly on the standard normal curve $Z \sim \text{N}(0, 1)$. Replace the code in that chunk so that it evaluates standard normal density over `z` from `-4` to `4`, layers shaded area ribbons for `|z| <= 3`, `|z| <= 2`, and `|z| <= 1`, draws the density curve on top, and marks integer z-scores `-3:3` with dashed vertical lines. Render.
+Replace the code in that chunk with a plot of the standard normal curve from z = -4 to 4. Shade the areas within 1, 2, and 3 standard deviations of the mean, and add a dashed line at each whole z-score from -3 to 3. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: standard-normal-scores-and-the-empirical-rule-10
+#| label: standard-normal-scores-and-the-empirical-rule-11
 #| echo: false
 learnr2::question(
-  "Next, sketch the Empirical Rule directly on the standard normal curve Z ~ N(0, 1). Replace the code in that chunk so that it evaluates standard normal density over z from -4 to 4, layers shaded area ribbons for |z| <= 3, |z| <= 2, and |z| <= 1, draws the density curve on top, and marks integer z-scores -3:3 with dashed vertical lines. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Replace the code in that chunk with a plot of the standard normal curve from z = -4 to 4. Shade the areas within 1, 2, and 3 standard deviations of the mean, and add a dashed line at each whole z-score from -3 to 3. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -476,7 +501,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: standard-normal-scores-and-the-empirical-rule-10-answer
+#| label: standard-normal-scores-and-the-empirical-rule-11-answer
 #| echo: true
 #| fig-alt: "Standard normal density curve from z = -4 to z = 4 with three nested shaded bands and dashed lines at integer z-scores from -3 to 3. Almost the entire area under the bell curve sits inside [-3, 3], with the central [-1, 1] band capturing the tall core and the [-2, -1] and [1, 2] shoulders capturing most of the remaining area."
 z_grid <- tibble(z = seq(-4, 4, length.out = 801)) |>
@@ -492,19 +517,19 @@ ggplot(z_grid, aes(x = z, y = density)) +
 
 ###
 
-Beyond `z = -3` and `z = 3`, the density curve hugs the horizontal axis so tightly (`dnorm(3) = 0.0044`) that both extreme tails together hold just `0.27%` of the distribution.
+Beyond z = -3 and z = 3, the curve nearly touches the axis. Together, those two tails hold just 0.27% of the distribution.
 
-### Exercise 11
+### Exercise 12
 
-Polish that Empirical Rule diagram into a publication-quality chart for Chilean 15-to-18-year-old male heights (`2009-2010`, $\mu = 170$ cm, $\sigma = 6.28$ cm) over `148` to `192` cm. Shade the $\pm 1\sigma$, $\pm 2\sigma$, and $\pm 3\sigma$ bands with a clear legend (`"68.3% within 1 SD (163.7 to 176.3 cm)"`, `"95.4% within 2 SD (157.4 to 182.6 cm)"`, `"99.7% within 3 SD (151.2 to 188.8 cm)"`), set x-axis breaks at `170 + (-3:3) * 6.28` rounded to one decimal place, and add an informative title, subtitle, axis labels, source caption, and minimal theme. Render.
+Change the plot to show 2009-2010 Chilean male heights (mean 170 cm, SD 6.28 cm) from 148 to 192 cm, with tick marks at the mean and at each standard deviation. Add a title, a subtitle with the takeaway, axis labels, a caption, and `theme_minimal()`. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: standard-normal-scores-and-the-empirical-rule-11
+#| label: standard-normal-scores-and-the-empirical-rule-12
 #| echo: false
 learnr2::question(
-  "Polish that Empirical Rule diagram into a publication-quality chart for Chilean 15-to-18-year-old male heights (2009-2010, mean 170 cm, SD 6.28 cm) over 148 to 192 cm. Shade the +/- 1 SD, +/- 2 SD, and +/- 3 SD bands with a clear legend (\"68.3% within 1 SD (163.7 to 176.3 cm)\", \"95.4% within 2 SD (157.4 to 182.6 cm)\", \"99.7% within 3 SD (151.2 to 188.8 cm)\"), set x-axis breaks at 170 + (-3:3) * 6.28 rounded to one decimal place, and add an informative title, subtitle, axis labels, source caption, and minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Change the plot to show 2009-2010 Chilean male heights (mean 170 cm, SD 6.28 cm) from 148 to 192 cm, with tick marks at the mean and at each standard deviation. Add a title, a subtitle with the takeaway, axis labels, a caption, and theme_minimal(). Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -515,7 +540,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: standard-normal-scores-and-the-empirical-rule-11-answer
+#| label: standard-normal-scores-and-the-empirical-rule-12-answer
 #| echo: true
 #| fig-alt: "Shaded normal density plot of 2009-2010 Chilean 15-to-18-year-old male heights centered at 170.0 cm with standard deviation 6.28 cm across 148 to 192 cm. Color-coded Empirical Rule bands show 68.3% of heights between 163.7 and 176.3 cm, 95.4% between 157.4 and 182.6 cm, and 99.7% between 151.2 and 188.8 cm."
 mu_chile <- 170
@@ -566,25 +591,48 @@ ggplot(height_grid, aes(x = height_cm, y = density)) +
 
 ###
 
-Labeling the x-axis directly at $\mu \pm k\sigma$ (`151.2`, `157.4`, `163.7`, `170.0`, `176.3`, `182.6`, and `188.8` cm) translates abstract standard-normal cutoffs into immediate physical benchmarks on the centimeter scale.
+Tick marks at the mean and at each standard deviation turn z-scores into centimeters. The middle 95% of these males stand between 157.4 and 182.6 cm.
 
-### Exercise 12
+### Exercise 13
 
-Commit all changes with a descriptive message such as:
+Describe what this graphic shows.
+
+```{r}
+#| label: standard-normal-scores-and-the-empirical-rule-13
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The graphic shows the normal curve for 2009-2010 Chilean males aged 15 to 18, centered at 170 cm. Shaded bands mark the heights within 1, 2, and 3 standard deviations, and 95.4% of heights fall between 157.4 and 182.6 cm.
+
+###
+
+Every normal distribution has these same three bands. Only the numbers on the axis change with the mean and the standard deviation.
+
+### Exercise 14
+
+Commit and push with this message:
 
 ```default
 Add z-score comparisons and Empirical Rule height plot
 ```
 
-Push to GitHub.
-
 In the bash Terminal, run `git log --oneline -3`. CP/CR.
 
 ```{r}
-#| label: standard-normal-scores-and-the-empirical-rule-12
+#| label: standard-normal-scores-and-the-empirical-rule-14
 #| echo: false
 learnr2::question(
-  "Commit all changes with a descriptive message such as: Add z-score comparisons and Empirical Rule height plot Push to GitHub. In the bash Terminal, run git log --oneline -3. CP/CR.",
+  "Commit and push with this message: Add z-score comparisons and Empirical Rule height plot In the bash Terminal, run git log --oneline -3. CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -600,15 +648,15 @@ a4c91e2 Add z-score comparisons and Empirical Rule height plot
 
 ###
 
-With standardized scores and the Empirical Rule committed, the next section computes arbitrary normal tail areas, central intervals, quantiles, and empirical goodness-of-fit comparisons.
+The Empirical Rule holds only for distributions that are roughly normal. For a skewed distribution, the share within two standard deviations of the mean can be far from 95%.
 
 ## Normal Probabilities, Percentiles, and Empirical Fit
 
-For any normal random variable $X \sim \text{N}(\mu, \sigma)$, cumulative probabilities $P(X \le x) = P(X < x)$ measure area to the left of $x$, upper-tail probabilities equal $1 - P(X < x)$, and inverse-normal quantiles recover the cutoff $k$ with specified lower-tail area $p$. This section solves Chapter 6's exam, computer-use, smartphone-age, agricultural, warranty, checkout-line, and stadium-capacity problems directly in R.
+A cumulative probability is the area to the left of a value, and a percentile is the value with a given area to its left. This section finds both for Chapter 6's examples and checks how well a normal curve fits two real datasets.
 
 ### Exercise 1
 
-Add a new chunk to `analysis.qmd` that analyzes Section 6.2's statistics final exam scores ($X \sim \text{N}(63, 5)$). Compute the upper-tail probability `prob_above_65` ($P(X > 65)$), the lower-tail probability `prob_below_85` ($P(X < 85)$), the 70th percentile `p70_score`, and the 90th percentile `p90_score`. Render.
+Add a new chunk to `analysis.qmd` that uses final exam scores with mean 63 and SD 5 to find the probability of a score above 65, the probability of a score below 85, and the 70th and 90th percentiles. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -616,7 +664,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: normal-probabilities-percentiles-and-empirical-fit-1
 #| echo: false
 learnr2::question(
-  "Add a new chunk to analysis.qmd that analyzes Section 6.2's statistics final exam scores (mean 63, SD 5). Compute the upper-tail probability prob_above_65 (P(X > 65)), the lower-tail probability prob_below_85 (P(X < 85)), the 70th percentile p70_score, and the 90th percentile p90_score. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Add a new chunk to analysis.qmd that uses final exam scores with mean 63 and SD 5 to find the probability of a score above 65, the probability of a score below 85, and the 70th and 90th percentiles. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -637,11 +685,11 @@ tibble(
 
 ###
 
-Because `65` is `z = 0.40` standard deviations above `63`, `34.46%` of students score above `65`, almost `100%` (`0.9999946`, since `z = 4.4`) score below `85`, and the `70th` and `90th` percentiles land at `65.62` and `69.41` points.
+A score of 65 is 0.40 standard deviations above the mean, and 34.46% of students score higher. The 90th percentile is 69.41 points.
 
 ### Exercise 2
 
-Examine Section 6.2's household personal computer entertainment time ($X \sim \text{N}(2.0, 0.5)$ hours per day). Replace the code in that chunk so that it computes the interval probability `prob_1.8_to_2.75` ($P(1.8 < X < 2.75)$), the bottom-quartile cutoff `q1_hours` (25th percentile), the third-quartile cutoff `q3_hours` (75th percentile), and the theoretical interquartile range `iqr_hours`. Render.
+Replace the code in that chunk so that, for daily computer entertainment time with mean 2.0 hours and SD 0.5 hours, it finds the probability of between 1.8 and 2.75 hours, along with the first and third quartiles. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -649,7 +697,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: normal-probabilities-percentiles-and-empirical-fit-2
 #| echo: false
 learnr2::question(
-  "Examine Section 6.2's household personal computer entertainment time (mean 2.0 hours, SD 0.5 hours per day). Replace the code in that chunk so that it computes the interval probability prob_1.8_to_2.75 (P(1.8 < X < 2.75)), the bottom-quartile cutoff q1_hours (25th percentile), the third-quartile cutoff q3_hours (75th percentile), and the theoretical interquartile range iqr_hours. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that, for daily computer entertainment time with mean 2.0 hours and SD 0.5 hours, it finds the probability of between 1.8 and 2.75 hours, along with the first and third quartiles. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -670,11 +718,11 @@ tibble(
 
 ###
 
-Subtracting the lower cumulative tail at `1.8` hours (`0.3446`) from the cumulative probability at `2.75` hours (`0.9332`) gives `0.5886` (`58.9%`), while the bottom quartile of households uses a computer for entertainment at most `1.66` hours per day (`Q3 = 2.34` hours, `IQR = 0.674` hours).
+The probability between two values is the area to the left of the upper one minus the area to the left of the lower one. Here, 0.9332 minus 0.3446 gives 0.5886.
 
 ### Exercise 3
 
-Analyze Section 6.2's US smartphone user age model ($X \sim \text{N}(36.9, 13.9)$ years for ages 13 to 55+). Replace the code in that chunk so that it builds a tidy summary table of `quantity` and `estimate` for seven benchmarks: `P(23 < X < 64.7)`, `P(X <= 50.8)`, `Q1 (25th percentile)`, `Top 40% age cutoff (60th percentile)`, `Q3 (75th percentile)`, `80th percentile`, and `Interquartile range (IQR)`. Render.
+Replace the code in that chunk with a table of seven results for smartphone users' ages, with mean 36.9 years and SD 13.9 years: the probability between 23 and 64.7, the probability of at most 50.8, the 25th, 60th, 75th, and 80th percentiles, and the IQR. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -682,7 +730,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: normal-probabilities-percentiles-and-empirical-fit-3
 #| echo: false
 learnr2::question(
-  "Analyze Section 6.2's US smartphone user age model (mean 36.9 years, SD 13.9 years for ages 13 to 55+). Replace the code in that chunk so that it builds a tidy summary table of quantity and estimate for seven benchmarks: P(23 < X < 64.7), P(X <= 50.8), Q1 (25th percentile), Top 40% age cutoff (60th percentile), Q3 (75th percentile), 80th percentile, and Interquartile range (IQR). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk with a table of seven results for smartphone users' ages, with mean 36.9 years and SD 13.9 years: the probability between 23 and 64.7, the probability of at most 50.8, the 25th, 60th, 75th, and 80th percentiles, and the IQR. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -717,11 +765,11 @@ tibble(
 
 ###
 
-Notice how `"at least what age"` for the oldest `40%` of users translates to a `0.60` lower-tail area (`40.42` years), while `81.86%` of users fall between `23` and `64.7` years (`-1\sigma` to `+2\sigma`), `84.13%` are at most `50.8` years (`+1\sigma`), the `80th` percentile is `48.60` years, and the `IQR` spans `18.75` years (`27.52` to `46.28`).
+A question about the top of a distribution becomes a lower-tail area. The cutoff for the oldest 40% of users is the 60th percentile, 40.42 years.
 
 ### Exercise 4
 
-Find symmetric central intervals for Section 6.2's mandarin orange diameters ($X \sim \text{N}(5.85, 0.24)$ cm). Replace the code in that chunk so that it computes `prob_above_6` ($P(X > 6.0)$), the symmetric middle 20% diameter bounds `mid20_low` and `mid20_high` (40th and 60th percentiles), the symmetric middle 40% bounds `mid40_low` and `mid40_high` (30th and 70th percentiles), and the 90th percentile `p90_cm`. Render.
+Replace the code in that chunk so that, for mandarin orange diameters with mean 5.85 cm and SD 0.24 cm, it finds the probability of more than 6.0 cm, the bounds of the middle 20% and the middle 40%, and the 90th percentile. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -729,7 +777,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: normal-probabilities-percentiles-and-empirical-fit-4
 #| echo: false
 learnr2::question(
-  "Find symmetric central intervals for Section 6.2's mandarin orange diameters (mean 5.85 cm, SD 0.24 cm). Replace the code in that chunk so that it computes prob_above_6 (P(X > 6.0)), the symmetric middle 20% diameter bounds mid20_low and mid20_high (40th and 60th percentiles), the symmetric middle 40% bounds mid40_low and mid40_high (30th and 70th percentiles), and the 90th percentile p90_cm. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that, for mandarin orange diameters with mean 5.85 cm and SD 0.24 cm, it finds the probability of more than 6.0 cm, the bounds of the middle 20% and the middle 40%, and the 90th percentile. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -752,11 +800,11 @@ tibble(
 
 ###
 
-A central proportion $c$ leaves $(1 - c) / 2$ in each tail, placing the middle `20%` of mandarin oranges between `5.79` and `5.91` cm and the middle `40%` between `5.72` and `5.98` cm, while `26.60%` exceed `6.0` cm and `90%` measure at most `6.16` cm.
+A middle 40% leaves 30% in each tail. So its bounds are the 30th and 70th percentiles, 5.72 and 5.98 cm.
 
 ### Exercise 5
 
-Check the Chapter Review warranty problem for wearable fitness devices ($X \sim \text{N}(4.1, 1.3)$ years with a `3`-year guarantee). Replace the code in that chunk so that it compares `prob_below_3_unbounded` ($P(X < 3)$) against `prob_0_to_3` ($P(0 < X < 3)$), along with `prob_2.8_to_6` ($P(2.8 < X < 6.0)$) and the 70th percentile `p70_years`. Render.
+Replace the code in that chunk so that it finds the share of fitness devices that fail within their 3-year warranty, when lifetimes have mean 4.1 years and SD 1.3 years. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -764,7 +812,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: normal-probabilities-percentiles-and-empirical-fit-5
 #| echo: false
 learnr2::question(
-  "Check the Chapter Review warranty problem for wearable fitness devices (mean 4.1 years, SD 1.3 years with a 3-year guarantee). Replace the code in that chunk so that it compares prob_below_3_unbounded (P(X < 3)) against prob_0_to_3 (P(0 < X < 3)), along with prob_2.8_to_6 (P(2.8 < X < 6.0)) and the 70th percentile p70_years. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it finds the share of fitness devices that fail within their 3-year warranty, when lifetimes have mean 4.1 years and SD 1.3 years. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -785,11 +833,11 @@ tibble(
 
 ###
 
-Because `0` years sits `3.15` standard deviations below `4.1` years (`P(X < 0) = 0.0008`), restricting lifetimes to `0 < X < 3` yields `0.1979` versus `0.1987` unbounded—nearly `20%` of devices fail under warranty, `76.94%` last between `2.8` and `6.0` years, and `70%` fail within `4.78` years.
+Nearly 20% of devices fail under warranty: 0.1987 with no lower limit, and 0.1979 counting only lifetimes above 0. The normal curve puts very little area below 0 years, so the two barely differ.
 
 ### Exercise 6
 
-Now examine the real `50`-customer Lucky Supermarket checkout wait-time survey (in minutes) collected by Thuy Dau, Ngoc Bui, Sam Su, and Lan Voung in Chapter 6: `0.50, 1.75, 2.00, 2.25, 2.25, 2.50, 2.75, 3.25, 3.75, 3.75, 4.25, 4.25, 4.25, 4.25, 4.50, 4.75, 4.75, 4.75, 5.00, 5.00, 5.00, 5.25, 5.25, 5.50, 5.50, 5.50, 5.75, 5.75, 6.00, 6.00, 6.00, 6.00, 6.25, 6.25, 6.50, 6.50, 6.50, 6.75, 6.75, 6.75, 7.25, 7.25, 7.25, 7.75, 8.00, 8.25, 9.50, 9.50, 9.75, 10.75`. Replace the code in that chunk so that it stores those `50` values in `wait_min` and summarizes `n`, `mean_wait`, `sd_wait`, `median_wait`, `iqr_wait`, `min_wait`, and `max_wait`. Render.
+Thuy Dau, Ngoc Bui, Sam Su, and Lan Voung timed 50 checkout waits at Lucky Supermarket, in minutes. Replace the code in that chunk so that it stores these times in `lucky_waits`, in a column named `wait_min`, and summarizes them. The times are 0.50, 1.75, 2.00, 2.25, 2.25, 2.50, 2.75, 3.25, 3.75, 3.75, 4.25, 4.25, 4.25, 4.25, 4.50, 4.75, 4.75, 4.75, 5.00, 5.00, 5.00, 5.25, 5.25, 5.50, 5.50, 5.50, 5.75, 5.75, 6.00, 6.00, 6.00, 6.00, 6.25, 6.25, 6.50, 6.50, 6.50, 6.75, 6.75, 6.75, 7.25, 7.25, 7.25, 7.75, 8.00, 8.25, 9.50, 9.50, 9.75, and 10.75. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -797,7 +845,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: normal-probabilities-percentiles-and-empirical-fit-6
 #| echo: false
 learnr2::question(
-  "Now examine the real 50-customer Lucky Supermarket checkout wait-time survey (in minutes) collected by Thuy Dau, Ngoc Bui, Sam Su, and Lan Voung in Chapter 6: 0.50, 1.75, 2.00, 2.25, 2.25, 2.50, 2.75, 3.25, 3.75, 3.75, 4.25, 4.25, 4.25, 4.25, 4.50, 4.75, 4.75, 4.75, 5.00, 5.00, 5.00, 5.25, 5.25, 5.50, 5.50, 5.50, 5.75, 5.75, 6.00, 6.00, 6.00, 6.00, 6.25, 6.25, 6.50, 6.50, 6.50, 6.75, 6.75, 6.75, 7.25, 7.25, 7.25, 7.75, 8.00, 8.25, 9.50, 9.50, 9.75, 10.75. Replace the code in that chunk so that it stores those 50 values in wait_min and summarizes n, mean_wait, sd_wait, median_wait, iqr_wait, min_wait, and max_wait. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Thuy Dau, Ngoc Bui, Sam Su, and Lan Voung timed 50 checkout waits at Lucky Supermarket, in minutes. Replace the code in that chunk so that it stores these times in lucky_waits, in a column named wait_min, and summarizes them. The times are 0.50, 1.75, 2.00, 2.25, 2.25, 2.50, 2.75, 3.25, 3.75, 3.75, 4.25, 4.25, 4.25, 4.25, 4.50, 4.75, 4.75, 4.75, 5.00, 5.00, 5.00, 5.25, 5.25, 5.50, 5.50, 5.50, 5.75, 5.75, 6.00, 6.00, 6.00, 6.00, 6.25, 6.25, 6.50, 6.50, 6.50, 6.75, 6.75, 6.75, 7.25, 7.25, 7.25, 7.75, 8.00, 8.25, 9.50, 9.50, 9.75, and 10.75. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -832,11 +880,11 @@ lucky_waits |>
 
 ###
 
-Across all `50` shoppers, the sample mean (`5.51` minutes) and sample median (`5.50` minutes) are virtually identical—a hallmark of symmetry—with sample standard deviation `2.15` minutes and values spanning `0.50` to `10.75` minutes.
+The mean wait, 5.51 minutes, nearly equals the median, 5.50 minutes, which is a sign of a symmetric distribution. The standard deviation is 2.15 minutes.
 
 ### Exercise 7
 
-Carry out the Chapter 6 Lab comparison between `empirical` statistics of `lucky_waits` and the fitted normal approximation $\text{N}(\bar{x}, s) = \text{N}(5.51, 2.15)$. Replace the code in that chunk so that it compares seven benchmarks side by side (`P(X < 6.1 min)`, `15th percentile`, `25th percentile (Q1)`, `Median (50th)`, `75th percentile (Q3)`, `85th percentile`, and `IQR`) and computes `diff = empirical - normal_approx`. Render.
+Replace the code in that chunk so that it compares `lucky_waits` with a normal curve that has the same mean and SD. Put side by side the share under 6.1 minutes, the 15th, 25th, 50th, 75th, and 85th percentiles, and the IQR. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -844,7 +892,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: normal-probabilities-percentiles-and-empirical-fit-7
 #| echo: false
 learnr2::question(
-  "Carry out the Chapter 6 Lab comparison between empirical statistics of lucky_waits and the fitted normal approximation N(mean_wait, sd_wait). Replace the code in that chunk so that it compares seven benchmarks side by side (P(X < 6.1 min), 15th percentile, 25th percentile (Q1), Median (50th), 75th percentile (Q3), 85th percentile, and IQR) and computes diff = empirical - normal_approx. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it compares lucky_waits with a normal curve that has the same mean and SD. Put side by side the share under 6.1 minutes, the 15th, 25th, 50th, 75th, and 85th percentiles, and the IQR. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -901,11 +949,11 @@ tibble(
 
 ###
 
-Exactly `32` of `50` customers (`64.0%`) waited under `6.1` minutes compared with `60.8%` under the normal curve (`diff = +0.0317`), and every sample quantile tracks its theoretical normal counterpart within half a minute because quarter-minute rounding clusters four observations right at `6.00` minutes.
+Of the 50 customers, 32 (64.0%) waited under 6.1 minutes, while the normal curve predicts 60.8%. Every sample percentile is within half a minute of its normal counterpart.
 
 ### Exercise 8
 
-Chapter 6 asks whether surveying only `10` customers instead of `50` would push the empirical cumulative relative frequency at `6.1` minutes farther from the theoretical normal probability. Test this directly: replace the code in that chunk so that, with random seed `602`, it simulates `2,000` samples of `sample_size = 10` and `2,000` samples of `sample_size = 50` from $\text{N}(5.51, 2.15)$, summarizing `true_prob`, `mean_emp_prop`, root-mean-square error `rmse`, and the fraction of samples `within_5pct` of `true_prob` for each `sample_size`. Render.
+Chapter 6 asks whether a sample of 10 customers would land farther from the normal curve than a sample of 50. Replace the code in that chunk so that, with seed 602, it draws 2,000 samples of each size from N(5.51, 2.15) and measures how far each sample's share under 6.1 minutes falls from the normal probability. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -913,7 +961,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: normal-probabilities-percentiles-and-empirical-fit-8
 #| echo: false
 learnr2::question(
-  "Chapter 6 asks whether surveying only 10 customers instead of 50 would push the empirical cumulative relative frequency at 6.1 minutes farther from the theoretical normal probability. Test this directly: replace the code in that chunk so that, with random seed 602, it simulates 2,000 samples of sample_size = 10 and 2,000 samples of sample_size = 50 from N(5.51, 2.15), summarizing true_prob, mean_emp_prop, root-mean-square error rmse, and the fraction of samples within_5pct of true_prob for each sample_size. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Chapter 6 asks whether a sample of 10 customers would land farther from the normal curve than a sample of 50. Replace the code in that chunk so that, with seed 602, it draws 2,000 samples of each size from N(5.51, 2.15) and measures how far each sample's share under 6.1 minutes falls from the normal probability. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -942,11 +990,11 @@ expand_grid(sample_size = c(10, 50), rep = 1:2000) |>
 
 ###
 
-Increasing the survey from `n = 10` to `n = 50` more than halves sampling `rmse` from `0.156` to `0.0687` (matching $\sqrt{p(1-p)/n}$) and more than doubles the chance of landing within `5` percentage points of `0.608` from `24.2%` to `50.9%`.
+Going from 10 to 50 customers cuts the typical error from 0.156 to 0.0687. A larger sample tracks the normal curve more closely.
 
 ### Exercise 9
 
-Check Chapter 6's second empirical dataset—maximum spectator capacities of `60` sports stadiums: `40000, 40000, 45050, 45500, 46249, 48134, 49133, 50071, 50096, 50466, 50832, 51100, 51500, 51900, 52000, 52132, 52200, 52530, 52692, 53864, 54000, 55000, 55000, 55000, 55000, 55000, 55000, 55082, 57000, 58008, 59680, 60000, 60000, 60492, 60580, 62380, 62872, 64035, 65000, 65050, 65647, 66000, 66161, 67428, 68349, 68976, 69372, 70107, 70585, 71594, 72000, 72922, 73379, 74500, 75025, 76212, 78000, 80000, 80000, 82300`. Replace the code in that chunk so that it summarizes `mean_cap`, `sd_cap`, `median_cap`, and both empirical and fitted-normal probabilities of capacity below `50,000` (`emp_below_50k`, `norm_below_50k`) and above `70,000` (`emp_above_70k`, `norm_above_70k`). Render.
+Replace the code in that chunk so that it summarizes the capacities of Chapter 6's 60 sports stadiums and compares the observed shares below 50,000 and above 70,000 with those of a fitted normal curve. The capacities are 40000, 40000, 45050, 45500, 46249, 48134, 49133, 50071, 50096, 50466, 50832, 51100, 51500, 51900, 52000, 52132, 52200, 52530, 52692, 53864, 54000, 55000, 55000, 55000, 55000, 55000, 55000, 55082, 57000, 58008, 59680, 60000, 60000, 60492, 60580, 62380, 62872, 64035, 65000, 65050, 65647, 66000, 66161, 67428, 68349, 68976, 69372, 70107, 70585, 71594, 72000, 72922, 73379, 74500, 75025, 76212, 78000, 80000, 80000, and 82300. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -954,7 +1002,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: normal-probabilities-percentiles-and-empirical-fit-9
 #| echo: false
 learnr2::question(
-  "Check Chapter 6's second empirical dataset—maximum spectator capacities of 60 sports stadiums: 40000, 40000, 45050, 45500, 46249, 48134, 49133, 50071, 50096, 50466, 50832, 51100, 51500, 51900, 52000, 52132, 52200, 52530, 52692, 53864, 54000, 55000, 55000, 55000, 55000, 55000, 55000, 55082, 57000, 58008, 59680, 60000, 60000, 60492, 60580, 62380, 62872, 64035, 65000, 65050, 65647, 66000, 66161, 67428, 68349, 68976, 69372, 70107, 70585, 71594, 72000, 72922, 73379, 74500, 75025, 76212, 78000, 80000, 80000, 82300. Replace the code in that chunk so that it summarizes mean_cap, sd_cap, median_cap, and both empirical and fitted-normal probabilities of capacity below 50,000 (emp_below_50k, norm_below_50k) and above 70,000 (emp_above_70k, norm_above_70k). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it summarizes the capacities of Chapter 6's 60 sports stadiums and compares the observed shares below 50,000 and above 70,000 with those of a fitted normal curve. The capacities are 40000, 40000, 45050, 45500, 46249, 48134, 49133, 50071, 50096, 50466, 50832, 51100, 51500, 51900, 52000, 52132, 52200, 52530, 52692, 53864, 54000, 55000, 55000, 55000, 55000, 55000, 55000, 55082, 57000, 58008, 59680, 60000, 60000, 60492, 60580, 62380, 62872, 64035, 65000, 65050, 65647, 66000, 66161, 67428, 68349, 68976, 69372, 70107, 70585, 71594, 72000, 72922, 73379, 74500, 75025, 76212, 78000, 80000, 80000, and 82300. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -1000,11 +1048,11 @@ tibble(
 
 ###
 
-While the `60` stadiums have mean `60,136` and SD `10,468` spectators, mild right skewness (`median = 58,844` and a cluster of `21` stadiums between `50,000` and `55,082`) leaves fewer stadiums below `50,000` (`11.7%` observed vs `16.6%` normal) and more above `70,000` (`21.7%` observed vs `17.3%` normal) than a symmetric bell curve predicts.
+The median, 58,844, sits below the mean, 60,136, which is a sign of mild right skew. So fewer stadiums fall below 50,000 than the normal curve predicts, and more fall above 70,000.
 
 ### Exercise 10
 
-Plot a density-scaled histogram (`binwidth = 5000`, `boundary = 40000`) of those `60` stadium capacities overlaid with the fitted normal density curve $\text{N}(60136, 10468)$ to inspect that mild skewness visually. Render.
+Replace the code in that chunk with a density histogram of the 60 stadium capacities, in bins 5,000 seats wide starting at 40,000, with the fitted normal curve on top. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
@@ -1012,7 +1060,7 @@ Take a screenshot of the plot in your rendered page and paste it below.
 #| label: normal-probabilities-percentiles-and-empirical-fit-10
 #| echo: false
 learnr2::question(
-  "Plot a density-scaled histogram (binwidth = 5000, boundary = 40000) of those 60 stadium capacities overlaid with the fitted normal density curve N(60136, 10468) to inspect that mild skewness visually. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Replace the code in that chunk with a density histogram of the 60 stadium capacities, in bins 5,000 seats wide starting at 40,000, with the fitted normal curve on top. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -1055,11 +1103,11 @@ ggplot(stadiums, aes(x = capacity)) +
 
 ###
 
-Overlaying the fitted normal curve immediately reveals architectural clustering: six stadiums hold exactly `55,000` seats, producing a sharp spike in the `50,000`–`55,000` bin that no smooth unimodal normal curve can replicate.
+Six stadiums hold exactly 55,000 seats, which makes a spike in the 50,000 to 55,000 bin. No smooth normal curve can match a spike like that.
 
 ### Exercise 11
 
-Return to the `50` Lucky Supermarket checkout wait times and create a polished publication-quality plot comparing the empirical density histogram (`binwidth = 1.5`, `boundary = 0`) against the fitted normal curve $\text{N}(5.51, 2.15)$, with a translucent shaded area under the normal curve to the left of `6.1` minutes, a dashed vertical line at `6.1` minutes, clear title, subtitle reporting both the empirical (`64.0%`) and normal (`60.8%`) probabilities below `6.1` minutes, axis labels, source caption, and minimal theme. Render.
+Replace the code in that chunk with a density histogram of the 50 Lucky Supermarket wait times, in bins 1.5 minutes wide starting at 0, under the fitted normal curve. Shade the curve's area below 6.1 minutes. Add a title, a subtitle with the takeaway, axis labels, a caption, and `theme_minimal()`. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
@@ -1067,7 +1115,7 @@ Take a screenshot of the plot in your rendered page and paste it below.
 #| label: normal-probabilities-percentiles-and-empirical-fit-11
 #| echo: false
 learnr2::question(
-  "Return to the 50 Lucky Supermarket checkout wait times and create a polished publication-quality plot comparing the empirical density histogram (binwidth = 1.5, boundary = 0) against the fitted normal curve N(5.51, 2.15), with a translucent shaded area under the normal curve to the left of 6.1 minutes, a dashed vertical line at 6.1 minutes, clear title, subtitle reporting both the empirical (64.0%) and normal (60.8%) probabilities below 6.1 minutes, axis labels, source caption, and minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Replace the code in that chunk with a density histogram of the 50 Lucky Supermarket wait times, in bins 1.5 minutes wide starting at 0, under the fitted normal curve. Shade the curve's area below 6.1 minutes. Add a title, a subtitle with the takeaway, axis labels, a caption, and theme_minimal(). Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -1130,25 +1178,48 @@ ggplot(lucky_waits, aes(x = wait_min)) +
 
 ###
 
-Combining a density-scaled histogram with a shaded normal curve shows both why the normal approximation works well at $n = 50$ and where discrete quarter-minute rounding creates minor local departures from a continuous density.
+The normal curve fits these 50 waits well. Rounding to the quarter minute makes small bumps that a continuous curve cannot follow.
 
 ### Exercise 12
 
-Commit all changes with a descriptive message such as:
-
-```default
-Add normal quantile analyses and Lucky checkout fit plot
-```
-
-Push to GitHub.
-
-In the bash Terminal, run `git log --oneline -3`. CP/CR.
+Describe what this graphic shows.
 
 ```{r}
 #| label: normal-probabilities-percentiles-and-empirical-fit-12
 #| echo: false
 learnr2::question(
-  "Commit all changes with a descriptive message such as: Add normal quantile analyses and Lucky checkout fit plot Push to GitHub. In the bash Terminal, run git log --oneline -3. CP/CR.",
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The graphic shows a histogram of 50 checkout wait times at Lucky Supermarket, with a fitted normal curve centered near 5.5 minutes. The curve predicts that 60.8% of waits are under 6.1 minutes, close to the 64.0% observed.
+
+###
+
+A normal curve fitted to a sample takes the sample's mean and standard deviation, here 5.51 and 2.15 minutes, as its own.
+
+### Exercise 13
+
+Commit and push with this message:
+
+```default
+Add normal quantile analyses and Lucky checkout fit plot
+```
+
+In the bash Terminal, run `git log --oneline -3`. CP/CR.
+
+```{r}
+#| label: normal-probabilities-percentiles-and-empirical-fit-13
+#| echo: false
+learnr2::question(
+  "Commit and push with this message: Add normal quantile analyses and Lucky checkout fit plot In the bash Terminal, run git log --oneline -3. CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -1164,13 +1235,13 @@ a4c91e2 Add z-score comparisons and Empirical Rule height plot
 
 ###
 
-Both sections of `analysis.qmd` are now committed to version control with reproducible R code replacing manual z-tables and calculator menus.
+A percentile and a cumulative probability are inverses of each other. The 70th percentile is the value whose cumulative probability is 0.70.
 
 ## Summary
 
-This tutorial covered [Chapter 6: The Normal Distribution](https://openstax.org/books/introductory-statistics-2e/pages/6-introduction) from [*Introductory Statistics*](https://openstax.org/details/books/introductory-statistics-2e) (2nd edition) by Barbara Illowsky and Susan Dean. You have learned how to convert normal measurements to and from standard normal z-scores, verify the 68-95-99.7 Empirical Rule analytically and by simulation, calculate normal cumulative probabilities and quantiles in R, and assess normal approximations against real sample distributions.
+This tutorial covered [Chapter 6: The Normal Distribution](https://openstax.org/books/introductory-statistics-2e/pages/6-introduction) from [*Introductory Statistics*](https://openstax.org/details/books/introductory-statistics-2e) (2nd edition) by Barbara Illowsky and Susan Dean. You have learned to compare values with z-scores, use the Empirical Rule, find normal probabilities and percentiles, and check how well a normal curve fits real data.
 
-For the mathematical and astronomical history behind Gauss, Laplace, and Quetelet's bell-curve models, read Stephen M. Stigler's [*The History of Statistics: The Measurement of Uncertainty before 1900*](https://www.hup.harvard.edu/books/9780674403413). To see how standardized normal z-scores guide global pediatric screening in practice, explore the World Health Organization's [Child Growth Standards](https://www.who.int/tools/child-growth-standards).
+For the history of the bell curve, read Stephen M. Stigler's [*The History of Statistics: The Measurement of Uncertainty before 1900*](https://www.hup.harvard.edu/books/9780674403413). For z-scores in children's growth screening, see the World Health Organization's [Child Growth Standards](https://www.who.int/tools/child-growth-standards).
 
 Many sentences in this tutorial come from the chapter, used under the book's [CC BY-NC-SA 4.0 license](https://creativecommons.org/licenses/by-nc-sa/4.0/).
 
@@ -1196,7 +1267,7 @@ Your answer should look like `https://github.com/your-github-username/normal-dis
 
 ###
 
-Your repository now pairs Empirical Rule coverage graphics for Chilean adolescent heights with an empirical-versus-normal density evaluation of supermarket waiting times.
+The Chilean heights came only as a mean and a standard deviation, so the normal model could not be checked. The Lucky wait times were real measurements, so you could compare the model with the data.
 
 ### Exercise 2
 
@@ -1224,7 +1295,7 @@ Your answer should look like `https://your-github-username.github.io/normal-dist
 
 ###
 
-Mastering z-scores, normal tail probabilities, and inverse-normal quantiles prepares you directly for the Central Limit Theorem, where sample means and sums converge toward normal sampling distributions even when individual observations are skewed.
+Sample means and sums tend to follow a normal distribution even when individual observations are skewed. That is why normal probabilities appear throughout statistics.
 
 ## Your Answers
 

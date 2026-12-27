@@ -29,7 +29,7 @@ learnr2::student_info()
 
 ## Introduction
 
-This tutorial covers [Chapter 4: Discrete Random Variables](https://openstax.org/books/introductory-statistics-2e/pages/4-introduction) from [*Introductory Statistics*](https://openstax.org/details/books/introductory-statistics-2e) (2nd edition) by Barbara Illowsky and Susan Dean. You will learn how to validate discrete probability distribution tables, calculate expected values and standard deviations for count outcomes and financial decisions, and model experiments using the binomial, geometric, hypergeometric, and Poisson distributions in R.
+This tutorial covers [Chapter 4: Discrete Random Variables](https://openstax.org/books/introductory-statistics-2e/pages/4-introduction) from [*Introductory Statistics*](https://openstax.org/details/books/introductory-statistics-2e) (2nd edition) by Barbara Illowsky and Susan Dean. You will check discrete probability distributions, calculate expected values and standard deviations, and use the binomial, geometric, hypergeometric, and Poisson distributions. Open this tutorial in Chrome or Edge, so that its voice questions work.
 
 ### Exercise 1
 
@@ -67,7 +67,7 @@ analysis_files
 
 ###
 
-Upper-case letters such as $X$ denote a random variable described in words—like the number of heads in three coin tosses—while lower-case letters such as $x$ denote the specific countable values `0`, `1`, `2`, or `3` that $X$ can take once the experiment is performed.
+An upper-case letter such as $X$ names a random variable, like the number of heads in three coin tosses. A lower-case $x$ is one of its values, such as 0, 1, 2, or 3.
 
 ### Exercise 2
 
@@ -95,15 +95,15 @@ library(scales)
 
 ###
 
-Where textbook chapters rely on graphing-calculator distribution menus, R provides exact probability mass and cumulative functions alongside **tidyverse** tibbles for building and checking complete discrete probability tables.
+R computes exact probabilities for every common distribution, so it replaces the graphing calculator menus that the book uses.
 
 ## Discrete probability distributions and expected value
 
-Every valid probability distribution function (PDF) for a discrete random variable $X$ satisfies two rules: each probability $P(x)$ lies between `0` and `1` inclusive, and $\sum P(x) = 1$. Weighting outcomes by their probabilities yields the long-run expected value $\mu = \sum x P(x)$ and standard deviation $\sigma = \sqrt{\sum (x - \mu)^2 P(x)}$.
+A discrete probability distribution lists each value of a random variable with its probability. Each probability lies between 0 and 1, and together they sum to 1.
 
 ### Exercise 1
 
-In Chapter 4's newborn sleep study, a child psychologist surveyed `50` mothers on how many nights per week $X \in \{0, 1, 2, 3, 4, 5\}$ their baby's crying woke them after midnight, recording counts of `2`, `11`, `23`, `9`, `4`, and `1`. Add a chunk to `analysis.qmd` that constructs a tibble with `x` (`0` through `5`), `mothers`, and relative frequency `prob`, and summarizes whether all probabilities lie in `[0, 1]` (`all_between_0_and_1`), `total_prob`, and `prob_at_least_3` for $P(X \ge 3)$. Render.
+Add a chunk with the chapter's newborn sleep study. 50 mothers reported how many nights a week, 0 through 5, their baby's crying woke them after midnight, with counts 2, 11, 23, 9, 4, and 1. Turn the counts into probabilities, check that each lies between 0 and 1 and that they sum to 1, and find the probability of at least 3 nights. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -111,7 +111,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: discrete-probability-distributions-and-expected-value-1
 #| echo: false
 learnr2::question(
-  "In Chapter 4's newborn sleep study, a child psychologist surveyed 50 mothers on how many nights per week X in {0, 1, 2, 3, 4, 5} their baby's crying woke them after midnight, recording counts of 2, 11, 23, 9, 4, and 1. Add a chunk to analysis.qmd that constructs a tibble with x (0 through 5), mothers, and prob, and summarizes whether all probabilities lie in [0, 1] (all_between_0_and_1), total_prob, and prob_at_least_3 for P(X >= 3). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Add a chunk with the chapter's newborn sleep study. 50 mothers reported how many nights a week, 0 through 5, their baby's crying woke them after midnight, with counts 2, 11, 23, 9, 4, and 1. Turn the counts into probabilities, check that each lies between 0 and 1 and that they sum to 1, and find the probability of at least 3 nights. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -136,11 +136,11 @@ tibble(
 
 ###
 
-All six probabilities—ranging from `0.02` at `x = 5` to `0.46` at `x = 2`—fall between `0` and `1` and sum to `1.00`, with a `0.28` (`14 / 50`) probability that a newborn wakes its mother at least three nights per week.
+All six probabilities lie between 0 and 1 and sum to 1, so this is a valid probability distribution. The probability that a baby wakes its mother at least three nights a week is 0.28.
 
 ### Exercise 2
 
-Replace the code in that chunk so that it builds the full expected-value and variance table for the `50`-mother newborn study (`x` from `0` to `5`, with `mothers` counts `2`, `11`, `23`, `9`, `4`, and `1`), adding `prob`, `x_prob` (`x * prob`), and `sq_dev_prob` (each squared deviation from $\mu$ multiplied by `prob`), and prints those six rows. Render.
+Replace the code with the full table for the newborn study, adding each value times its probability and each squared deviation from the mean times its probability. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -148,7 +148,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: discrete-probability-distributions-and-expected-value-2
 #| echo: false
 learnr2::question(
-  "Replace the code in that chunk so that it builds the full expected-value and variance table for the 50-mother newborn study (x from 0 to 5, with mothers counts 2, 11, 23, 9, 4, and 1), adding prob, x_prob (x * prob), and sq_dev_prob (each squared deviation from mu multiplied by prob), and prints those six rows. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code with the full table for the newborn study, adding each value times its probability and each squared deviation from the mean times its probability. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -172,11 +172,11 @@ tibble(
 
 ###
 
-Summing `x_prob` gives $\mu = 2.10$ nights per week, and summing `sq_dev_prob` (`0.1764 + 0.2662 + 0.0046 + 0.1458 + 0.2888 + 0.1682`) gives variance $\sigma^2 = 1.05$, or standard deviation $\sigma = \sqrt{1.05} \approx 1.0247$ nights.
+The *expected value* $\mu$ is the long-run average, the sum of each value times its probability, here 2.10 nights a week. Summing the squared deviations times their probabilities gives the variance, 1.05.
 
 ### Exercise 3
 
-Chapter 4 pairs the newborn study with a hospital researcher's sample of `50` post-operative patients whose nurse-call counts `0` through `5` during a 12-hour shift were `4`, `8`, `16`, `14`, `6`, and `2`. Replace the code in that chunk to combine `"Newborn wake-ups"` and `"Post-op nurse calls"` into one tibble and summarize `total_prob`, expected value `mu`, standard deviation `sigma`, and `prob_at_least_3` by `study`. Render.
+Add the chapter's second study to the code: 50 post-operative patients made 0 through 5 nurse calls during a 12-hour shift, with counts 4, 8, 16, 14, 6, and 2. For each study, calculate the total probability, the mean, the standard deviation, and the probability of at least 3. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -184,7 +184,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: discrete-probability-distributions-and-expected-value-3
 #| echo: false
 learnr2::question(
-  "Chapter 4 pairs the newborn study with a hospital researcher's sample of 50 post-operative patients whose nurse-call counts 0 through 5 during a 12-hour shift were 4, 8, 16, 14, 6, and 2. Replace the code in that chunk to combine \"Newborn wake-ups\" and \"Post-op nurse calls\" into one tibble and summarize total_prob, expected value mu, standard deviation sigma, and prob_at_least_3 by study. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Add the chapter's second study to the code: 50 post-operative patients made 0 through 5 nurse calls during a 12-hour shift, with counts 4, 8, 16, 14, 6, and 2. For each study, calculate the total probability, the mean, the standard deviation, and the probability of at least 3. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -212,11 +212,17 @@ tibble(
 
 ###
 
-Post-operative nurse calls have both a higher long-run mean (`2.32` vs. `2.10`) and wider spread (`1.22` vs. `1.02`), with `44%` of patients ringing at least three times per shift compared with `28%` of mothers woken at least three times per week.
+Nurse calls have a higher mean than wake-ups, 2.32 against 2.10, and a wider spread. Of the patients, 44% call at least three times a shift.
 
 ### Exercise 4
 
-Because a discrete PDF sums to `1`, a single missing probability equals `1` minus the sum of all known entries. Replace the code in that chunk to complete `x = 4` (`NA` initially) for three Chapter 4 retention tables—`"Company attrition"` (`x = 0:6`, probabilities `0.12, 0.18, 0.30, 0.15, NA, 0.10, 0.05`), `"Physics research"` (`x = 1:6`, probabilities `0.35, 0.20, 0.15, NA, 0.10, 0.05`), and `"Ballet retention"` (`x = 1:7`, probabilities `0.10, 0.05, 0.10, NA, 0.30, 0.20, 0.10`)—and summarize `p_x_eq_4`, `mu`, `sigma`, and `prob_at_least_4` by `study`. Render.
+Replace the code with three of the chapter's tables, each missing the probability for 4 years:
+
+- Company attrition, for 0 to 6 years: 0.12, 0.18, 0.30, 0.15, missing, 0.10, and 0.05.
+- Physics research, for 1 to 6 years: 0.35, 0.20, 0.15, missing, 0.10, and 0.05.
+- Ballet retention, for 1 to 7 years: 0.10, 0.05, 0.10, missing, 0.30, 0.20, and 0.10.
+
+Fill in each missing probability. For each table, calculate the mean, the standard deviation, and the probability of at least 4. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -224,7 +230,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: discrete-probability-distributions-and-expected-value-4
 #| echo: false
 learnr2::question(
-  "Because a discrete PDF sums to 1, a single missing probability equals 1 minus the sum of all known entries. Replace the code in that chunk to complete x = 4 (NA initially) for three Chapter 4 retention tables—\"Company attrition\" (x = 0:6, probabilities 0.12, 0.18, 0.30, 0.15, NA, 0.10, 0.05), \"Physics research\" (x = 1:6, probabilities 0.35, 0.20, 0.15, NA, 0.10, 0.05), and \"Ballet retention\" (x = 1:7, probabilities 0.10, 0.05, 0.10, NA, 0.30, 0.20, 0.10)—and summarize p_x_eq_4, mu, sigma, and prob_at_least_4 by study. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code with three of the chapter's tables, each missing the probability for 4 years: Company attrition, for 0 to 6 years: 0.12, 0.18, 0.30, 0.15, missing, 0.10, and 0.05. Physics research, for 1 to 6 years: 0.35, 0.20, 0.15, missing, 0.10, and 0.05. Ballet retention, for 1 to 7 years: 0.10, 0.05, 0.10, missing, 0.30, 0.20, and 0.10. Fill in each missing probability. For each table, calculate the mean, the standard deviation, and the probability of at least 4. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -252,11 +258,18 @@ bind_rows(
 
 ###
 
-Filling in `P(X = 4) = 0.10` for company attrition and `0.15` for both physics research and ballet retention yields expected durations of `2.43`, `2.60`, and `4.50` years respectively, with `75%` of ballet students staying at least four years.
+Because the probabilities must sum to 1, a single missing one is 1 minus the sum of the others. Ballet students have the longest expected stay, 4.50 years.
 
 ### Exercise 5
 
-Expected value determines whether a repeated gamble is profitable in the long run. Replace the code in that chunk to evaluate four Chapter 4 games of chance in terms of net dollar `profit` and `prob`—`"Five-digit pick"` (`100000` with `0.00001` or `-2` with `0.99999`), `"Iran seismic bet"` (`50` with `0.2142` or `-20` with `0.7858`), `"Card and coin"` (`6` with `6 / 52`, `2` with `6 / 52`, or `-2` with `40 / 52`), and `"Die deal"` (`10` with `1 / 6`, `5` with `2 / 6`, or `-6` with `3 / 6`)—computing `expected_profit`, `sd_profit`, and `favorable` (`expected_profit > 0`). Render.
+Replace the code with four of the chapter's games, each listing net profits in dollars with their probabilities:
+
+- Five-digit pick: 100000 with probability 0.00001, or -2 with 0.99999.
+- Iran seismic bet: 50 with 0.2142, or -20 with 0.7858.
+- Card and coin: 6 with 6/52, 2 with 6/52, or -2 with 40/52.
+- Die deal: 10 with 1/6, 5 with 2/6, or -6 with 3/6.
+
+For each game, calculate the expected profit, its standard deviation, and whether the game is favorable. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -264,7 +277,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: discrete-probability-distributions-and-expected-value-5
 #| echo: false
 learnr2::question(
-  "Expected value determines whether a repeated gamble is profitable in the long run. Replace the code in that chunk to evaluate four Chapter 4 games of chance in terms of net dollar profit and prob—\"Five-digit pick\" (100000 with 0.00001 or -2 with 0.99999), \"Iran seismic bet\" (50 with 0.2142 or -20 with 0.7858), \"Card and coin\" (6 with 6 / 52, 2 with 6 / 52, or -2 with 40 / 52), and \"Die deal\" (10 with 1 / 6, 5 with 2 / 6, or -6 with 3 / 6)—computing expected_profit, sd_profit, and favorable (expected_profit > 0). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code with four of the chapter's games, each listing net profits in dollars with their probabilities: Five-digit pick: 100000 with probability 0.00001, or -2 with 0.99999. Iran seismic bet: 50 with 0.2142, or -20 with 0.7858. Card and coin: 6 with 6/52, 2 with 6/52, or -2 with 40/52. Die deal: 10 with 1/6, 5 with 2/6, or -6 with 3/6. For each game, calculate the expected profit, its standard deviation, and whether the game is favorable. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -291,11 +304,17 @@ bind_rows(
 
 ###
 
-Only `"Die deal"` offers a positive long-run gain (+\$0.33 per roll, with standard deviation \$6.55), whereas `"Five-digit pick"` loses \$1.00 per ticket on average despite its \$100,000 jackpot (`sd_profit = 316.23`), `"Card and coin"` loses \$0.62, and `"Iran seismic bet"` loses \$5.01 (`sd_profit = 28.72`).
+Expected value is the average profit per play over many plays. Only the die deal has a positive one, \$0.33 a roll, while the five-digit pick loses \$1.00 a ticket despite its \$100,000 jackpot.
 
 ### Exercise 6
 
-A venture capitalist in Chapter 4 compares three `\$1,000,000` investments: `"Software company"` (`+5,000,000` at `0.10`, `+1,000,000` at `0.30`, `-1,000,000` at `0.60`), `"Hardware company"` (`+3,000,000` at `0.20`, `+1,000,000` at `0.40`, `-1,000,000` at `0.40`), and `"Biotech firm"` (`+6,000,000` at `0.10`, `0` at `0.70`, `-1,000,000` at `0.20`). Replace the code in that chunk to summarize `expected_return`, `sd_return`, and `prob_loss` (the probability of a negative profit) sorted from highest to lowest `expected_return`. Render.
+Replace the code with the chapter's three \$1,000,000 investments, each listing profits with their probabilities:
+
+- Software company: 5000000 at 0.10, 1000000 at 0.30, or -1000000 at 0.60.
+- Hardware company: 3000000 at 0.20, 1000000 at 0.40, or -1000000 at 0.40.
+- Biotech firm: 6000000 at 0.10, 0 at 0.70, or -1000000 at 0.20.
+
+For each, calculate the expected profit, its standard deviation, and the probability of a loss, from highest expected profit to lowest. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -303,7 +322,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: discrete-probability-distributions-and-expected-value-6
 #| echo: false
 learnr2::question(
-  "A venture capitalist in Chapter 4 compares three 1,000,000-dollar investments: \"Software company\" (+5,000,000 at 0.10, +1,000,000 at 0.30, -1,000,000 at 0.60), \"Hardware company\" (+3,000,000 at 0.20, +1,000,000 at 0.40, -1,000,000 at 0.40), and \"Biotech firm\" (+6,000,000 at 0.10, 0 at 0.70, -1,000,000 at 0.20). Replace the code in that chunk to summarize expected_return, sd_return, and prob_loss (the probability of a negative profit) sorted from highest to lowest expected_return. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code with the chapter's three $1,000,000 investments, each listing profits with their probabilities: Software company: 5000000 at 0.10, 1000000 at 0.30, or -1000000 at 0.60. Hardware company: 3000000 at 0.20, 1000000 at 0.40, or -1000000 at 0.40. Biotech firm: 6000000 at 0.10, 0 at 0.70, or -1000000 at 0.20. For each, calculate the expected profit, its standard deviation, and the probability of a loss, from highest expected profit to lowest. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -330,11 +349,11 @@ bind_rows(
 
 ###
 
-`"Hardware company"` delivers the highest expected profit (\$600,000) and smallest standard deviation (\$1.50M), `"Biotech firm"` has the lowest probability of losing capital (`0.20`) with a \$400,000 expected return, and `"Software company"` is riskiest (`0.60` chance of loss and only \$200,000 expected profit).
+The hardware company has the highest expected profit, \$600,000, and the smallest standard deviation. The biotech firm has the lowest chance of a loss, 0.20.
 
 ### Exercise 7
 
-When sample-space outcomes are equally likely, enumerating every outcome in R builds the exact discrete PDF directly. Replace the code in that chunk to generate all `36` ordered pairs `(die1, die2)` for two fair six-sided dice (`1` through `6`), count how many faces are even (`even_faces` equal to `0`, `1`, or `2`), and compute `outcomes`, `prob`, `x_prob`, and `sq_dev_prob`. Render.
+Replace the code to list all 36 equally likely outcomes of rolling two fair dice. Find the probability distribution of the number of even faces, with each value times its probability and each squared deviation times its probability. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -342,7 +361,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: discrete-probability-distributions-and-expected-value-7
 #| echo: false
 learnr2::question(
-  "When sample-space outcomes are equally likely, enumerating every outcome in R builds the exact discrete PDF directly. Replace the code in that chunk to generate all 36 ordered pairs (die1, die2) for two fair six-sided dice (1 through 6), count how many faces are even (even_faces equal to 0, 1, or 2), and compute outcomes, prob, x_prob, and sq_dev_prob. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code to list all 36 equally likely outcomes of rolling two fair dice. Find the probability distribution of the number of even faces, with each value times its probability and each squared deviation times its probability. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -365,11 +384,11 @@ expand_grid(die1 = 1:6, die2 = 1:6) |>
 
 ###
 
-Of the `36` dice pairs, `9` (`0.25`), `18` (`0.50`), and `9` (`0.25`) show zero, one, and two even faces respectively, yielding $\mu = 1.00$ and variance $0.25 + 0 + 0.25 = 0.50$ ($\sigma = \sqrt{0.50} \approx 0.7071$).
+When outcomes are equally likely, listing every one gives the exact distribution. Zero, one, and two even faces have probabilities 0.25, 0.50, and 0.25, so the mean is 1.
 
 ### Exercise 8
 
-Karl Pearson tossed a fair coin `24,000` times and observed `12,012` heads (`0.5005`), illustrating the Law of Large Numbers: as the number of independent trials grows, empirical averages converge to $\mu$. Replace the code in that chunk so that, with random seed `4`, it simulates `5,000` weekly wake-up counts from `0` through `5` using the newborn study probabilities (`0.04, 0.22, 0.46, 0.18, 0.08, 0.02`) and compares `sample_mean`, `theo_mu`, `sample_sd`, and `theo_sigma`. Render.
+With seed 4, simulate 5,000 weekly wake-up counts from the newborn study's distribution. Compare the sample mean and standard deviation with the theoretical ones. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -377,7 +396,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: discrete-probability-distributions-and-expected-value-8
 #| echo: false
 learnr2::question(
-  "Karl Pearson tossed a fair coin 24,000 times and observed 12,012 heads (0.5005), illustrating the Law of Large Numbers: as the number of independent trials grows, empirical averages converge to mu. Replace the code in that chunk so that, with random seed 4, it simulates 5,000 weekly wake-up counts from 0 through 5 using the newborn study probabilities (0.04, 0.22, 0.46, 0.18, 0.08, 0.02) and compares sample_mean, theo_mu, sample_sd, and theo_sigma. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "With seed 4, simulate 5,000 weekly wake-up counts from the newborn study's distribution. Compare the sample mean and standard deviation with the theoretical ones. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -402,19 +421,44 @@ tibble(
 
 ###
 
-Across `5,000` simulated mothers, the empirical mean (`2.10`) and sample standard deviation (`1.02`) match the theoretical expected value $\mu = 2.10$ and $\sigma = 1.02$ to two decimal places.
+The *Law of Large Numbers* says that as the number of trials grows, the sample mean gets closer to the expected value. Across 5,000 simulated weeks, the sample mean of 2.10 matches $\mu$ to two decimal places.
 
 ### Exercise 9
 
-Chapter 4's lab activities compare small-sample relative frequencies against large-sample simulations and exact theoretical PDFs. Replace the code in that chunk so that, with random seed `4`, it draws a small sample of `50` mothers (`sim_50`) and a large sample of `5,000` mothers (`sim_5000`) from the newborn distribution (`x = 0:5`, with `theoretical` probabilities `0.04, 0.22, 0.46, 0.18, 0.08, 0.02`) and computes the relative frequencies and absolute errors `err_50` and `err_5000` at every value of `x`. Render.
-
-In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+In your own words, what does the Law of Large Numbers say?
 
 ```{r}
 #| label: discrete-probability-distributions-and-expected-value-9
 #| echo: false
 learnr2::question(
-  "Chapter 4's lab activities compare small-sample relative frequencies against large-sample simulations and exact theoretical PDFs. Replace the code in that chunk so that, with random seed 4, it draws a small sample of 50 mothers (sim_50) and a large sample of 5,000 mothers (sim_5000) from the newborn distribution (x = 0:5, with theoretical probabilities 0.04, 0.22, 0.46, 0.18, 0.08, 0.02) and computes the relative frequencies and absolute errors err_50 and err_5000 at every value of x. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "In your own words, what does the Law of Large Numbers say?",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The Law of Large Numbers says that as the number of trials grows, the sample mean gets closer and closer to the expected value.
+
+###
+
+Karl Pearson tossed a fair coin 24,000 times and got heads in a proportion of 0.5005, very close to the expected 0.5.
+
+### Exercise 10
+
+With seed 4, draw a sample of 50 mothers and then a sample of 5,000 from the newborn distribution. For each value, compare each sample's relative frequency with the theoretical probability. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: discrete-probability-distributions-and-expected-value-10
+#| echo: false
+learnr2::question(
+  "With seed 4, draw a sample of 50 mothers and then a sample of 5,000 from the newborn distribution. For each value, compare each sample's relative frequency with the theoretical probability. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -423,7 +467,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: discrete-probability-distributions-and-expected-value-9-answer
+#| label: discrete-probability-distributions-and-expected-value-10-answer
 #| echo: true
 set.seed(4)
 tibble(x = 0:5, theoretical = c(2, 11, 23, 9, 4, 1) / 50) |>
@@ -437,19 +481,19 @@ tibble(x = 0:5, theoretical = c(2, 11, 23, 9, 4, 1) / 50) |>
 
 ###
 
-At `n = 50`, sampling noise pushes `x = 2` down to `0.30` against the `0.46` theoretical probability (a `0.16` discrepancy), whereas at `n = 5,000` the largest error across all six outcomes shrinks more than twentyfold to `0.0074` (`0.4674` vs. `0.4600`).
+With 50 mothers, the relative frequency of 2 nights is 0.30, far from the theoretical 0.46. With 5,000, the largest error at any value shrinks to 0.0074.
 
-### Exercise 10
+### Exercise 11
 
-Replace the code in that chunk so that, with random seed `4`, it reshapes `Theoretical`, `Simulated (n = 50)`, and `Simulated (n = 5,000)` into long format and plots a dodged bar chart of probability/relative frequency against `x` (`0` through `5`). Render.
+With seed 4 again, replace the code with a bar chart that shows the theoretical probabilities and the two samples' relative frequencies side by side for each number of nights. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: discrete-probability-distributions-and-expected-value-10
+#| label: discrete-probability-distributions-and-expected-value-11
 #| echo: false
 learnr2::question(
-  "Replace the code in that chunk so that, with random seed 4, it reshapes Theoretical, Simulated (n = 50), and Simulated (n = 5,000) into long format and plots a dodged bar chart of probability/relative frequency against x (0 through 5). Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "With seed 4 again, replace the code with a bar chart that shows the theoretical probabilities and the two samples' relative frequencies side by side for each number of nights. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -460,7 +504,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: discrete-probability-distributions-and-expected-value-10-answer
+#| label: discrete-probability-distributions-and-expected-value-11-answer
 #| echo: true
 #| fig-alt: "Dodged bar chart comparing Theoretical, Simulated (n = 50), and Simulated (n = 5,000) relative frequencies across 0 to 5 weekly newborn wake-ups. The n = 50 bars deviate noticeably at 1 and 2 wake-ups (both 0.30 versus theoretical 0.22 and 0.46), whereas the n = 5,000 bars nearly match every theoretical bar."
 set.seed(4)
@@ -476,19 +520,19 @@ tibble(x = 0:5, Theoretical = c(2, 11, 23, 9, 4, 1) / 50) |>
 
 ###
 
-Plotting all three series side by side makes the Law of Large Numbers immediately visible: `50` trials can flatten the mode at `x = 2` (`0.30` vs. `0.46`), while `5,000` trials reproduce every bar of the theoretical PDF.
+A sample of 50 flattens the peak at 2 nights, while a sample of 5,000 reproduces the theoretical distribution almost exactly.
 
-### Exercise 11
+### Exercise 12
 
-Improve the newborn wake-up convergence plot (keeping random seed `4`). Order the legend as `Theoretical PDF`, `Simulated (n = 50)`, and `Simulated (n = 5,000)`, format the y-axis as percentages, add a vertical dashed reference line at the expected value $\mu = 2.1$ (using numeric `x = 0:5`), apply a minimal theme, and include clear title, subtitle, axis/legend labels, and source caption. Render.
+Improve the plot. Keep seed 4, list the theoretical distribution first in the legend, show the y-axis as percentages, and add a dashed vertical line at the expected value, 2.1. Add a title, a subtitle stating the main finding, axis labels, a source caption, and a minimal theme. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: discrete-probability-distributions-and-expected-value-11
+#| label: discrete-probability-distributions-and-expected-value-12
 #| echo: false
 learnr2::question(
-  "Improve the newborn wake-up convergence plot (keeping random seed 4). Order the legend as Theoretical PDF, Simulated (n = 50), and Simulated (n = 5,000), format the y-axis as percentages, add a vertical dashed reference line at the expected value mu = 2.1 (using numeric x = 0:5), apply a minimal theme, and include clear title, subtitle, axis/legend labels, and source caption. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Improve the plot. Keep seed 4, list the theoretical distribution first in the legend, show the y-axis as percentages, and add a dashed vertical line at the expected value, 2.1. Add a title, a subtitle stating the main finding, axis labels, a source caption, and a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -499,7 +543,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: discrete-probability-distributions-and-expected-value-11-answer
+#| label: discrete-probability-distributions-and-expected-value-12-answer
 #| echo: true
 #| fig-alt: "Polished grouped bar chart of newborn nightly wake-ups per week (0 to 5) comparing Theoretical PDF, Simulated (n = 50), and Simulated (n = 5,000) percentages with a vertical dashed line at the expected value of 2.10 nights. At n = 5,000 every simulated bar lies within 0.74 percentage points of the theoretical PDF, whereas n = 50 underestimates the 46% peak at 2 nights by 16 percentage points."
 set.seed(4)
@@ -533,11 +577,36 @@ tibble(x = 0:5, `Theoretical PDF` = c(2, 11, 23, 9, 4, 1) / 50) |>
 
 ###
 
-Placing `x` on its true numeric scale shows that the expected value $\mu = 2.10$ need not be an integer even when $X$ only takes whole-number values `0` through `5`, acting instead as the balance point of the probability mass.
+The expected value of 2.10 falls between the bars, because a mean need not be a value that $X$ can take. It is the balance point of the distribution.
 
-### Exercise 12
+### Exercise 13
 
-Commit and push your work from this section with a descriptive commit message such as:
+Describe what this graphic shows.
+
+```{r}
+#| label: discrete-probability-distributions-and-expected-value-13
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The graphic compares the theoretical distribution of weekly newborn wake-ups with simulated samples of 50 and 5,000 mothers. The sample of 5,000 matches the theoretical bars almost exactly, while the sample of 50 misses them, especially at 2 nights.
+
+###
+
+Relative frequencies from a sample estimate the probabilities. Larger samples give estimates closer to the true probabilities.
+
+### Exercise 14
+
+Commit `analysis.qmd` with the message below, and push.
 
 ```default
 Analyze discrete PDFs, expected values, and Law of Large Numbers
@@ -546,10 +615,10 @@ Analyze discrete PDFs, expected values, and Law of Large Numbers
 In the bash Terminal, run `git log --oneline -3`. CP/CR.
 
 ```{r}
-#| label: discrete-probability-distributions-and-expected-value-12
+#| label: discrete-probability-distributions-and-expected-value-14
 #| echo: false
 learnr2::question(
-  "Commit and push your work from this section with a descriptive commit message such as: Analyze discrete PDFs, expected values, and Law of Large Numbers In the bash Terminal, run git log --oneline -3. CP/CR.",
+  "Commit analysis.qmd with the message below, and push. Analyze discrete PDFs, expected values, and Law of Large Numbers In the bash Terminal, run git log --oneline -3. CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -565,15 +634,22 @@ a4c91e2 Analyze discrete PDFs, expected values, and Law of Large Numbers
 
 ###
 
-Saving each finished section in version control creates a clean checkpoint before you move on to named discrete distribution families.
+The variance $\sigma^2$ is the expected squared distance from the mean. The standard deviation $\sigma$ is its square root, in the units of $X$.
 
 ## Binomial, geometric, hypergeometric, and Poisson distributions
 
-Many discrete word problems match one of four named patterns: **binomial** $B(n, p)$ counts successes in $n$ independent Bernoulli trials, **geometric** $G(p)$ counts independent trials until the first success, **hypergeometric** $H(r, b, n)$ counts items from a group of size $r$ drawn *without replacement* alongside $b$ others, and **Poisson** $P(\mu)$ counts occurrences across a fixed interval of time or space.
+Many discrete problems fit one of four named distributions. The binomial counts successes in a fixed number of trials, the geometric counts trials until the first success, the hypergeometric counts draws without replacement, and the Poisson counts events in an interval.
 
 ### Exercise 1
 
-Start a new chunk in `analysis.qmd` that summarizes four Chapter 4 binomial problems—`"True-false quiz"` (`n = 10`, `p = 0.50`, probability of passing with at least `7` correct), `"High school diploma"` (`n = 20`, `p = 0.41`, probability of at most `12`), `"Art catalog artists"` (`n = 100`, `p = 8 / 560`, probability of more than `3` signature-artist pages), and `"Cancer lifetime risk"` (`n = 200`, `p = 0.015`, probability of at most `8`)—computing `mu` ($np$), `sigma` ($\sqrt{np(1 - p)}$), `target_question`, and `target_prob`. Render.
+Start a new chunk for four of the chapter's binomial problems. For each, calculate the mean, the standard deviation, and the probability asked for:
+
+- True-false quiz: n = 10, p = 0.50, at least 7 correct.
+- High school diploma: n = 20, p = 0.41, at most 12.
+- Art catalog artists: n = 100, p = 8/560, more than 3.
+- Cancer lifetime risk: n = 200, p = 0.015, at most 8.
+
+Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -581,7 +657,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: binomial-geometric-hypergeometric-and-poisson-distributions-1
 #| echo: false
 learnr2::question(
-  "Start a new chunk in analysis.qmd that summarizes four Chapter 4 binomial problems—\"True-false quiz\" (n = 10, p = 0.50, probability of passing with at least 7 correct), \"High school diploma\" (n = 20, p = 0.41, probability of at most 12), \"Art catalog artists\" (n = 100, p = 8 / 560, probability of more than 3 signature-artist pages), and \"Cancer lifetime risk\" (n = 200, p = 0.015, probability of at most 8)—computing mu, sigma, target_question, and target_prob. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Start a new chunk for four of the chapter's binomial problems. For each, calculate the mean, the standard deviation, and the probability asked for: True-false quiz: n = 10, p = 0.50, at least 7 correct. High school diploma: n = 20, p = 0.41, at most 12. Art catalog artists: n = 100, p = 8/560, more than 3. Cancer lifetime risk: n = 200, p = 0.015, at most 8. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -612,11 +688,11 @@ tibble(
 
 ###
 
-Guessing randomly on a 10-question true-false quiz passes at 70% or better `17.19%` of the time (`P(X >= 7) = 0.1719`), while `97.38%` of 20-worker samples have at most `12` high-school-only workers ($\mu = 8.20$, $\sigma = 2.20$) and only `5.57%` of 100-page catalog samples exceed three signature-artist pages.
+A *binomial* variable counts successes in $n$ independent trials that share the same probability of success $p$, and its mean is $np$. Guessing on the true-false quiz scores 7 or more only 17.19% of the time.
 
 ### Exercise 2
 
-In UCLA's Higher Education Research Institute survey of `203,967` incoming first-year students, `71.3%` supported legal marital status for same-sex couples. Replace the code in that chunk to evaluate the binomial PDF across `x = 0:8` for a random sample of `n = 8` students (`p = 0.713`) and verify that the table formulas (`table_mu` and `table_sigma`) match the shortcut formulas (`formula_mu = n * p` and `formula_sigma`), alongside `prob_at_most_5` and `prob_at_least_2`. Render.
+In a UCLA survey of 203,967 first-year students, 71.3% supported legal marital status for same-sex couples. Replace the code with the binomial distribution for a random sample of 8 students. Check that the mean and standard deviation from the table match the shortcut formulas, and find the probabilities of at most 5 and at least 2. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -624,7 +700,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: binomial-geometric-hypergeometric-and-poisson-distributions-2
 #| echo: false
 learnr2::question(
-  "In UCLA's Higher Education Research Institute survey of 203,967 incoming first-year students, 71.3% supported legal marital status for same-sex couples. Replace the code in that chunk to evaluate the binomial PDF across x = 0:8 for a random sample of n = 8 students (p = 0.713) and verify that the table formulas (table_mu and table_sigma) match the shortcut formulas (formula_mu and formula_sigma), alongside prob_at_most_5 and prob_at_least_2. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "In a UCLA survey of 203,967 first-year students, 71.3% supported legal marital status for same-sex couples. Replace the code with the binomial distribution for a random sample of 8 students. Check that the mean and standard deviation from the table match the shortcut formulas, and find the probabilities of at most 5 and at least 2. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -651,11 +727,11 @@ tibble(
 
 ###
 
-Both approaches produce $\mu = 5.704$ and $\sigma = 1.2795$ identically, with a left-skewed distribution ($p = 0.713 > 0.5$) where `P(X <= 5) = 0.4151` and `P(X >= 2) = 0.9990`.
+Both methods give $\mu = 5.704$ and $\sigma = 1.2795$. With $p$ above 0.5, the distribution is skewed to the left.
 
 ### Exercise 3
 
-In Chapter 4's Case I geometric model, $X \in \{1, 2, 3, \dots\}$ counts total trials *including* the first success ($\mu = 1 / p$, $\sigma = \sqrt{(1 - p) / p^2}$), whereas R's built-in geometric distribution counts the `k - 1` *failures before* the first success. Replace the code in that chunk to evaluate three Case I geometric examples—`"Computer component"` (`p = 0.02`, `k = 7`), `"Safety reports"` (`p = 0.35`, `k = 3`), and `"Cancer survey"` (`p = 0.015`, `k = 10`)—computing `mu_trials`, `sigma_trials`, `prob_exact_k` for $P(X = k)$, and `prob_at_least_k` for $P(X \ge k) = (1 - p)^{k - 1}$. Render.
+Replace the code with three of the chapter's geometric problems: a computer component (p = 0.02, k = 7), safety reports (p = 0.35, k = 3), and a cancer survey (p = 0.015, k = 10). For each, calculate the mean and standard deviation of the number of trials, and the probabilities that the first success comes exactly at trial k and at trial k or later. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -663,7 +739,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: binomial-geometric-hypergeometric-and-poisson-distributions-3
 #| echo: false
 learnr2::question(
-  "In Chapter 4's Case I geometric model, X in {1, 2, 3, ...} counts total trials including the first success (mu = 1 / p, sigma = sqrt((1 - p) / p^2)), whereas R's built-in geometric distribution counts the k - 1 failures before the first success. Replace the code in that chunk to evaluate three Case I geometric examples—\"Computer component\" (p = 0.02, k = 7), \"Safety reports\" (p = 0.35, k = 3), and \"Cancer survey\" (p = 0.015, k = 10)—computing mu_trials, sigma_trials, prob_exact_k for P(X = k), and prob_at_least_k for P(X >= k) = (1 - p)^(k - 1). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code with three of the chapter's geometric problems: a computer component (p = 0.02, k = 7), safety reports (p = 0.35, k = 3), and a cancer survey (p = 0.015, k = 10). For each, calculate the mean and standard deviation of the number of trials, and the probabilities that the first success comes exactly at trial k and at trial k or later. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -689,11 +765,11 @@ tibble(
 
 ###
 
-Testing computer components with a `2%` defect rate averages $\mu = 50$ inspections ($\sigma = 49.50$) with `P(X = 7) = 0.0177`, while the safety engineer averages `2.86` accident reports and faces a `0.4225` probability of needing at least three reports (`0.65^2`).
+The book's geometric variable counts every trial up to and including the first success, while R's counts only the failures before it. With a 2% defect rate, the mean number of components tested is 50.
 
 ### Exercise 4
 
-Chapter 4 highlights two defining traits of the geometric distribution: consecutive probabilities shrink by a constant common ratio $r = 1 - p$, and waiting times are *memoryless* so $P(X = n + k \mid X \ge k + 1) = P(X = n)$. Replace the code in that chunk to check both traits for baseball hitter Jones (`p = 0.20`), comparing his unconditional probability of getting his first hit on the `3`rd at-bat against his conditional probability of getting it on at-bat `13` given `10` consecutive hitless at-bats ($X \ge 11$), alongside the step-to-step ratio across trials `2` to `7` (`0.80`). Render.
+A hitter, Jones, gets a hit with probability 0.20. Replace the code to find the ratio of each geometric probability to the one before it, for trials 1 to 7. Then compare his chance of a first hit on at-bat 3 with his chance of a first hit on at-bat 13, given 10 hitless at-bats. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -701,7 +777,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: binomial-geometric-hypergeometric-and-poisson-distributions-4
 #| echo: false
 learnr2::question(
-  "Chapter 4 highlights two defining traits of the geometric distribution: consecutive probabilities shrink by a constant common ratio r = 1 - p, and waiting times are memoryless so P(X = n + k | X >= k + 1) = P(X = n). Replace the code in that chunk to check both traits for baseball hitter Jones (p = 0.20), comparing his unconditional probability of getting his first hit on the 3rd at-bat against his conditional probability of getting it on at-bat 13 given 10 consecutive hitless at-bats (X >= 11), alongside the step-to-step ratio across trials 2 to 7 (0.80). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "A hitter, Jones, gets a hit with probability 0.20. Replace the code to find the ratio of each geometric probability to the one before it, for trials 1 to 7. Then compare his chance of a first hit on at-bat 3 with his chance of a first hit on at-bat 13, given 10 hitless at-bats. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -723,11 +799,18 @@ tibble(trial = 1:7, prob = dgeom((1:7) - 1, prob = 0.20)) |>
 
 ###
 
-Every trial's probability is exactly `0.80` times the preceding trial's probability, and Jones's `0`-for-`10` slump leaves his probability of getting a hit on the third subsequent at-bat completely unchanged at `0.128` (`0.80^2 * 0.20`).
+Each probability is 0.80 times the one before it. The geometric distribution is *memoryless*, so after 10 hitless at-bats, Jones's chance of a first hit on the third at-bat after the slump is still 0.128.
 
 ### Exercise 5
 
-When a sample of size $n$ is drawn *without replacement* from $r$ items of interest and $b$ other items, $X \sim H(r, b, n)$ has mean $\mu = nr / (r + b)$ and finite-population standard deviation $\sigma = \sqrt{rbn(r + b - n) / [(r + b)^2(r + b - 1)]}$. Replace the code in that chunk to evaluate four Chapter 4 hypergeometric problems: `"School site committee"` ($r = 6$ men, $b = 5$ women, $n = 4$, $P(X = 2)$), `"Laptop inspection"` ($r = 10$ defective, $b = 90$ working, $n = 12$, $P(X \le 2)$), `"Special events committee"` ($r = 15$ men, $b = 18$ women, $n = 7$, $P(X > 4)$), and `"Bridge hand hearts"` ($r = 13$ hearts, $b = 39$ non-hearts, $n = 13$, $P(X = 0)$). Render.
+Replace the code with four of the chapter's hypergeometric problems, where n items are drawn without replacement from r items of interest and b others. For each, calculate the mean, the standard deviation, and the probability asked for:
+
+- School site committee: r = 6 men, b = 5 women, n = 4, exactly 2 men.
+- Laptop inspection: r = 10 defective, b = 90 working, n = 12, at most 2 defective.
+- Special events committee: r = 15 men, b = 18 women, n = 7, more than 4 men.
+- Bridge hand: r = 13 hearts, b = 39 others, n = 13, no hearts.
+
+Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -735,7 +818,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: binomial-geometric-hypergeometric-and-poisson-distributions-5
 #| echo: false
 learnr2::question(
-  "When a sample of size n is drawn without replacement from r items of interest and b other items, X ~ H(r, b, n) has mean mu = n * r / (r + b) and finite-population standard deviation sigma. Replace the code in that chunk to evaluate four Chapter 4 hypergeometric problems: \"School site committee\" (r = 6 men, b = 5 women, n = 4, P(X = 2)), \"Laptop inspection\" (r = 10 defective, b = 90 working, n = 12, P(X <= 2)), \"Special events committee\" (r = 15 men, b = 18 women, n = 7, P(X > 4)), and \"Bridge hand hearts\" (r = 13 hearts, b = 39 non-hearts, n = 13, P(X = 0)). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code with four of the chapter's hypergeometric problems, where n items are drawn without replacement from r items of interest and b others. For each, calculate the mean, the standard deviation, and the probability asked for: School site committee: r = 6 men, b = 5 women, n = 4, exactly 2 men. Laptop inspection: r = 10 defective, b = 90 working, n = 12, at most 2 defective. Special events committee: r = 15 men, b = 18 women, n = 7, more than 4 men. Bridge hand: r = 13 hearts, b = 39 others, n = 13, no hearts. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -767,11 +850,11 @@ tibble(
 
 ###
 
-Choosing `4` members from `6` men and `5` women yields exactly two men `45.45%` of the time ($\mu = 2.18$), `90.16%` of 12-laptop inspections contain at most two of the `10` defects, `13.00%` of 7-student committees exceed four men, and only `1.28%` of 13-card bridge hands contain zero hearts ($\mu = 3.25$, $\sigma = 1.37$).
+A *hypergeometric* variable counts the items of interest in a sample drawn without replacement from a finite group. A 13-card bridge hand has no hearts only 1.28% of the time.
 
 ### Exercise 6
 
-Chapter 4 revisits two populations both with and without replacement: ABC College's advisory committee (`6` students and `10` staff, picking `n = 2`) and the L.L. Bean spring catalog (`29` footwear pages and `163` other pages, surveying `n = 20`). Replace the code in that chunk to compare `mu`, binomial standard deviation `sd_binom`, hypergeometric standard deviation `sd_hyper`, `p_x_eq_2_binom`, and `p_x_eq_2_hyper` for both studies. Render.
+Replace the code to compare sampling with and without replacement for two of the chapter's groups: a committee pool of 6 students and 10 staff, choosing 2, and a catalog of 29 footwear pages and 163 others, choosing 20. For each, calculate the mean, the binomial and hypergeometric standard deviations, and both probabilities of exactly 2. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -779,7 +862,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: binomial-geometric-hypergeometric-and-poisson-distributions-6
 #| echo: false
 learnr2::question(
-  "Chapter 4 revisits two populations both with and without replacement: ABC College's advisory committee (6 students and 10 staff, picking n = 2) and the L.L. Bean spring catalog (29 footwear pages and 163 other pages, surveying n = 20). Replace the code in that chunk to compare mu, binomial standard deviation sd_binom, hypergeometric standard deviation sd_hyper, p_x_eq_2_binom, and p_x_eq_2_hyper for both studies. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code to compare sampling with and without replacement for two of the chapter's groups: a committee pool of 6 students and 10 staff, choosing 2, and a catalog of 29 footwear pages and 163 others, choosing 20. For each, calculate the mean, the binomial and hypergeometric standard deviations, and both probabilities of exactly 2. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -809,11 +892,19 @@ tibble(
 
 ###
 
-With and without replacement always share the exact same mean $\mu = np$ (`0.75` students and `3.02` footwear pages), but sampling without replacement narrows the standard deviation (`1.52` vs. `1.60` for L.L. Bean) and drops ABC College's two-student probability from `(6/16)^2 = 0.1406` to `(6/16)(5/15) = 0.1250`.
+Sampling with and without replacement share the same mean, $np$. Sampling without replacement gives a smaller standard deviation, 1.52 against 1.60 for the catalog.
 
 ### Exercise 7
 
-A Poisson random variable $X \sim P(\mu)$ counts independent arrivals in a fixed interval with mean $\mu$ and standard deviation $\sigma = \sqrt{\mu}$, scaling $\mu$ proportionally whenever the time window changes. Replace the code in that chunk to evaluate five Chapter 4 Poisson scenarios—`"Leah 15-min calls"` (`6` calls in 2 hours rescaled to $\mu = 6 / 8$ per 15 minutes, $P(X > 1)$), `"Hourly texts"` (`41.5 / 24` per hour, $P(X = 2)$), `"Manila hourly births"` (`60 / 24` per hour, $P(X \le 3)$), `"Law office noon calls"` ($\mu = 5.5$ vs. 6-call staff limit, $P(X > 6)$), and `"Daily emails"` ($\mu = 147$, $P(X \le 160)$)—computing `sigma`, `target_question`, and `target_prob`. Render.
+Replace the code with five of the chapter's Poisson problems. For each, calculate the standard deviation and the probability asked for:
+
+- Leah's calls: 6 calls in 2 hours, so a mean of 6/8 per 15 minutes, more than 1.
+- Hourly texts: a mean of 41.5/24 per hour, exactly 2.
+- Manila hourly births: a mean of 60/24 per hour, at most 3.
+- Law office noon calls: a mean of 5.5, more than 6.
+- Daily emails: a mean of 147, at most 160.
+
+Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -821,7 +912,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: binomial-geometric-hypergeometric-and-poisson-distributions-7
 #| echo: false
 learnr2::question(
-  "A Poisson random variable X ~ P(mu) counts independent arrivals in a fixed interval with mean mu and standard deviation sigma = sqrt(mu), scaling mu proportionally whenever the time window changes. Replace the code in that chunk to evaluate five Chapter 4 Poisson scenarios—\"Leah 15-min calls\" (6 calls in 2 hours rescaled to mu = 6 / 8 per 15 minutes, P(X > 1)), \"Hourly texts\" (41.5 / 24 per hour, P(X = 2)), \"Manila hourly births\" (60 / 24 per hour, P(X <= 3)), \"Law office noon calls\" (mu = 5.5 vs. 6-call staff limit, P(X > 6)), and \"Daily emails\" (mu = 147, P(X <= 160))—computing sigma, target_question, and target_prob. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code with five of the chapter's Poisson problems. For each, calculate the standard deviation and the probability asked for: Leah's calls: 6 calls in 2 hours, so a mean of 6/8 per 15 minutes, more than 1. Hourly texts: a mean of 41.5/24 per hour, exactly 2. Manila hourly births: a mean of 60/24 per hour, at most 3. Law office noon calls: a mean of 5.5, more than 6. Daily emails: a mean of 147, at most 160. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -857,11 +948,18 @@ tibble(
 
 ###
 
-Rescaling intervals makes each Poisson probability straightforward: Leah receives more than one call in 15 minutes `17.34%` of the time ($\mu = 0.75$), Manila's Dr. Jose Fabella maternity ward sees at most three births per hour `75.76%` of the time ($\mu = 2.50$), and the Minneapolis law office exceeds its six-call noon capacity `31.40%` of Mondays.
+A *Poisson* variable counts events in a fixed interval of time or space, and its standard deviation is the square root of its mean. Leah gets more than one call in 15 minutes 17.34% of the time.
 
 ### Exercise 8
 
-When $n \ge 20$ and $p \le 0.05$, Chapter 4 approximates $B(n, p)$ with $P(\mu = np)$. Replace the code in that chunk to compare exact binomial probabilities (`binom_prob`), Poisson approximations (`pois_prob`), and absolute differences (`abs_diff`) for `"Nursery deafness (X = 2)"` (`n = 1000`, `p = 0.002`), `"Christmas lights (X <= 4)"` (`n = 100`, `p = 0.03`), `"Fortune cookies (X > 3)"` (`n = 144`, `p = 0.03`), and `"Alaska seismic (X = 10)"` (`n = 200`, `p = 0.0102`). Render.
+Replace the code to compare, for four of the chapter's problems, the exact binomial probability with a Poisson approximation that has the same mean:
+
+- Nursery deafness: n = 1000, p = 0.002, exactly 2.
+- Christmas lights: n = 100, p = 0.03, at most 4.
+- Fortune cookies: n = 144, p = 0.03, more than 3.
+- Alaska seismic: n = 200, p = 0.0102, exactly 10.
+
+Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -869,7 +967,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: binomial-geometric-hypergeometric-and-poisson-distributions-8
 #| echo: false
 learnr2::question(
-  "When n >= 20 and p <= 0.05, Chapter 4 approximates B(n, p) with P(mu = n * p). Replace the code in that chunk to compare exact binomial probabilities (binom_prob), Poisson approximations (pois_prob), and absolute differences (abs_diff) for \"Nursery deafness (X = 2)\" (n = 1000, p = 0.002), \"Christmas lights (X <= 4)\" (n = 100, p = 0.03), \"Fortune cookies (X > 3)\" (n = 144, p = 0.03), and \"Alaska seismic (X = 10)\" (n = 200, p = 0.0102). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code to compare, for four of the chapter's problems, the exact binomial probability with a Poisson approximation that has the same mean: Nursery deafness: n = 1000, p = 0.002, exactly 2. Christmas lights: n = 100, p = 0.03, at most 4. Fortune cookies: n = 144, p = 0.03, more than 3. Alaska seismic: n = 200, p = 0.0102, exactly 10. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -910,11 +1008,11 @@ tibble(
 
 ###
 
-Every Poisson approximation lands within four-tenths of a percentage point of the exact binomial calculation: `0.8153` versus `0.8179` (`abs_diff = 0.0026`) for at most four defective bulbs in 100 Christmas lights, and `0.2707` versus `0.2709` (`abs_diff = 0.00027`) for two deaf newborns out of 1,000.
+The book uses the Poisson approximation when $n$ is at least 20 and $p$ is at most 0.05. For the Christmas lights, the approximation gives 0.8153 against the exact 0.8179.
 
 ### Exercise 9
 
-To see *why* small $p$ and large $n$ are essential for the Poisson approximation, compare three distributions that all share the exact same expected value $\mu = 3$: `Binomial (n = 10, p = 0.30)`, `Binomial (n = 100, p = 0.03)` from the Christmas-light string problem, and `Poisson (mu = 3)`. Replace the code in that chunk to compute all three probability columns across `x = 0:10` and print the 11-row comparison table. Render.
+Replace the code with a table of three distributions that all have mean 3, for x from 0 to 10: a binomial with n = 10 and p = 0.30, a binomial with n = 100 and p = 0.03, and a Poisson with mean 3. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -922,7 +1020,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: binomial-geometric-hypergeometric-and-poisson-distributions-9
 #| echo: false
 learnr2::question(
-  "To see why small p and large n are essential for the Poisson approximation, compare three distributions that all share the exact same expected value mu = 3: Binomial (n = 10, p = 0.30), Binomial (n = 100, p = 0.03) from the Christmas-light string problem, and Poisson (mu = 3). Replace the code in that chunk to compute all three probability columns across x = 0:10 and print the 11-row comparison table. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code with a table of three distributions that all have mean 3, for x from 0 to 10: a binomial with n = 10 and p = 0.30, a binomial with n = 100 and p = 0.03, and a Poisson with mean 3. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -943,11 +1041,11 @@ tibble(x = 0:10) |>
 
 ###
 
-When $p = 0.30$ and $n = 10$, $\sigma = \sqrt{10(0.30)(0.70)} = 1.45$ is noticeably tighter than Poisson's $\sqrt{3} = 1.73$, pushing $P(X = 3)$ up to `0.2668` versus `0.2240`, whereas $B(100, 0.03)$ has $\sigma = 1.71$ and stays within `0.0034` of `poisson_3` at every single count from `0` to `10`.
+The binomial with $n = 10$ is tighter than the Poisson, so it puts 0.2668 on 3 against 0.2240. The binomial with $n = 100$ stays within 0.0034 of the Poisson at every count.
 
 ### Exercise 10
 
-Replace the code in that chunk to reshape `Binomial (n = 10, p = 0.30)`, `Binomial (n = 100, p = 0.03)`, and `Poisson (mu = 3)` across `x = 0:10` into long format and plot a dodged bar chart of probability against `x`. Render.
+Replace the code with a bar chart of the three distributions side by side for each value of x. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
@@ -955,7 +1053,7 @@ Take a screenshot of the plot in your rendered page and paste it below.
 #| label: binomial-geometric-hypergeometric-and-poisson-distributions-10
 #| echo: false
 learnr2::question(
-  "Replace the code in that chunk to reshape Binomial (n = 10, p = 0.30), Binomial (n = 100, p = 0.03), and Poisson (mu = 3) across x = 0:10 into long format and plot a dodged bar chart of probability against x. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Replace the code with a bar chart of the three distributions side by side for each value of x. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -982,11 +1080,11 @@ tibble(x = 0:10) |>
 
 ###
 
-Even though all three models center on $\mu = 3$, the high-$p$ binomial concentrates extra probability at `x = 2`, `3`, and `4` and starves both tails (`x = 0` is `0.028` vs. `0.050`, and `x >= 7` is `0.011` vs. `0.034`), while the rare-event binomial tracks the Poisson bars almost indistinguishably.
+The binomial with $p = 0.30$ piles extra probability near the center and leaves less in both tails. The rare-event binomial tracks the Poisson bars almost exactly.
 
 ### Exercise 11
 
-Improve the Binomial-to-Poisson convergence chart. Order the legend as `Binomial (n = 10, p = 0.30)`, `Binomial (n = 100, p = 0.03)`, and `Poisson (mu = 3)`, plot `x` on a continuous `0:10` axis with a vertical dashed line at the shared mean $\mu = 3$, format the y-axis as percentages, apply a minimal theme, and add an informative title, subtitle citing the $n \ge 20, p \le 0.05$ rule and `0.34` percentage-point max error, and source caption. Render.
+Improve the plot. Keep the legend in the order of the table, show the y-axis as percentages, and add a dashed vertical line at the shared mean of 3. Add a title, a subtitle stating the main finding, axis labels, a source caption, and a minimal theme. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
@@ -994,7 +1092,7 @@ Take a screenshot of the plot in your rendered page and paste it below.
 #| label: binomial-geometric-hypergeometric-and-poisson-distributions-11
 #| echo: false
 learnr2::question(
-  "Improve the Binomial-to-Poisson convergence chart. Order the legend as Binomial (n = 10, p = 0.30), Binomial (n = 100, p = 0.03), and Poisson (mu = 3), plot x on a continuous 0:10 axis with a vertical dashed line at the shared mean mu = 3, format the y-axis as percentages, apply a minimal theme, and add an informative title, subtitle citing the n >= 20, p <= 0.05 rule and 0.34 percentage-point max error, and source caption. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Improve the plot. Keep the legend in the order of the table, show the y-axis as percentages, and add a dashed vertical line at the shared mean of 3. Add a title, a subtitle stating the main finding, axis labels, a source caption, and a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -1043,11 +1141,36 @@ tibble(x = 0:10) |>
 
 ###
 
-Because $np(1 - p)$ approaches $np = \mu$ as $p \to 0$ with $np$ held fixed, any rare-event binomial experiment with many independent trials behaves almost identically to a Poisson arrival process of rate $\mu$.
+As $p$ shrinks with $np$ held fixed, the binomial variance $np(1 - p)$ approaches $np$, the Poisson variance. So a binomial with many trials and a rare success behaves like a Poisson.
 
 ### Exercise 12
 
-Commit and push your work from this section with a descriptive commit message such as:
+Describe what this graphic shows.
+
+```{r}
+#| label: binomial-geometric-hypergeometric-and-poisson-distributions-12
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The graphic compares two binomial distributions and a Poisson distribution, all with mean 3. The binomial with n = 100 and p = 0.03 matches the Poisson at every count, while the binomial with n = 10 and p = 0.30 peaks higher at 3.
+
+###
+
+The Poisson approximation needs only the mean, not $n$ and $p$ separately, which makes it easy to use when $n$ is large.
+
+### Exercise 13
+
+Commit `analysis.qmd` with the message below, and push.
 
 ```default
 Compare binomial, geometric, hypergeometric, and Poisson models
@@ -1056,10 +1179,10 @@ Compare binomial, geometric, hypergeometric, and Poisson models
 In the bash Terminal, run `git log --oneline -3`. CP/CR.
 
 ```{r}
-#| label: binomial-geometric-hypergeometric-and-poisson-distributions-12
+#| label: binomial-geometric-hypergeometric-and-poisson-distributions-13
 #| echo: false
 learnr2::question(
-  "Commit and push your work from this section with a descriptive commit message such as: Compare binomial, geometric, hypergeometric, and Poisson models In the bash Terminal, run git log --oneline -3. CP/CR.",
+  "Commit analysis.qmd with the message below, and push. Compare binomial, geometric, hypergeometric, and Poisson models In the bash Terminal, run git log --oneline -3. CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -1075,13 +1198,13 @@ a4c91e2 Analyze discrete PDFs, expected values, and Law of Large Numbers
 
 ###
 
-Classifying a discrete problem comes down to four diagnostic questions: fixed $n$ independent trials (binomial), trials until the first success (geometric), finite-group draws without replacement (hypergeometric), or arrivals across an interval of time or space (Poisson).
+To pick a distribution, ask what the problem counts: successes in a fixed number of trials (binomial), trials until the first success (geometric), draws without replacement from a finite group (hypergeometric), or events in an interval (Poisson).
 
 ## Summary
 
-This tutorial covered [Chapter 4: Discrete Random Variables](https://openstax.org/books/introductory-statistics-2e/pages/4-introduction) from [*Introductory Statistics*](https://openstax.org/details/books/introductory-statistics-2e) (2nd edition) by Barbara Illowsky and Susan Dean. You have learned how to verify discrete probability distribution functions, compute expected values and standard deviations for count data and risk-versus-return decisions, demonstrate the Law of Large Numbers by simulation, and solve binomial, geometric, hypergeometric, and Poisson probability problems in R.
+This tutorial covered [Chapter 4: Discrete Random Variables](https://openstax.org/books/introductory-statistics-2e/pages/4-introduction) from [*Introductory Statistics*](https://openstax.org/details/books/introductory-statistics-2e) (2nd edition) by Barbara Illowsky and Susan Dean. You checked discrete probability distributions, calculated expected values and standard deviations, simulated the Law of Large Numbers, and solved binomial, geometric, hypergeometric, and Poisson problems.
 
-For deeper mathematical intuition and R simulations across discrete distributions, read Chapters 3 and 4 of Joseph K. Blitzstein and Jessica Hwang's [*Introduction to Probability*](https://projects.iq.harvard.edu/stat110/home) (2nd edition) and explore the base R probability distribution reference in [*An Introduction to R: Probability Distributions*](https://cran.r-project.org/doc/manuals/r-release/R-intro.html#Probability-distributions).
+For more on discrete distributions, read Chapters 3 and 4 of Joseph K. Blitzstein and Jessica Hwang's [*Introduction to Probability*](https://projects.iq.harvard.edu/stat110/home). For R's distribution functions, read [*An Introduction to R: Probability Distributions*](https://cran.r-project.org/doc/manuals/r-release/R-intro.html#Probability-distributions).
 
 Many sentences in this tutorial come from the chapter, used under the book's [CC BY-NC-SA 4.0 license](https://creativecommons.org/licenses/by-nc-sa/4.0/).
 
@@ -1107,7 +1230,7 @@ Your answer should look like `https://github.com/your-github-username/discrete-r
 
 ###
 
-Your Quarto repository now documents both empirical Law of Large Numbers convergence and exact comparisons among the binomial, geometric, hypergeometric, and Poisson families.
+A *discrete* random variable takes countable values, such as the number of calls in an hour. A *continuous* one, such as a waiting time, can take any value in an interval.
 
 ### Exercise 2
 
@@ -1135,7 +1258,7 @@ Your answer should look like `https://your-github-username.github.io/discrete-ra
 
 ###
 
-In the next chapter, probability mass bars over countable integers give way to smooth continuous density curves where probabilities correspond to areas under the curve.
+For a continuous random variable, probabilities are areas under a curve rather than heights of bars.
 
 ## Your Answers
 

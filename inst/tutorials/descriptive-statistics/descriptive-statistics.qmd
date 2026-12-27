@@ -30,7 +30,7 @@ learnr2::student_info()
 
 ## Introduction
 
-This tutorial covers [Chapter 2: Descriptive Statistics](https://openstax.org/books/introductory-statistics-2e/pages/2-introduction) from [*Introductory Statistics*](https://openstax.org/details/books/introductory-statistics-2e) (2nd edition) by Barbara Illowsky and Susan Dean. You will learn how to summarize distributions graphically with histograms, frequency polygons, time series, and box plots, how to locate observations with quartiles, percentiles, and z-scores, and how skewness shapes the relationship among the mean, median, mode, and standard deviation.
+This tutorial covers [Chapter 2: Descriptive Statistics](https://openstax.org/books/introductory-statistics-2e/pages/2-introduction) from [*Introductory Statistics*](https://openstax.org/details/books/introductory-statistics-2e) (2nd edition) by Barbara Illowsky and Susan Dean. You will summarize data with graphs, percentiles, and box plots, and with measures of center and spread. Open this tutorial in Chrome or Edge, so that its voice questions work.
 
 ### Exercise 1
 
@@ -68,7 +68,7 @@ analysis_files
 
 ###
 
-Raw tables of home prices, test scores, or patient measurements quickly overwhelm human intuition. *Descriptive statistics* compresses raw observations into clear visual displays and numerical summaries of location, center, and variation.
+*Descriptive statistics* summarize raw observations with graphs and with numbers that measure location, center, and spread.
 
 ### Exercise 2
 
@@ -97,7 +97,7 @@ library(scales)
 
 ###
 
-Statisticians graph data first to see where observations cluster and whether extreme values appear before applying formal formulas. Replacing graphing-calculator menus with reproducible R pipelines keeps every bin boundary, quartile rule, and summary table transparent.
+Statisticians graph data first, to see where observations cluster and whether extreme values appear, before they apply any formula.
 
 ### Exercise 3
 
@@ -133,15 +133,15 @@ Details:
 
 ###
 
-Statistical software supports nine distinct sample-quantile definitions controlled by the `type` argument, with `type = 7` as R's default and `type = 2` or `type = 6` matching hand-calculated medians of lower and upper halves. Checking function documentation explains small numerical differences across textbooks and software packages.
+R knows nine definitions of a sample quartile, chosen by the `type` argument, and uses type 7 unless told otherwise. Textbooks often use a different one, which explains small differences between their quartiles and R's.
 
 ## Graphs, Percentiles, and Box Plots
 
-Graphical displays and rank-based location measures turn unsorted lists of numbers into interpretable distributions. This section builds frequency tables, histograms, frequency-polygon comparisons, time series, percentile lookups, outlier fences, and box plots from the chapter's demographic, athletic, economic, housing, film, and classroom datasets.
+Graphs and rank-based measures, such as percentiles and quartiles, turn a list of numbers into a distribution you can read.
 
 ### Exercise 1
 
-Start a new chunk in `analysis.qmd` with the chapter's projected 2030 U.S. public high school graduates by region: `517720` in `"Northeast"`, `695170` in `"Midwest"`, `1253540` in `"South"`, and `749400` in `"West"`. Compute the national total `total` and each region's percentage share `pct`, arranged from highest share to lowest. Render.
+Start a new chunk with the chapter's projected 2030 U.S. public high school graduates by region: 517720 in the Northeast, 695170 in the Midwest, 1253540 in the South, and 749400 in the West. Calculate the national total and each region's percentage share, from largest to smallest. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -149,7 +149,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: graphs-percentiles-and-box-plots-1
 #| echo: false
 learnr2::question(
-  "Start a new chunk in analysis.qmd with the chapter's projected 2030 U.S. public high school graduates by region: 517720 in \"Northeast\", 695170 in \"Midwest\", 1253540 in \"South\", and 749400 in \"West\". Compute the national total total and each region's percentage share pct, arranged from highest share to lowest. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Start a new chunk with the chapter's projected 2030 U.S. public high school graduates by region: 517720 in the Northeast, 695170 in the Midwest, 1253540 in the South, and 749400 in the West. Calculate the national total and each region's percentage share, from largest to smallest. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -173,11 +173,11 @@ tibble(
 
 ###
 
-For qualitative categories such as geographic regions, a *bar graph* separates bars with gaps to compare counts or proportions across unordered groups. Out of `3,215,830` projected graduates, the South accounts for `39.0%` (`1,253,540`), more than double the Northeast's `16.1%` (`517,720`).
+A *bar graph* compares counts or proportions across categories, such as regions, with gaps between the bars. The South holds 39.0% of the projected graduates, more than double the Northeast's 16.1%.
 
 ### Exercise 2
 
-Move from categorical bars to continuous class intervals using the heights in inches of `100` semiprofessional soccer players (`60`, `60.5`, `61`, `61.5`, `63.5`, `64`, `64.5`, `66`, `66.5`, `67`, `67.5`, `68`, `69`, `69.5`, `70`, `70.5`, `71`, `72`, `72.5`, `73`, `73.5`, `74` with respective counts `1, 1, 2, 1, 3, 7, 8, 10, 11, 12, 7, 2, 10, 5, 6, 3, 3, 3, 2, 1, 1, 1`). Replace the code in that chunk so that it groups the `100` heights into eight 2-inch intervals from `59.95` to `75.95` and computes `freq`, `rel_freq`, and `cum_rel_freq`. Render.
+Replace the code with the heights, in inches, of 100 semiprofessional soccer players: the values 60, 60.5, 61, 61.5, 63.5, 64, 64.5, 66, 66.5, 67, 67.5, 68, 69, 69.5, 70, 70.5, 71, 72, 72.5, 73, 73.5, and 74, with counts 1, 1, 2, 1, 3, 7, 8, 10, 11, 12, 7, 2, 10, 5, 6, 3, 3, 3, 2, 1, 1, and 1. Group them into eight 2-inch intervals from 59.95 to 75.95, and calculate each interval's frequency, relative frequency, and cumulative relative frequency. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -185,7 +185,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: graphs-percentiles-and-box-plots-2
 #| echo: false
 learnr2::question(
-  "Move from categorical bars to continuous class intervals using the heights in inches of 100 semiprofessional soccer players (60, 60.5, 61, 61.5, 63.5, 64, 64.5, 66, 66.5, 67, 67.5, 68, 69, 69.5, 70, 70.5, 71, 72, 72.5, 73, 73.5, 74 with respective counts 1, 1, 2, 1, 3, 7, 8, 10, 11, 12, 7, 2, 10, 5, 6, 3, 3, 3, 2, 1, 1, 1). Replace the code in that chunk so that it groups the 100 heights into eight 2-inch intervals from 59.95 to 75.95 and computes freq, rel_freq, and cum_rel_freq. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code with the heights, in inches, of 100 semiprofessional soccer players: the values 60, 60.5, 61, 61.5, 63.5, 64, 64.5, 66, 66.5, 67, 67.5, 68, 69, 69.5, 70, 70.5, 71, 72, 72.5, 73, 73.5, and 74, with counts 1, 1, 2, 1, 3, 7, 8, 10, 11, 12, 7, 2, 10, 5, 6, 3, 3, 3, 2, 1, 1, and 1. Group them into eight 2-inch intervals from 59.95 to 75.95, and calculate each interval's frequency, relative frequency, and cumulative relative frequency. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -215,11 +215,11 @@ soccer_heights |>
 
 ###
 
-Starting the first boundary at `59.95`—one decimal place more precise than the half-inch measurements—guarantees that no player's height lands on a bin edge. Exactly `40%` of players (`40` of `100`) measure between `65.95` and `67.95` inches, pushing cumulative relative frequency from `0.23` to `0.63`.
+Starting at 59.95, one decimal place finer than the half-inch measurements, means that no height lands on an interval boundary. The busiest interval holds 40 of the 100 players.
 
 ### Exercise 3
 
-*Frequency polygons* compare two distributions across shared class midpoints. Replace the code in that chunk with a table comparing `100` Calculus final test scores (`freq` values `5, 10, 30, 40, 15`) and `100` Algebra final test scores (`freq` values `10, 5, 40, 35, 10`) across the five intervals `49.5–59.5`, `59.5–69.5`, `69.5–79.5`, `79.5–89.5`, and `89.5–99.5`, computing `midpoint`, `rel_freq`, and `cum_rel_freq` within each `course`. Render.
+Replace the code with a table of the chapter's final test scores for 100 Calculus students and 100 Algebra students, in the intervals 49.5–59.5, 59.5–69.5, 69.5–79.5, 79.5–89.5, and 89.5–99.5. The Calculus frequencies are 5, 10, 30, 40, and 15, and the Algebra frequencies are 10, 5, 40, 35, and 10. For each course, calculate each interval's midpoint, relative frequency, and cumulative relative frequency. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -227,7 +227,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: graphs-percentiles-and-box-plots-3
 #| echo: false
 learnr2::question(
-  "Frequency polygons compare two distributions across shared class midpoints. Replace the code in that chunk with a table comparing 100 Calculus final test scores (freq values 5, 10, 30, 40, 15) and 100 Algebra final test scores (freq values 10, 5, 40, 35, 10) across the five intervals 49.5-59.5, 59.5-69.5, 69.5-79.5, 79.5-89.5, and 89.5-99.5, computing midpoint, rel_freq, and cum_rel_freq within each course. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code with a table of the chapter's final test scores for 100 Calculus students and 100 Algebra students, in the intervals 49.5-59.5, 59.5-69.5, 69.5-79.5, 79.5-89.5, and 89.5-99.5. The Calculus frequencies are 5, 10, 30, 40, and 15, and the Algebra frequencies are 10, 5, 40, 35, and 10. For each course, calculate each interval's midpoint, relative frequency, and cumulative relative frequency. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -254,11 +254,11 @@ tibble(
 
 ###
 
-Connecting interval midpoints (`54.5` through `94.5`) shows at a glance where one course outperforms another: Calculus peaks at midpoint `84.5` (`40%`) with `55%` of students scoring above `79.5`, whereas Algebra peaks earlier at midpoint `74.5` (`40%`) with `55%` of students scoring below `79.5`.
+A *frequency polygon* connects the interval midpoints with lines, which makes two distributions easy to compare. Calculus peaks at the midpoint 84.5, and Algebra peaks earlier, at 74.5.
 
 ### Exercise 4
 
-When observations are paired with dates, a *time series* preserves chronological order that a histogram would discard. Replace the code in that chunk with the chapter's 10-year Annual Consumer Price Index (`184.0`, `188.9`, `195.3`, `201.6`, `207.342`, `215.303`, `214.537`, `218.056`, `224.939`, `229.594` for `year` `1` through `10`), computing the year-over-year change `annual_change` and cumulative percentage increase `cum_pct_change` relative to Year 1. Render.
+Replace the code with the chapter's annual Consumer Price Index for years 1 through 10: 184.0, 188.9, 195.3, 201.6, 207.342, 215.303, 214.537, 218.056, 224.939, and 229.594. Calculate the change from each year to the next and the cumulative percentage increase since year 1. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -266,7 +266,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: graphs-percentiles-and-box-plots-4
 #| echo: false
 learnr2::question(
-  "When observations are paired with dates, a time series preserves chronological order that a histogram would discard. Replace the code in that chunk with the chapter's 10-year Annual Consumer Price Index (184.0, 188.9, 195.3, 201.6, 207.342, 215.303, 214.537, 218.056, 224.939, 229.594 for year 1 through 10), computing the year-over-year change annual_change and cumulative percentage increase cum_pct_change relative to Year 1. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code with the chapter's annual Consumer Price Index for years 1 through 10: 184.0, 188.9, 195.3, 201.6, 207.342, 215.303, 214.537, 218.056, 224.939, and 229.594. Calculate the change from each year to the next and the cumulative percentage increase since year 1. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -289,11 +289,11 @@ tibble(
 
 ###
 
-Tracking CPI chronologically exposes both the persistent upward trend—a `24.8%` cumulative rise from `184.0` to `229.594`—and the lone deflationary dip of `-0.766` points in Year 7 following the steepest single-year jump of `+7.96` points in Year 6. Manipulating time-axis spacing or truncating vertical scales distorts these rate-of-change comparisons.
+A *time series* keeps observations in time order, which a histogram would throw away. Here the CPI rises 24.8% in all, with a single dip in year 7.
 
 ### Exercise 5
 
-*Quartiles* divide ordered data into quarters, and the *interquartile range* (`IQR = Q3 - Q1`) flags potential outliers beyond `1.5 * IQR` below `Q1` or above `Q3`. Replace the code in that chunk with the chapter's `13` real estate prices in dollars (`389950`, `230500`, `158000`, `479000`, `639000`, `114950`, `5500000`, `387000`, `659000`, `529000`, `575000`, `488800`, `1095000`), and compute `min`, `q1`, `median`, `q3`, `max`, `iqr`, `lower_fence`, `upper_fence`, and `outliers` using `type = 6` quantiles to match the textbook's exclusive-median quartile rule. Render.
+Replace the code with the chapter's 13 real estate prices, in dollars: 389950, 230500, 158000, 479000, 639000, 114950, 5500000, 387000, 659000, 529000, 575000, 488800, and 1095000. Calculate the five-number summary, the interquartile range, the fences 1.5 interquartile ranges beyond the quartiles, and the number of outliers. Use the book's method for quartiles. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -301,7 +301,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: graphs-percentiles-and-box-plots-5
 #| echo: false
 learnr2::question(
-  "Quartiles divide ordered data into quarters, and the interquartile range (IQR = Q3 - Q1) flags potential outliers beyond 1.5 * IQR below Q1 or above Q3. Replace the code in that chunk with the chapter's 13 real estate prices in dollars (389950, 230500, 158000, 479000, 639000, 114950, 5500000, 387000, 659000, 529000, 575000, 488800, 1095000), and compute min, q1, median, q3, max, iqr, lower_fence, upper_fence, and outliers using type = 6 quantiles to match the textbook's exclusive-median quartile rule. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code with the chapter's 13 real estate prices, in dollars: 389950, 230500, 158000, 479000, 639000, 114950, 5500000, 387000, 659000, 529000, 575000, 488800, and 1095000. Calculate the five-number summary, the interquartile range, the fences 1.5 interquartile ranges beyond the quartiles, and the number of outliers. Use the book's method for quartiles. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -331,11 +331,11 @@ tibble(
 
 ###
 
-The middle half of these `13` homes spans `\$340,250` from `Q1 = \$308,750` to `Q3 = \$649,000` around a median of `\$488,800`. Only the `\$5,500,000` luxury estate exceeds the upper fence of `\$1,159,375`, flagging it as a potential outlier that merits closer inspection.
+The *interquartile range*, Q3 minus Q1, is the spread of the middle half of the data, here \$340,250. Only the \$5,500,000 estate lies beyond the upper fence of \$1,159,375, which makes it a potential outlier.
 
 ### Exercise 6
 
-To find the $k$th *percentile* in an ordered vector of length $n$, the chapter computes position $i = \frac{k}{100}(n + 1)$, returning the $i$th value when $i$ is an integer or averaging the adjacent lower and upper positions otherwise. Replace the code in that chunk so that for the `29` ordered ages of Academy Award Best Actor winners (`18, 21, 22, 25, 26, 27, 29, 30, 31, 33, 36, 37, 41, 42, 47, 52, 55, 57, 58, 62, 64, 67, 69, 71, 72, 73, 74, 76, 77`), it evaluates `k` at `20, 40, 55, 70, 83`, reporting `n`, `index`, and `percentile_age`. Render.
+Replace the code with the chapter's 29 ordered ages of Academy Award Best Actor winners: 18, 21, 22, 25, 26, 27, 29, 30, 31, 33, 36, 37, 41, 42, 47, 52, 55, 57, 58, 62, 64, 67, 69, 71, 72, 73, 74, 76, and 77. Find the 20th, 40th, 55th, 70th, and 83rd percentiles with the book's rule, which places the kth percentile at position (k/100)(n + 1). Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -343,7 +343,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: graphs-percentiles-and-box-plots-6
 #| echo: false
 learnr2::question(
-  "To find the kth percentile in an ordered vector of length n, the chapter computes position i = (k / 100) * (n + 1), returning the ith value when i is an integer or averaging the adjacent lower and upper positions otherwise. Replace the code in that chunk so that for the 29 ordered ages of Academy Award Best Actor winners (18, 21, 22, 25, 26, 27, 29, 30, 31, 33, 36, 37, 41, 42, 47, 52, 55, 57, 58, 62, 64, 67, 69, 71, 72, 73, 74, 76, 77), it evaluates k at 20, 40, 55, 70, 83, reporting n, index, and percentile_age. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code with the chapter's 29 ordered ages of Academy Award Best Actor winners: 18, 21, 22, 25, 26, 27, 29, 30, 31, 33, 36, 37, 41, 42, 47, 52, 55, 57, 58, 62, 64, 67, 69, 71, 72, 73, 74, 76, and 77. Find the 20th, 40th, 55th, 70th, and 83rd percentiles with the book's rule, which places the kth percentile at position (k/100)(n + 1). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -367,11 +367,11 @@ tibble(k = c(20, 40, 55, 70, 83)) |>
 
 ###
 
-For `k = 70`, index `i = 21` lands squarely on `64` years, meaning roughly `70%` of Best Actor winners in this sample were `64` or younger and `30%` were `64` or older. For `k = 83`, non-integer index `24.9` averages the 24th (`71`) and 25th (`72`) ordered ages to give `71.5` years.
+The *k*th percentile is a value with about k percent of the data at or below it. When the position is not a whole number, as for the 83rd percentile, the rule averages the two ages on either side, giving 71.5 years.
 
 ### Exercise 7
 
-Now invert the question using the chapter's percentile-rank formula $\frac{x + 0.5y}{n} \times 100$, where $x$ counts observations strictly below a target value and $y$ counts observations equal to it. Replace the code in that chunk so that for `target_age` values `25, 37, 58, 72` in those same `29` Best Actor ages, it calculates `x_below`, `y_equal`, `raw_pct`, and integer-rounded `percentile`. Render.
+Now go the other way. Find the percentile rank of the ages 25, 37, 58, and 72 among the same 29 ages, with the book's formula: the number of ages below, plus half the number equal, divided by 29. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -379,7 +379,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: graphs-percentiles-and-box-plots-7
 #| echo: false
 learnr2::question(
-  "Now invert the question using the chapter's percentile-rank formula ((x + 0.5 * y) / n) * 100, where x counts observations strictly below a target value and y counts observations equal to it. Replace the code in that chunk so that for target_age values 25, 37, 58, 72 in those same 29 Best Actor ages, it calculates x_below, y_equal, raw_pct, and integer-rounded percentile. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Now go the other way. Find the percentile rank of the ages 25, 37, 58, and 72 among the same 29 ages, with the book's formula: the number of ages below, plus half the number equal, divided by 29. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -406,11 +406,11 @@ tibble(target_age = c(25, 37, 58, 72)) |>
 
 ###
 
-An actor winning at age `58` has `18` younger winners below and `1` match, yielding `63.8%`—the `64`th percentile—while age `25` sits at the `12`th percentile (`12.1%`). Whether a high or low percentile is desirable always depends on context: the `85`th percentile is welcome for exam scores or graduate salaries, whereas the `20`th percentile is preferable for race finish times or DMV wait times.
+An actor who won at 58 is at the 64th percentile of these winners. Whether a high percentile is good depends on context, since it is welcome for an exam score but not for a race time.
 
 ### Exercise 8
 
-Compare the chapter's two college statistics sections: `20` `Day` exam scores (`99, 56, 78, 55.5, 32, 90, 80, 81, 56, 59, 45, 77, 84.5, 84, 70, 72, 68, 32, 79, 90`) and `22` `Evening` exam scores (`98, 78, 68, 83, 81, 89, 88, 76, 65, 45, 98, 90, 80, 84.5, 85, 79, 78, 98, 90, 79, 81, 25.5`). Replace the code in that chunk so that it stacks both sections and computes `n`, the five-number summary (`min`, `q1`, `median`, `q3`, `max` using `type = 2`), `iqr`, `lower_fence`, `upper_fence`, and `outliers` for each `section`. Render.
+Replace the code with the chapter's exam scores for two statistics sections. Day (20 scores): 99, 56, 78, 55.5, 32, 90, 80, 81, 56, 59, 45, 77, 84.5, 84, 70, 72, 68, 32, 79, and 90. Evening (22 scores): 98, 78, 68, 83, 81, 89, 88, 76, 65, 45, 98, 90, 80, 84.5, 85, 79, 78, 98, 90, 79, 81, and 25.5. For each section, calculate the five-number summary, the interquartile range, the fences, and the number of outliers. Use the book's method for quartiles again. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -418,7 +418,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: graphs-percentiles-and-box-plots-8
 #| echo: false
 learnr2::question(
-  "Compare the chapter's two college statistics sections: 20 Day exam scores (99, 56, 78, 55.5, 32, 90, 80, 81, 56, 59, 45, 77, 84.5, 84, 70, 72, 68, 32, 79, 90) and 22 Evening exam scores (98, 78, 68, 83, 81, 89, 88, 76, 65, 45, 98, 90, 80, 84.5, 85, 79, 78, 98, 90, 79, 81, 25.5). Replace the code in that chunk so that it stacks both sections and computes n, the five-number summary (min, q1, median, q3, max using type = 2), iqr, lower_fence, upper_fence, and outliers for each section. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code with the chapter's exam scores for two statistics sections. Day (20 scores): 99, 56, 78, 55.5, 32, 90, 80, 81, 56, 59, 45, 77, 84.5, 84, 70, 72, 68, 32, 79, and 90. Evening (22 scores): 98, 78, 68, 83, 81, 89, 88, 76, 65, 45, 98, 90, 80, 84.5, 85, 79, 78, 98, 90, 79, 81, and 25.5. For each section, calculate the five-number summary, the interquartile range, the fences, and the number of outliers. Use the book's method for quartiles again. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -455,11 +455,11 @@ exam_scores |>
 
 ###
 
-The `Day` class middle 50% spans `26.5` points (`Q1 = 56` to `Q3 = 82.5`), more than twice the `Evening` class `IQR` of `11.0` points (`Q1 = 78` to `Q3 = 89`). Because `Day` has wide quartiles, its lower fence drops to `16.25` and flags `0` outliers, whereas `Evening`'s tight `61.5` lower fence flags `2` low outliers (`45` and `25.5`).
+The middle half of the Day scores spans 26.5 points, more than twice the Evening section's 11. The Evening section's tighter quartiles give it a higher lower fence, which flags its two lowest scores as outliers.
 
 ### Exercise 9
 
-Inspect the full shape of those two exam distributions visually. Replace the code in that chunk with a histogram of `score` faceted vertically by `section` (`Day` and `Evening`), using bin width `10` anchored at boundary `20` with white bin borders. Render.
+Replace the code with histograms of the scores, one above the other for the two sections, with bins 10 points wide starting at 20. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
@@ -467,7 +467,7 @@ Take a screenshot of the plot in your rendered page and paste it below.
 #| label: graphs-percentiles-and-box-plots-9
 #| echo: false
 learnr2::question(
-  "Inspect the full shape of those two exam distributions visually. Replace the code in that chunk with a histogram of score faceted vertically by section (Day and Evening), using bin width 10 anchored at boundary 20 with white bin borders. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Replace the code with histograms of the scores, one above the other for the two sections, with bins 10 points wide starting at 20. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -495,11 +495,11 @@ bind_rows(
 
 ###
 
-Stacking histograms on a shared horizontal axis reveals why summary numbers alone can mislead: `Evening` students cluster densely above `75` with two isolated low scores, whereas `Day` students trail smoothly across seven adjacent 10-point bins.
+Histograms on a shared axis show what the summary numbers hide. Evening scores cluster above 75, apart from two isolated low scores, while Day scores spread across seven adjacent bins.
 
 ### Exercise 10
 
-Construct the chapter's side-by-side *box plot* on a shared axis so the quartiles, medians, whiskers, and outlier dots align directly. Replace the code in that chunk with a horizontal box plot mapping `score` to the x-axis and `section` to the y-axis. Render.
+Replace the code with a horizontal box plot of the scores, one box for each section. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
@@ -507,7 +507,7 @@ Take a screenshot of the plot in your rendered page and paste it below.
 #| label: graphs-percentiles-and-box-plots-10
 #| echo: false
 learnr2::question(
-  "Construct the chapter's side-by-side box plot on a shared axis so the quartiles, medians, whiskers, and outlier dots align directly. Replace the code in that chunk with a horizontal box plot mapping score to the x-axis and section to the y-axis. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Replace the code with a horizontal box plot of the scores, one box for each section. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -534,11 +534,11 @@ bind_rows(
 
 ###
 
-A *box plot* visually encodes the five-number summary: the rectangular box captures the middle `50%` of scores between `Q1` and `Q3`, the interior line marks the median, whiskers extend to the most extreme non-outlier scores, and individual points highlight observations beyond `1.5 * IQR`.
+A *box plot* draws the five-number summary. The box holds the middle 50% of the data, the line inside it marks the median, and separate points mark values more than 1.5 interquartile ranges beyond the box.
 
 ### Exercise 11
 
-Polish that comparison into a publication-quality display. Replace the code in that chunk with a horizontal box plot (suppressing duplicate outlier dots on the box layer) overlaid with jittered individual student points using random seed `1`, distinct section fills with the legend hidden, x-axis breaks every `10` points from `20` to `100`, a clear title, a subtitle stating the median and IQR contrast, human-readable axis labels, a caption noting the OpenStax sample sizes, and a minimal theme. Render.
+Improve the plot. Show each student's score as a jittered point on top of the boxes, with seed 1, and give each section its own fill, with no legend. Add a title, a subtitle stating the main difference, axis labels, a source caption, and a minimal theme. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
@@ -546,7 +546,7 @@ Take a screenshot of the plot in your rendered page and paste it below.
 #| label: graphs-percentiles-and-box-plots-11
 #| echo: false
 learnr2::question(
-  "Polish that comparison into a publication-quality display. Replace the code in that chunk with a horizontal box plot (suppressing duplicate outlier dots on the box layer) overlaid with jittered individual student points using random seed 1, distinct section fills with the legend hidden, x-axis breaks every 10 points from 20 to 100, a clear title, a subtitle stating the median and IQR contrast, human-readable axis labels, a caption noting the OpenStax sample sizes, and a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Improve the plot. Show each student's score as a jittered point on top of the boxes, with seed 1, and give each section its own fill, with no legend. Add a title, a subtitle stating the main difference, axis labels, a source caption, and a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -591,11 +591,36 @@ bind_rows(
 
 ###
 
-Layering raw student scores directly atop the quartile boxes preserves every individual observation—showing the cluster of three `98`s and two `90`s in the `Evening` section alongside its two low outliers (`25.5` and `45`).
+Adding the raw scores to the boxes keeps every observation in view, such as the three Evening scores of 98 and the section's two low outliers.
 
 ### Exercise 12
 
-Commit `analysis.qmd` to git and push to GitHub. Use a descriptive commit message such as:
+Describe what this graphic shows.
+
+```{r}
+#| label: graphs-percentiles-and-box-plots-12
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The graphic compares exam scores in the Day and Evening statistics sections. Evening scores are higher and tighter, with a median of 81 against 74.5, but the Evening section also has two low outliers.
+
+###
+
+The median and the interquartile range are *resistant* measures, so a few extreme values, such as the two low Evening scores, barely change them.
+
+### Exercise 13
+
+Commit `analysis.qmd` with the message below, and push.
 
 ```default
 Compare distributions, percentiles, and box plots
@@ -604,10 +629,10 @@ Compare distributions, percentiles, and box plots
 In the bash Terminal, run `git log --oneline -3`. CP/CR.
 
 ```{r}
-#| label: graphs-percentiles-and-box-plots-12
+#| label: graphs-percentiles-and-box-plots-13
 #| echo: false
 learnr2::question(
-  "Commit analysis.qmd to git and push to GitHub. Use a descriptive commit message such as: Compare distributions, percentiles, and box plots In the bash Terminal, run git log --oneline -3. CP/CR.",
+  "Commit analysis.qmd with the message below, and push. Compare distributions, percentiles, and box plots In the bash Terminal, run git log --oneline -3. CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -622,15 +647,15 @@ e4f5g6h Initial commit with .gitignore and analysis.qmd
 
 ###
 
-Saving clean checkpoints after completing a visual analysis ensures you can always trace or revert how bin widths, quantile definitions, and plot layers evolved.
+Bar graphs display categorical data, so their bars have gaps between them. Histograms display numerical data grouped into intervals, so their bars touch.
 
 ## Center, Skewness, and Spread
 
-Quartiles and box plots summarize ordered ranks, whereas the sample mean $\bar{x}$ and sample standard deviation $s$ incorporate the exact magnitude of every observation. This section examines when the mean, median, or mode best represents center, how skewness pulls those three summaries apart, how to estimate center and spread from grouped frequency tables, and how z-scores, Chebyshev's Rule, and the Empirical Rule standardize variation.
+The mean and the standard deviation use the size of every observation, not just its rank. This section shows when the mean, median, or mode best describes the center, and how to measure spread.
 
 ### Exercise 1
 
-Start a new chunk in `analysis.qmd` comparing two datasets from Module 2.5: the `40` emergency-room patient ages (`3, 4, 8, 8, 10, 11, 12, 13, 14, 15, 15, 16, 16, 17, 17, 18, 21, 22, 22, 24, 24, 25, 26, 26, 27, 27, 29, 29, 31, 32, 33, 33, 34, 34, 35, 37, 40, 44, 44, 47`) and the `50` small-town annual incomes (`49` residents earning `30000` and `1` resident earning `5000000`). Compute `n`, `mean`, `median`, and `mean_minus_median` for each `dataset`. Render.
+Start a new chunk that compares two of the chapter's datasets: the ages of 40 emergency-room patients (3, 4, 8, 8, 10, 11, 12, 13, 14, 15, 15, 16, 16, 17, 17, 18, 21, 22, 22, 24, 24, 25, 26, 26, 27, 27, 29, 29, 31, 32, 33, 33, 34, 34, 35, 37, 40, 44, 44, and 47) and the incomes of 50 small-town residents (49 earn 30000 and 1 earns 5000000). For each, calculate the mean, the median, and the mean minus the median. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -638,7 +663,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: center-skewness-and-spread-1
 #| echo: false
 learnr2::question(
-  "Start a new chunk in analysis.qmd comparing two datasets from Module 2.5: the 40 emergency-room patient ages (3, 4, 8, 8, 10, 11, 12, 13, 14, 15, 15, 16, 16, 17, 17, 18, 21, 22, 22, 24, 24, 25, 26, 26, 27, 27, 29, 29, 31, 32, 33, 33, 34, 34, 35, 37, 40, 44, 44, 47) and the 50 small-town annual incomes (49 residents earning 30000 and 1 resident earning 5000000). Compute n, mean, median, and mean_minus_median for each dataset. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Start a new chunk that compares two of the chapter's datasets: the ages of 40 emergency-room patients (3, 4, 8, 8, 10, 11, 12, 13, 14, 15, 15, 16, 16, 17, 17, 18, 21, 22, 22, 24, 24, 25, 26, 26, 27, 27, 29, 29, 31, 32, 33, 33, 34, 34, 35, 37, 40, 44, 44, and 47) and the incomes of 50 small-town residents (49 earn 30000 and 1 earns 5000000). For each, calculate the mean, the median, and the mean minus the median. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -668,11 +693,11 @@ bind_rows(
 
 ###
 
-Across the `40` emergency-room ages, the sample mean (`23.6` years) and median (`24` years) differ by just `-0.425` years because the distribution is nearly symmetric. In the `50`-resident town, one `\$5,000,000` earner pulls the mean up to `\$129,400`—`\$99,400` above the `\$30,000` median earned by `49` of the `50` residents—making the median the far more faithful measure of typical income.
+The patient ages are nearly symmetric, so their mean and median almost match. In the town, one \$5,000,000 income pulls the mean up to \$129,400, far above what a typical resident earns, so the median is the better measure of center.
 
 ### Exercise 2
 
-The *mode* is the most frequent value, and a dataset with two tied highest-frequency values is *bimodal*. Replace the code in that chunk with the chapter's `27` moored marina boat lengths in feet (`16, 17, 19, 20, 20, 21, 23, 24, 25, 25, 25, 26, 26, 27, 27, 27, 28, 29, 30, 32, 33, 33, 34, 35, 37, 39, 40`), counting each `length_ft`, keeping only the tied maximum-frequency rows, and attaching overall `mean_ft` and `median_ft`. Render.
+Replace the code with the chapter's lengths, in feet, of 27 boats at a marina: 16, 17, 19, 20, 20, 21, 23, 24, 25, 25, 25, 26, 26, 27, 27, 27, 28, 29, 30, 32, 33, 33, 34, 35, 37, 39, and 40. Find the most frequent length or lengths, and show the mean and median length beside them. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -680,7 +705,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: center-skewness-and-spread-2
 #| echo: false
 learnr2::question(
-  "The mode is the most frequent value, and a dataset with two tied highest-frequency values is bimodal. Replace the code in that chunk with the chapter's 27 moored marina boat lengths in feet (16, 17, 19, 20, 20, 21, 23, 24, 25, 25, 25, 26, 26, 27, 27, 27, 28, 29, 30, 32, 33, 33, 34, 35, 37, 39, 40), counting each length_ft, keeping only the tied maximum-frequency rows, and attaching overall mean_ft and median_ft. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code with the chapter's lengths, in feet, of 27 boats at a marina: 16, 17, 19, 20, 20, 21, 23, 24, 25, 25, 25, 26, 26, 27, 27, 27, 28, 29, 30, 32, 33, 33, 34, 35, 37, 39, and 40. Find the most frequent length or lengths, and show the mean and median length beside them. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -707,11 +732,11 @@ boats |>
 
 ###
 
-Lengths of `25` feet and `27` feet each occur `3` times, making the marina fleet bimodal while the sample mean is `27.3` feet (`738 / 27`) and the median is `27` feet. Unlike the mean and median, the mode also applies directly to qualitative categories such as blood types or vehicle colors.
+The *mode* is the most frequent value. Lengths of 25 and 27 feet each appear 3 times, so these data are *bimodal*.
 
 ### Exercise 3
 
-Test how skewness orders the mean and median using Module 2.6's word-length samples (`10` words per author): `Terry` (`7, 9, 3, 3, 3, 4, 1, 3, 2, 2`), `Davis` (`3, 3, 3, 4, 1, 4, 3, 2, 3, 1`), and `Maris` (`2, 3, 4, 4, 4, 6, 6, 6, 8, 3`). Replace the code in that chunk so that it computes `mean`, `median`, and `mean_minus_median` for each `author`. Render.
+Replace the code with the chapter's word lengths, in letters, for 10 words from each of three authors: Terry (7, 9, 3, 3, 3, 4, 1, 3, 2, 2), Davis (3, 3, 3, 4, 1, 4, 3, 2, 3, 1), and Maris (2, 3, 4, 4, 4, 6, 6, 6, 8, 3). For each author, calculate the mean, the median, and the mean minus the median. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -719,7 +744,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: center-skewness-and-spread-3
 #| echo: false
 learnr2::question(
-  "Test how skewness orders the mean and median using Module 2.6's word-length samples (10 words per author): Terry (7, 9, 3, 3, 3, 4, 1, 3, 2, 2), Davis (3, 3, 3, 4, 1, 4, 3, 2, 3, 1), and Maris (2, 3, 4, 4, 4, 6, 6, 6, 8, 3). Replace the code in that chunk so that it computes mean, median, and mean_minus_median for each author. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code with the chapter's word lengths, in letters, for 10 words from each of three authors: Terry (7, 9, 3, 3, 3, 4, 1, 3, 2, 2), Davis (3, 3, 3, 4, 1, 4, 3, 2, 3, 1), and Maris (2, 3, 4, 4, 4, 6, 6, 6, 8, 3). For each author, calculate the mean, the median, and the mean minus the median. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -748,11 +773,11 @@ tibble(
 
 ###
 
-`Terry`'s right-skewed tail (`7` and `9` letters) pulls his mean (`3.7`) above his median (`3.0`), whereas `Davis`'s left-skewed tail (`1`-letter words) pulls his mean (`2.7`) below his median (`3.0`). Across continuous distributions, the mean follows the long tail more strongly than the median.
+Terry's long words skew his data to the right and pull his mean of 3.7 above his median of 3. Davis's one-letter words skew his data to the left, so his mean falls below his median.
 
 ### Exercise 4
 
-When data arrive only as a grouped frequency table, we approximate the sample mean and standard deviation by treating every observation in an interval as landing at its class midpoint $m = \frac{\text{lower} + \text{upper}}{2}$. Replace the code in that chunk with Module 2.7's 6-class grouped table (`0–2`, `3–5`, `6–8`, `9–11`, `12–14`, `15–17` with frequencies `1, 6, 10, 7, 0, 2`), computing `n`, midpoint-weighted `grouped_mean`, sum of frequency-weighted squared deviations `ss_grouped`, and `grouped_sd` using denominator `n - 1`. Render.
+Replace the code with the chapter's grouped frequency table: classes 0–2, 3–5, 6–8, 9–11, 12–14, and 15–17, with frequencies 1, 6, 10, 7, 0, and 2. Estimate the sample mean and standard deviation by treating each value as if it sat at its class midpoint. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -760,7 +785,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: center-skewness-and-spread-4
 #| echo: false
 learnr2::question(
-  "When data arrive only as a grouped frequency table, we approximate the sample mean and standard deviation by treating every observation in an interval as landing at its class midpoint m = (lower + upper) / 2. Replace the code in that chunk with Module 2.7's 6-class grouped table (0-2, 3-5, 6-8, 9-11, 12-14, 15-17 with frequencies 1, 6, 10, 7, 0, 2), computing n, midpoint-weighted grouped_mean, sum of frequency-weighted squared deviations ss_grouped, and grouped_sd using denominator n - 1. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code with the chapter's grouped frequency table: classes 0-2, 3-5, 6-8, 9-11, 12-14, and 15-17, with frequencies 1, 6, 10, 7, 0, and 2. Estimate the sample mean and standard deviation by treating each value as if it sat at its class midpoint. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -787,11 +812,11 @@ tibble(
 
 ###
 
-Multiplying midpoints (`1, 4, 7, 10, 13, 16`) by class frequencies yields `197 / 26 = 7.58` for the estimated mean and `306.35` for the weighted sum of squared deviations, producing a grouped sample standard deviation of `3.50` (`sqrt(306.35 / 25)`).
+A grouped table hides the exact values, so the class midpoints stand in for them and the results are only estimates. Here the estimated mean is 7.58 and the estimated standard deviation is 3.50.
 
 ### Exercise 5
 
-Verify the exact mechanics of sample variance $s^2 = \frac{\sum f(x - \bar{x})^2}{n - 1}$ versus population standard deviation $\sigma = \sqrt{\frac{\sum f(x - \mu)^2}{N}}$ on Module 2.7's sample of `20` fifth-grade student ages (`9, 9.5, 10, 10.5, 11, 11.5` with frequencies `1, 2, 4, 4, 6, 3`). Replace the code in that chunk so that it summarizes `n`, `mean_age`, `sum_sq`, `sample_var`, `sample_sd`, and `pop_sd`. Render.
+Replace the code with the chapter's ages of 20 fifth-grade students: ages 9, 9.5, 10, 10.5, 11, and 11.5, with frequencies 1, 2, 4, 4, 6, and 3. Calculate the mean, the sum of squared deviations, the sample variance, the sample standard deviation, and the population standard deviation. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -799,7 +824,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: center-skewness-and-spread-5
 #| echo: false
 learnr2::question(
-  "Verify the exact mechanics of sample variance s^2 = sum(f * (x - xbar)^2) / (n - 1) versus population standard deviation sigma on Module 2.7's sample of 20 fifth-grade student ages (9, 9.5, 10, 10.5, 11, 11.5 with frequencies 1, 2, 4, 4, 6, 3). Replace the code in that chunk so that it summarizes n, mean_age, sum_sq, sample_var, sample_sd, and pop_sd. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code with the chapter's ages of 20 fifth-grade students: ages 9, 9.5, 10, 10.5, 11, and 11.5, with frequencies 1, 2, 4, 4, 6, and 3. Calculate the mean, the sum of squared deviations, the sample variance, the sample standard deviation, and the population standard deviation. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -826,11 +851,17 @@ tibble(
 
 ###
 
-Raw deviations $(x - \bar{x})$ always sum to zero, so variance averages squared deviations: dividing `9.7375` by `n - 1 = 19` gives unbiased sample variance `0.5125` (square-years) and sample standard deviation `0.716` years, slightly larger than the population-formula value `0.698` obtained by dividing by `N = 20`.
+Deviations from the mean always sum to zero, so the variance averages the squared deviations instead. Dividing by *n* − 1 gives a sample standard deviation of 0.716 years, slightly larger than the 0.698 that dividing by *N* gives.
 
 ### Exercise 6
 
-A *z-score* ($z = \frac{x - \mu}{\sigma}$) counts how many standard deviations an observation lies above or below its group mean, enabling fair comparisons across incompatible scales. Replace the code in that chunk with a 6-row table covering the chapter's three head-to-head comparisons—GPAs (`John`: `2.85` with mean `3.0`, SD `0.7` vs. `Ali`: `77` with mean `80`, SD `10`), 50m freestyle swim times in seconds (`Angie`: `26.2` with mean `27.2`, SD `0.8` vs. `Beth`: `27.3` with mean `30.1`, SD `1.4`), and batting averages (`Fredo`: `0.158` with mean `0.166`, SD `0.012` vs. `Karl`: `0.177` with mean `0.189`, SD `0.015`)—computing `z_score` rounded to two decimal places. Render.
+Replace the code with a table of the chapter's three comparisons, and calculate each person's z-score:
+
+- GPA: John has 2.85 (mean 3.0, SD 0.7) and Ali has 77 (mean 80, SD 10).
+- 50-meter freestyle, in seconds: Angie swims 26.2 (mean 27.2, SD 0.8) and Beth swims 27.3 (mean 30.1, SD 1.4).
+- Batting average: Fredo hits 0.158 (mean 0.166, SD 0.012) and Karl hits 0.177 (mean 0.189, SD 0.015).
+
+Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -838,7 +869,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: center-skewness-and-spread-6
 #| echo: false
 learnr2::question(
-  "A z-score counts how many standard deviations an observation lies above or below its group mean, enabling fair comparisons across incompatible scales. Replace the code in that chunk with a 6-row table covering the chapter's three head-to-head comparisons-GPAs (John: 2.85 with mean 3.0, SD 0.7 vs. Ali: 77 with mean 80, SD 10), 50m freestyle swim times in seconds (Angie: 26.2 with mean 27.2, SD 0.8 vs. Beth: 27.3 with mean 30.1, SD 1.4), and batting averages (Fredo: 0.158 with mean 0.166, SD 0.012 vs. Karl: 0.177 with mean 0.189, SD 0.015)-computing z_score rounded to two decimal places. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code with a table of the chapter's three comparisons, and calculate each person's z-score: GPA: John has 2.85 (mean 3.0, SD 0.7) and Ali has 77 (mean 80, SD 10). 50-meter freestyle, in seconds: Angie swims 26.2 (mean 27.2, SD 0.8) and Beth swims 27.3 (mean 30.1, SD 1.4). Batting average: Fredo hits 0.158 (mean 0.166, SD 0.012) and Karl hits 0.177 (mean 0.189, SD 0.015). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -861,19 +892,44 @@ tibble(
 
 ###
 
-Relative to peers, `John` (`z = -0.21`) edges out `Ali` (`z = -0.30`) in GPA and `Fredo` (`z = -0.67`) beats `Karl` (`z = -0.80`) at the plate because higher z-scores mean stronger performance there. In swimming, shorter times win: `Beth`'s `27.3` seconds sits `2.00` standard deviations faster than her team's mean (`z = -2.00`), outperforming `Angie`'s faster raw clock time (`z = -1.25`).
+A *z-score* counts how many standard deviations a value lies above or below the mean of its group, so it compares values measured on different scales. Beth's z-score of −2.00 beats Angie's −1.25, because in swimming a lower time is better.
 
 ### Exercise 7
 
-Test *Chebyshev's Rule* (at least `75%` within `2` SD and `89%` within `3` SD for any distribution) against the *Empirical Rule* (about `68%`, `95%`, and `>99%` within `1`, `2`, and `3` SD for bell-shaped symmetric data) by simulation. Replace the code in that chunk so that with random seed `1`, it draws `2,000` normal observations (`mean = 50`, `sd = 10`) labeled `"Bell-Shaped (Normal)"` and `2,000` exponential observations (`rate = 1 / 10`) labeled `"Right-Skewed (Exponential)"`, standardizes each group to z-scores, and computes `within_1sd`, `within_2sd`, and `within_3sd`. Render.
-
-In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+In your own words, what does a z-score measure?
 
 ```{r}
 #| label: center-skewness-and-spread-7
 #| echo: false
 learnr2::question(
-  "Test Chebyshev's Rule (at least 75% within 2 SD and 89% within 3 SD for any distribution) against the Empirical Rule (about 68%, 95%, and >99% within 1, 2, and 3 SD for bell-shaped symmetric data) by simulation. Replace the code in that chunk so that with random seed 1, it draws 2,000 normal observations (mean = 50, sd = 10) labeled \"Bell-Shaped (Normal)\" and 2,000 exponential observations (rate = 1 / 10) labeled \"Right-Skewed (Exponential)\", standardizes each group to z-scores, and computes within_1sd, within_2sd, and within_3sd. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "In your own words, what does a z-score measure?",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+A z-score measures how many standard deviations a value lies above or below the mean of its group. That lets us compare values measured on different scales, such as a GPA and a swim time.
+
+###
+
+A positive z-score lies above the mean, and a negative one lies below it. A z-score of 0 is exactly at the mean.
+
+### Exercise 8
+
+Compare *Chebyshev's Rule* with the *Empirical Rule* by simulation. With seed 1, draw 2,000 values from a normal distribution with mean 50 and standard deviation 10, and 2,000 from an exponential distribution with rate 1/10. For each, calculate the share of values within 1, 2, and 3 standard deviations of the mean. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: center-skewness-and-spread-8
+#| echo: false
+learnr2::question(
+  "Compare Chebyshev's Rule with the Empirical Rule by simulation. With seed 1, draw 2,000 values from a normal distribution with mean 50 and standard deviation 10, and 2,000 from an exponential distribution with rate 1/10. For each, calculate the share of values within 1, 2, and 3 standard deviations of the mean. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -882,7 +938,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: center-skewness-and-spread-7-answer
+#| label: center-skewness-and-spread-8-answer
 #| echo: true
 set.seed(1)
 
@@ -902,19 +958,19 @@ bind_rows(
 
 ###
 
-The simulated normal sample matches the Empirical Rule closely at `68.8%`, `95.2%`, and `99.8%` within `1`, `2`, and `3` standard deviations. The right-skewed exponential sample violates the `68%` normal benchmark—packing `87.0%` of values within `1` SD and leaving `2.1%` beyond `3` SD—while easily satisfying Chebyshev's universal `75%` and `89%` floors (`95.0%` and `97.9%`).
+The normal sample follows the *Empirical Rule*, with about 68% of values within 1 standard deviation of the mean and 95% within 2. The skewed sample does not, but it still meets *Chebyshev's Rule*, which guarantees at least 75% within 2 standard deviations for any distribution.
 
-### Exercise 8
+### Exercise 9
 
-Return to real Academy Award history in `oscars` from **openintro**, which expands Chapter 2's small sample to `184` Best Actress and Best Actor winners. Replace the code in that chunk so that for each `award` category in `oscars`, it calculates `n`, `mean_age`, `sd_age`, `median_age`, `iqr_age`, and `mean_minus_median`. Render.
+Replace the code to summarize `oscars`, from **openintro**, which holds the ages of 184 Best Actress and Best Actor winners. For each `award`, calculate the number of winners and the mean, standard deviation, median, and interquartile range of `age`, and the mean minus the median. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
 ```{r}
-#| label: center-skewness-and-spread-8
+#| label: center-skewness-and-spread-9
 #| echo: false
 learnr2::question(
-  "Return to real Academy Award history in oscars from openintro, which expands Chapter 2's small sample to 184 Best Actress and Best Actor winners. Replace the code in that chunk so that for each award category in oscars, it calculates n, mean_age, sd_age, median_age, iqr_age, and mean_minus_median. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code to summarize oscars, from openintro, which holds the ages of 184 Best Actress and Best Actor winners. For each award, calculate the number of winners and the mean, standard deviation, median, and interquartile range of age, and the mean minus the median. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -923,7 +979,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: center-skewness-and-spread-8-answer
+#| label: center-skewness-and-spread-9-answer
 #| echo: true
 oscars |>
   summarize(
@@ -939,19 +995,19 @@ oscars |>
 
 ###
 
-Across `92` winners in each category, Best Actress winners are younger on average (`mean = 36.2`, `median = 33`) than Best Actor winners (`mean = 43.8`, `median = 42`), yet display wider spread (`SD = 11.9` vs. `8.83` years) and stronger right skew (`mean - median = 3.2` vs. `1.8` years).
+Best Actress winners are younger than Best Actor winners, with a median age of 33 against 42. Their ages are also more spread out and more skewed to the right.
 
-### Exercise 9
+### Exercise 10
 
-Visualize our simulated z-score distributions from Exercise 7 first so the contrast between bell-shaped symmetry and right skewness is unmistakable. Replace the code in that chunk with faceted histograms of standardized `z` (`binwidth = 0.4`, white borders) for the `2,000` normal and `2,000` exponential draws (with random seed `1`), adding dashed vertical lines at `-2`, `0`, and `2`. Render.
+Replace the code with histograms of the z-scores from the normal and exponential simulation, one panel for each, with seed 1. Add dashed vertical lines at -2, 0, and 2. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: center-skewness-and-spread-9
+#| label: center-skewness-and-spread-10
 #| echo: false
 learnr2::question(
-  "Visualize our simulated z-score distributions from Exercise 7 first so the contrast between bell-shaped symmetry and right skewness is unmistakable. Replace the code in that chunk with faceted histograms of standardized z (binwidth = 0.4, white borders) for the 2,000 normal and 2,000 exponential draws (with random seed 1), adding dashed vertical lines at -2, 0, and 2. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Replace the code with histograms of the z-scores from the normal and exponential simulation, one panel for each, with seed 1. Add dashed vertical lines at -2, 0, and 2. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -962,7 +1018,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: center-skewness-and-spread-9-answer
+#| label: center-skewness-and-spread-10-answer
 #| echo: true
 #| fig-alt: "Two side-by-side histograms of standardized z-scores for 2,000 simulated Bell-Shaped Normal observations and 2,000 Right-Skewed Exponential observations, with dashed lines at z = -2, 0, and 2. The normal histogram mirrors symmetrically between -3 and +3, while the exponential histogram cuts off sharply near z = -1 and stretches past z = +6."
 set.seed(1)
@@ -981,19 +1037,19 @@ bind_rows(
 
 ###
 
-In a strongly right-skewed distribution, a hard lower floor prevents any observation from falling `2` standard deviations below the mean, while the upper tail extends past `z = 6`—explaining why symmetric intervals $\bar{x} \pm 2s$ work best for bell-shaped data.
+The skewed distribution has a hard floor, so no value falls 2 standard deviations below its mean, while its upper tail runs past 6. An interval of the mean plus or minus 2 standard deviations describes bell-shaped data best.
 
-### Exercise 10
+### Exercise 11
 
-Create a polished publication-quality figure for `oscars` showing how right skewness pulls the mean above the median in both Academy Award categories. Replace the code in that chunk with stacked histograms of winner `age` (`binwidth = 5`, `boundary = 20`, white borders) faceted vertically by `award`, overlaid with vertical lines in two labeled line types and colors for each category's `Mean` and `Median`, formatted with a clear title, a subtitle stating the age gap and skew pattern, human-readable labels, a source caption, and a minimal theme. Render.
+Replace the code with histograms of `age` in `oscars`, one panel above the other for each `award`, in 5-year bins starting at 20. Add a vertical line for each panel's mean and another for its median, with a legend. Add a title, a subtitle stating the main finding, axis labels, a source caption, and a minimal theme. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: center-skewness-and-spread-10
+#| label: center-skewness-and-spread-11
 #| echo: false
 learnr2::question(
-  "Create a polished publication-quality figure for oscars showing how right skewness pulls the mean above the median in both Academy Award categories. Replace the code in that chunk with stacked histograms of winner age (binwidth = 5, boundary = 20, white borders) faceted vertically by award, overlaid with vertical lines in two labeled line types and colors for each category's Mean and Median, formatted with a clear title, a subtitle stating the age gap and skew pattern, human-readable labels, a source caption, and a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Replace the code with histograms of age in oscars, one panel above the other for each award, in 5-year bins starting at 20. Add a vertical line for each panel's mean and another for its median, with a legend. Add a title, a subtitle stating the main finding, axis labels, a source caption, and a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -1004,7 +1060,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: center-skewness-and-spread-10-answer
+#| label: center-skewness-and-spread-11-answer
 #| echo: true
 #| fig-alt: "Two vertically faceted histograms of Academy Award winner ages in 5-year bins from 20 to 85 for Best Actor and Best Actress across 184 winners, with vertical reference lines marking each group's median and mean. Best Actress ages peak sharply in the late 20s and early 30s (median 33, mean 36.2) with a long upper tail past 80, while Best Actor ages center nearly a decade older (median 42, mean 43.8)."
 oscar_centers <- oscars |>
@@ -1041,11 +1097,36 @@ oscars |>
 
 ###
 
-Plotting vertical center lines directly over the binned frequencies demonstrates Chapter 2's core lesson: Best Actress winners peak sharply between `25` and `35` while winners in their `60`s, `70`s, and `80`s pull the mean `3.2` years to the right of the median (`36.2` vs. `33.0`).
+Best Actress ages peak in the late 20s and early 30s. The older winners in the long right tail pull the mean 3.2 years above the median.
 
-### Exercise 11
+### Exercise 12
 
-Commit `analysis.qmd` to git and push to GitHub. Use a descriptive commit message such as:
+Describe what this graphic shows.
+
+```{r}
+#| label: center-skewness-and-spread-12
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The graphic shows the ages of Academy Award winners for Best Actress and Best Actor. Best Actress winners are younger, and in both groups the long right tail pulls the mean above the median, 36.2 against 33 for actresses and 43.8 against 42 for actors.
+
+###
+
+For skewed data, the median and the interquartile range describe center and spread best. For roughly symmetric data, the mean and the standard deviation work well.
+
+### Exercise 13
+
+Commit `analysis.qmd` with the message below, and push.
 
 ```default
 Analyze center, skewness, z-scores, and spread
@@ -1054,10 +1135,10 @@ Analyze center, skewness, z-scores, and spread
 In the bash Terminal, run `git log --oneline -3`. CP/CR.
 
 ```{r}
-#| label: center-skewness-and-spread-11
+#| label: center-skewness-and-spread-13
 #| echo: false
 learnr2::question(
-  "Commit analysis.qmd to git and push to GitHub. Use a descriptive commit message such as: Analyze center, skewness, z-scores, and spread In the bash Terminal, run git log --oneline -3. CP/CR.",
+  "Commit analysis.qmd with the message below, and push. Analyze center, skewness, z-scores, and spread In the bash Terminal, run git log --oneline -3. CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -1073,13 +1154,13 @@ e4f5g6h Initial commit with .gitignore and analysis.qmd
 
 ###
 
-Pairing robust summaries (median and `IQR`) with moment-based summaries ($\bar{x}$ and $s$) equips you to describe any univariate distribution accurately before moving on to probability models.
+The variance is measured in squared units, such as square years. The standard deviation, its square root, is back in the units of the data.
 
 ## Summary
 
-This tutorial covered [Chapter 2: Descriptive Statistics](https://openstax.org/books/introductory-statistics-2e/pages/2-introduction) from [*Introductory Statistics*](https://openstax.org/details/books/introductory-statistics-2e) (2nd edition) by Barbara Illowsky and Susan Dean. You have learned how to display categorical, continuous, and chronological data with bar graphs, histograms, frequency polygons, time series, and box plots, how to compute quartiles, percentiles, and `1.5 * IQR` outlier fences, and how skewness governs the choice between the median and `IQR` versus the sample mean, sample standard deviation, and z-scores.
+This tutorial covered [Chapter 2: Descriptive Statistics](https://openstax.org/books/introductory-statistics-2e/pages/2-introduction) from [*Introductory Statistics*](https://openstax.org/details/books/introductory-statistics-2e) (2nd edition) by Barbara Illowsky and Susan Dean. You summarized data with graphs, percentiles, and box plots, and with measures of center and spread.
 
-For the foundational reference on sample quantile definitions (`type = 1` through `type = 9`) implemented in R, read Hyndman and Fan's 1996 paper ["Sample Quantiles in Statistical Packages"](https://doi.org/10.1080/00031305.1996.10473566) in *The American Statistician*. For clear principles of truthful statistical graphics and visual comparisons, read Claus O. Wilke's [*Fundamentals of Data Visualization*](https://clauswilke.com/dataviz/).
+For how software computes quartiles, read Hyndman and Fan's ["Sample Quantiles in Statistical Packages"](https://doi.org/10.1080/00031305.1996.10473566). For good statistical graphics, read Claus O. Wilke's [*Fundamentals of Data Visualization*](https://clauswilke.com/dataviz/).
 
 Many sentences in this tutorial come from the chapter, used under the book's [CC BY-NC-SA 4.0 license](https://creativecommons.org/licenses/by-nc-sa/4.0/).
 
@@ -1105,7 +1186,7 @@ Your answer should look like `https://github.com/your-github-username/descriptiv
 
 ###
 
-Keeping data construction, numerical summaries, and visualization layers inside one version-controlled Quarto document ensures every statistic reported in prose can be audited directly against the underlying observations.
+Descriptive statistics describe the data you have. *Inferential statistics* use a sample to draw conclusions about a larger population.
 
 ### Exercise 2
 
@@ -1133,7 +1214,7 @@ Your answer should look like `https://your-github-username.github.io/descriptive
 
 ###
 
-Publishing a clean HTML report turns descriptive tables and exploratory graphics into shareable evidence ready for statistical inference in the chapters ahead.
+The *range*, the largest value minus the smallest, is the simplest measure of spread, but a single extreme value can change it a lot.
 
 ## Your Answers
 
