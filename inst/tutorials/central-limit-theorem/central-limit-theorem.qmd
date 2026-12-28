@@ -1232,34 +1232,6 @@ The graphic shows the exact binomial probabilities for a poll of 300 residents w
 
 A binomial count is a sum of $n$ draws that are each 0 or 1. The Central Limit Theorem for sums is what makes it approximately normal when $n$ is large.
 
-### Exercise 13
-
-Commit `analysis.qmd` with the message below, and push.
-
-```default
-Complete CLT for sums and binomial approximation
-```
-
-In the bash Terminal, run `git log --oneline -3`. CP/CR.
-
-```{r}
-#| label: sums-law-of-large-numbers-and-binomial-approximation-13
-#| echo: false
-learnr2::question(
-  "Commit analysis.qmd with the message below, and push. Complete CLT for sums and binomial approximation In the bash Terminal, run git log --oneline -3. CP/CR.",
-  type = "reflection",
-  show_text = FALSE
-)
-```
-
-###
-
-```{.output}
-9d3b6e1 (HEAD -> main, origin/main) Complete CLT for sums and binomial approximation
-a4c81f2 Complete CLT for sample means analysis
-18c4d90 Initial commit
-```
-
 ###
 
 Every problem in Chapter 7 asks about a single value $X$, a sample mean $\bar{X}$, or a sample sum $\Sigma X$. Name which one first, because each has its own standard deviation.

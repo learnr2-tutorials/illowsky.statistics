@@ -1167,34 +1167,6 @@ The graphic shows the sample proportion and 95% interval for six Chapter 9 studi
 
 Statistical significance is not the same as practical importance. A very small p-value can come with an effect too small to matter.
 
-### Exercise 13
-
-Commit `analysis.qmd` with the message below, and push.
-
-```default
-Test single proportions and compare exact and normal methods
-```
-
-In the bash Terminal, run `git log --oneline -3`. CP/CR.
-
-```{r}
-#| label: hypothesis-tests-for-a-single-proportion-13
-#| echo: false
-learnr2::question(
-  "Commit analysis.qmd with the message below, and push. Test single proportions and compare exact and normal methods In the bash Terminal, run git log --oneline -3. CP/CR.",
-  type = "reflection",
-  show_text = FALSE
-)
-```
-
-###
-
-```{.output}
-f42b7c1 (HEAD -> main, origin/main) Test single proportions and compare exact and normal methods
-8c41b2e Analyze one-sample Z-tests, t-tests, and statistical power
-3a19d04 Initial commit
-```
-
 ###
 
 The p-value is the probability, if the null hypothesis is true, of a result at least as extreme as the one observed. A small p-value is evidence against the null hypothesis.

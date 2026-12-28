@@ -1267,34 +1267,6 @@ The graphic shows the coverage of standard and plus-four 95% intervals for true 
 
 An interval's *coverage* is the share of repeated samples whose interval captures the true parameter. A trustworthy method has coverage close to its stated confidence level.
 
-### Exercise 13
-
-Commit `analysis.qmd` with the message below, and push.
-
-```default
-Complete population proportion confidence intervals section
-```
-
-In the bash Terminal, run `git log --oneline -3`. CP/CR.
-
-```{r}
-#| label: confidence-intervals-for-a-population-proportion-13
-#| echo: false
-learnr2::question(
-  "Commit analysis.qmd with the message below, and push. Complete population proportion confidence intervals section In the bash Terminal, run git log --oneline -3. CP/CR.",
-  type = "reflection",
-  show_text = FALSE
-)
-```
-
-###
-
-```{.output}
-e81b4d3 Complete population proportion confidence intervals section
-a4c91e2 Complete population mean confidence intervals section
-7b12f08 Initial analysis setup and gitignore
-```
-
 ###
 
 The standard interval for a proportion needs more than 5 successes and more than 5 failures. When a sample falls short, the plus-four interval is the safer choice.

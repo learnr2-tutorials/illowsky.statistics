@@ -1226,34 +1226,6 @@ The graphic shows the probabilities of two reds, one of each, and two blues when
 
 Sampling without replacement matters most when the population is small. With only 11 marbles, removing one noticeably changes the second draw's probabilities.
 
-### Exercise 13
-
-Commit `analysis.qmd` with the message below, and push.
-
-```default
-Analyze contingency tables, tree diagrams, and replacement
-```
-
-In the bash Terminal, run `git log --oneline -3`. CP/CR.
-
-```{r}
-#| label: contingency-tables-and-tree-diagrams-13
-#| echo: false
-learnr2::question(
-  "Commit analysis.qmd with the message below, and push. Analyze contingency tables, tree diagrams, and replacement In the bash Terminal, run git log --oneline -3. CP/CR.",
-  type = "reflection",
-  show_text = FALSE
-)
-```
-
-###
-
-```{.output}
-c94e7d1 (HEAD -> main, origin/main) Analyze contingency tables, tree diagrams, and replacement
-8a41b2c Analyze sample spaces, independence, and probability rules
-18c4d90 Initial commit
-```
-
 ###
 
 Contingency tables and tree diagrams show the same joint probabilities from two angles. A table groups outcomes by totals, while a tree chains conditional probabilities step by step.

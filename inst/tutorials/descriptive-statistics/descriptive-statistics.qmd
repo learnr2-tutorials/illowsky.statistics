@@ -1124,34 +1124,6 @@ The graphic shows the ages of Academy Award winners for Best Actress and Best Ac
 
 For skewed data, the median and the interquartile range describe center and spread best. For roughly symmetric data, the mean and the standard deviation work well.
 
-### Exercise 13
-
-Commit `analysis.qmd` with the message below, and push.
-
-```default
-Analyze center, skewness, z-scores, and spread
-```
-
-In the bash Terminal, run `git log --oneline -3`. CP/CR.
-
-```{r}
-#| label: center-skewness-and-spread-13
-#| echo: false
-learnr2::question(
-  "Commit analysis.qmd with the message below, and push. Analyze center, skewness, z-scores, and spread In the bash Terminal, run git log --oneline -3. CP/CR.",
-  type = "reflection",
-  show_text = FALSE
-)
-```
-
-###
-
-```{.output}
-f7a8b9c Analyze center, skewness, z-scores, and spread
-a1b2c3d Compare distributions, percentiles, and box plots
-e4f5g6h Initial commit with .gitignore and analysis.qmd
-```
-
 ###
 
 The variance is measured in squared units, such as square years. The standard deviation, its square root, is back in the units of the data.

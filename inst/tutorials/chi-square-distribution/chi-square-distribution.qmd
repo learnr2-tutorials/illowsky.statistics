@@ -1108,34 +1108,6 @@ The graphic shows the percentage of college men and of college women in each liv
 
 Comparing percentages within each group, rather than raw counts, matters here because the samples differ in size, with 250 men and 300 women.
 
-### Exercise 14
-
-Commit `analysis.qmd` with the message below, and push.
-
-```default
-Complete contingency tables and single-variance tests
-```
-
-In the bash Terminal, run `git log --oneline -3`. CP/CR.
-
-```{r}
-#| label: contingency-tables-and-single-variance-tests-14
-#| echo: false
-learnr2::question(
-  "Commit analysis.qmd with the message below, and push. Complete contingency tables and single-variance tests In the bash Terminal, run git log --oneline -3. CP/CR.",
-  type = "reflection",
-  show_text = FALSE
-)
-```
-
-###
-
-```{.output}
-9f42a18 Complete contingency tables and single-variance tests
-c81d4e2 Complete chi-square curves and goodness-of-fit section
-7a20b91 Load tidyverse, broom, and scales in analysis.qmd
-```
-
 ###
 
 Check the conditions before trusting a chi-square p-value. Tables need expected counts of at least 5, and a variance test needs a normal population.

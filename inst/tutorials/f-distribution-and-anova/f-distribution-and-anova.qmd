@@ -1236,34 +1236,6 @@ The graphic shows four F distributions with different degrees of freedom. With f
 
 When $H_0$ is true, both mean squares in ANOVA estimate the same variance, so F tends to be near 1.
 
-### Exercise 13
-
-Commit `analysis.qmd` with the message below, and push.
-
-```default
-Add F-distribution curves and two-variance tests
-```
-
-In the bash Terminal, run `git log --oneline -3`. CP/CR.
-
-```{r}
-#| label: f-distributions-and-tests-of-two-variances-13
-#| echo: false
-learnr2::question(
-  "Commit analysis.qmd with the message below, and push. Add F-distribution curves and two-variance tests In the bash Terminal, run git log --oneline -3. CP/CR.",
-  type = "reflection",
-  show_text = FALSE
-)
-```
-
-###
-
-```{.output}
-9e14b7c Add F-distribution curves and two-variance tests
-a4c8d12 Complete one-way ANOVA and fruit-fly fecundity analysis
-7b2e901 Load tidyverse and broom in analysis.qmd
-```
-
 ###
 
 Levene's test and the Brown-Forsythe test are robust alternatives to the F test of two variances, because they depend less on normal data.

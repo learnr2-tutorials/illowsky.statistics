@@ -1087,34 +1087,6 @@ The graphic compares the shares of patients who improved in the antibiotic and p
 
 A *placebo* looks like the real treatment but has no active ingredient. It lets researchers separate a drug's effect from the power of suggestion.
 
-### Exercise 12
-
-Commit `analysis.qmd` with the message below, and push.
-
-```default
-Build frequency tables and evaluate double-blind sinusitis trial
-```
-
-In the bash Terminal, run `git log --oneline -3`. CP/CR.
-
-```{r}
-#| label: frequency-tables-measurement-scales-and-experimental-design-12
-#| echo: false
-learnr2::question(
-  "Commit analysis.qmd with the message below, and push. Build frequency tables and evaluate double-blind sinusitis trial In the bash Terminal, run git log --oneline -3. CP/CR.",
-  type = "reflection",
-  show_text = FALSE
-)
-```
-
-###
-
-```{.output}
-c71e509 (HEAD -> main, origin/main) Build frequency tables and evaluate double-blind sinusitis trial
-a4c91e2 Compare random sampling designs and De Anza Pareto chart
-3b18d04 Initial commit
-```
-
 ###
 
 Honest collection and reporting matter as much as consent. Fabricating data, skipping inconvenient households, or stopping early once results look good invalidates every conclusion that follows.

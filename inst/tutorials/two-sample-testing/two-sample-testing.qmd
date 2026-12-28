@@ -1198,34 +1198,6 @@ The graphic shows each of 13 Southern states' change in estimated new breast can
 
 A plot of the differences shows exactly the data that a matched-pairs test uses. The test asks whether their mean is far enough from 0.
 
-### Exercise 14
-
-Commit `analysis.qmd` with the message below, and push.
-
-```default
-Test two proportions and matched-pairs differences
-```
-
-In the bash Terminal, run `git log --oneline -3`. CP/CR.
-
-```{r}
-#| label: two-proportions-and-matched-pairs-14
-#| echo: false
-learnr2::question(
-  "Commit analysis.qmd with the message below, and push. Test two proportions and matched-pairs differences In the bash Terminal, run git log --oneline -3. CP/CR.",
-  type = "reflection",
-  show_text = FALSE
-)
-```
-
-###
-
-```{.output}
-c81f509 (HEAD -> main, origin/main) Test two proportions and matched-pairs differences
-a48b2c1 Compare independent means with Welch t-tests and Z-tests
-19d03e4 Initial commit
-```
-
 ###
 
 Chapter 10 has four two-sample tests: the Welch t-test, the known-variance z-test, the pooled two-proportion z-test, and the matched-pairs t-test. Choosing among them starts with how the data were collected.

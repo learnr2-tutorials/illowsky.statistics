@@ -1168,34 +1168,6 @@ The graphic compares two binomial distributions and a Poisson distribution, all 
 
 The Poisson approximation needs only the mean, not $n$ and $p$ separately, which makes it easy to use when $n$ is large.
 
-### Exercise 13
-
-Commit `analysis.qmd` with the message below, and push.
-
-```default
-Compare binomial, geometric, hypergeometric, and Poisson models
-```
-
-In the bash Terminal, run `git log --oneline -3`. CP/CR.
-
-```{r}
-#| label: binomial-geometric-hypergeometric-and-poisson-distributions-13
-#| echo: false
-learnr2::question(
-  "Commit analysis.qmd with the message below, and push. Compare binomial, geometric, hypergeometric, and Poisson models In the bash Terminal, run git log --oneline -3. CP/CR.",
-  type = "reflection",
-  show_text = FALSE
-)
-```
-
-###
-
-```{.output}
-e81b402 Compare binomial, geometric, hypergeometric, and Poisson models
-a4c91e2 Analyze discrete PDFs, expected values, and Law of Large Numbers
-7b20d14 Load tidyverse and scales in setup
-```
-
 ###
 
 To pick a distribution, ask what the problem counts: successes in a fixed number of trials (binomial), trials until the first success (geometric), draws without replacement from a finite group (hypergeometric), or events in an interval (Poisson).

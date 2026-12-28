@@ -1205,34 +1205,6 @@ The graphic shows a histogram of 50 checkout wait times at Lucky Supermarket, wi
 
 A normal curve fitted to a sample takes the sample's mean and standard deviation, here 5.51 and 2.15 minutes, as its own.
 
-### Exercise 13
-
-Commit and push with this message:
-
-```default
-Add normal quantile analyses and Lucky checkout fit plot
-```
-
-In the bash Terminal, run `git log --oneline -3`. CP/CR.
-
-```{r}
-#| label: normal-probabilities-percentiles-and-empirical-fit-13
-#| echo: false
-learnr2::question(
-  "Commit and push with this message: Add normal quantile analyses and Lucky checkout fit plot In the bash Terminal, run git log --oneline -3. CP/CR.",
-  type = "reflection",
-  show_text = FALSE
-)
-```
-
-###
-
-```{.output}
-e81b4c3 Add normal quantile analyses and Lucky checkout fit plot
-a4c91e2 Add z-score comparisons and Empirical Rule height plot
-7b12d08 Load tidyverse and scales in setup chunk
-```
-
 ###
 
 A percentile and a cumulative probability are inverses of each other. The 70th percentile is the value whose cumulative probability is 0.70.

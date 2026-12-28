@@ -1345,34 +1345,6 @@ The graphic shows the exam scores with the least-squares line and dashed bands 2
 
 An outlier sits far from the line vertically, while an influential point sits far from the other points horizontally. Either kind can change the fitted line a lot.
 
-### Exercise 13
-
-Commit `analysis.qmd` with the message below, and push.
-
-```default
-Test correlation significance and diagnose regression outliers
-```
-
-In the bash Terminal, run `git log --oneline -3`. CP/CR.
-
-```{r}
-#| label: correlation-significance-prediction-and-outliers-13
-#| echo: false
-learnr2::question(
-  "Commit analysis.qmd with the message below, and push. Test correlation significance and diagnose regression outliers In the bash Terminal, run git log --oneline -3. CP/CR.",
-  type = "reflection",
-  show_text = FALSE
-)
-```
-
-###
-
-```{.output}
-d47e118 (HEAD -> main, origin/main) Test correlation significance and diagnose regression outliers
-9c4a210 Fit least-squares regression lines and analyze residuals
-3f1b804 Initial commit
-```
-
 ###
 
 The regression conditions are a linear relationship, independent residuals, normal responses around the line, equal standard deviations across $x$, and a random sample.
