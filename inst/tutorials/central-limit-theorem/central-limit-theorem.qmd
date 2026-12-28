@@ -226,7 +226,7 @@ Doubling the sample size leaves the mean of the sample means near 3.55 days but 
 
 ### Exercise 4
 
-Replace the code to find, in one table, the chance that a sample mean falls in an interval for two Chapter 7 problems. First problem: mean 90, SD 15, n = 25, interval 85 to 92. Over-40 soccer matches: mean 2.0 hours, SD 0.5, n = 50, interval 1.8 to 2.3 hours. Render.
+Replace the code to find, in one table, the chance that a sample mean falls in an interval for two Chapter 7 problems. First problem: mean 90, SD 15, n = 25, interval 85 to 92. Over-40 soccer matches: mean 2.0 hours, SD 0.5, n = 50, interval 1.8 to 2.3 hours. Also show the value two standard errors above each mean. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -234,7 +234,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: sampling-distributions-of-sample-means-4
 #| echo: false
 learnr2::question(
-  "Replace the code to find, in one table, the chance that a sample mean falls in an interval for two Chapter 7 problems. First problem: mean 90, SD 15, n = 25, interval 85 to 92. Over-40 soccer matches: mean 2.0 hours, SD 0.5, n = 50, interval 1.8 to 2.3 hours. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code to find, in one table, the chance that a sample mean falls in an interval for two Chapter 7 problems. First problem: mean 90, SD 15, n = 25, interval 85 to 92. Over-40 soccer matches: mean 2.0 hours, SD 0.5, n = 50, interval 1.8 to 2.3 hours. Also show the value two standard errors above each mean. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -312,7 +312,7 @@ The standard error of the mean user age is only 1.5 years, so 99.6% of sample me
 
 ### Exercise 6
 
-Replace the code to compare, for two Chapter 7 problems, the chance that one observation falls in an interval with the chance that a sample mean does. Yoonie's reviews: normal, mean 4.0 hours, SD 1.2, n = 16, interval 3.5 to 4.25 hours. Pocket change: exponential, mean \$0.88, n = 25, interval \$0.80 to \$1.00. Render.
+Replace the code to compare, for two Chapter 7 problems, the chance that one observation falls in an interval with the chance that a sample mean does. Yoonie's reviews: normal, mean 4.0 hours, SD 1.2, n = 16, interval 3.5 to 4.25 hours. Pocket change: exponential, mean \$0.88, n = 25, interval \$0.80 to \$1.00. Also show the 95th percentile of each sample mean. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -320,7 +320,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: sampling-distributions-of-sample-means-6
 #| echo: false
 learnr2::question(
-  "Replace the code to compare, for two Chapter 7 problems, the chance that one observation falls in an interval with the chance that a sample mean does. Yoonie's reviews: normal, mean 4.0 hours, SD 1.2, n = 16, interval 3.5 to 4.25 hours. Pocket change: exponential, mean $0.88, n = 25, interval $0.80 to $1.00. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code to compare, for two Chapter 7 problems, the chance that one observation falls in an interval with the chance that a sample mean does. Yoonie's reviews: normal, mean 4.0 hours, SD 1.2, n = 16, interval 3.5 to 4.25 hours. Pocket change: exponential, mean $0.88, n = 25, interval $0.80 to $1.00. Also show the 95th percentile of each sample mean. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
