@@ -446,7 +446,7 @@ De Anza has more part-time students, 13,296 against 10,124, but Foothill has a l
 
 ### Exercise 9
 
-De Anza College's Fall Term ethnicity table lists seven groups and leaves out the rest of its 24,382 students. Replace the code in that chunk with a table that adds an Other/Unknown row for those students and gives each group's percentage, sorted from largest to smallest. The seven counts are Asian 8794, Black 1412, Filipino 1298, Hispanic/Latino 4180, Native American 146, Pacific Islander 236, and White 5978. Render.
+De Anza College's Fall Term ethnicity table lists seven groups and leaves out the rest of its 24,382 students. Replace the code in that chunk with a table that adds an Other/Unknown row for them and gives each group's percentage, largest first. The seven counts are Asian 8794, Black 1412, Filipino 1298, Hispanic/Latino 4180, Native American 146, Pacific Islander 236, and White 5978. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -454,7 +454,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: populations-sampling-methods-and-variation-9
 #| echo: false
 learnr2::question(
-  "De Anza College's Fall Term ethnicity table lists seven groups and leaves out the rest of its 24,382 students. Replace the code in that chunk with a table that adds an Other/Unknown row for those students and gives each group's percentage, sorted from largest to smallest. The seven counts are Asian 8794, Black 1412, Filipino 1298, Hispanic/Latino 4180, Native American 146, Pacific Islander 236, and White 5978. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "De Anza College's Fall Term ethnicity table lists seven groups and leaves out the rest of its 24,382 students. Replace the code in that chunk with a table that adds an Other/Unknown row for them and gives each group's percentage, largest first. The seven counts are Asian 8794, Black 1412, Filipino 1298, Hispanic/Latino 4180, Native American 146, Pacific Islander 236, and White 5978. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )

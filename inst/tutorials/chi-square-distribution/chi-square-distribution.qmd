@@ -717,7 +717,7 @@ One cell observes only 4 students, but the rule concerns expected counts, and it
 
 ### Exercise 4
 
-Section 11.4 tests homogeneity in two studies. Living arrangements (dormitory, apartment, with parents, other): 250 men, 72, 84, 49, 45, and 300 women, 91, 86, 88, 35. Votes for Perez, Chung, and Stevens: 167, 128, 135 before an earthquake and 214, 197, 225 after. Replace the code so that it runs both tests without continuity correction and stacks the results. Render.
+Section 11.4 tests homogeneity in two studies. Living arrangements (dormitory, apartment, with parents, other): 250 men, 72, 84, 49, 45, and 300 women, 91, 86, 88, 35. Votes for Perez, Chung, and Stevens: 167, 128, 135 before an earthquake and 214, 197, 225 after. Replace the code to run both tests in one table. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -725,7 +725,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: contingency-tables-and-single-variance-tests-4
 #| echo: false
 learnr2::question(
-  "Section 11.4 tests homogeneity in two studies. Living arrangements (dormitory, apartment, with parents, other): 250 men, 72, 84, 49, 45, and 300 women, 91, 86, 88, 35. Votes for Perez, Chung, and Stevens: 167, 128, 135 before an earthquake and 214, 197, 225 after. Replace the code so that it runs both tests without continuity correction and stacks the results. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Section 11.4 tests homogeneity in two studies. Living arrangements (dormitory, apartment, with parents, other): 250 men, 72, 84, 49, 45, and 300 women, 91, 86, 88, 35. Votes for Perez, Chung, and Stevens: 167, 128, 135 before an earthquake and 214, 197, 225 after. Replace the code to run both tests in one table. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )

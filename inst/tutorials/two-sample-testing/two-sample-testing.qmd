@@ -192,7 +192,7 @@ Both studies show a gap of 0.5 that fails to reject the null hypothesis. Cohen's
 
 ### Exercise 3
 
-Replace the code in that chunk so that it stores 30 final exam scores from an online statistics section and 30 from a face-to-face section, in columns `modality` and `score`, and summarizes each modality. Online: 67.6, 41.2, 85.3, 55.9, 82.4, 91.2, 73.5, 94.1, 64.7, 64.7, 70.6, 38.2, 61.8, 88.2, 70.6, 58.8, 91.2, 73.5, 82.4, 35.5, 94.1, 88.2, 64.7, 55.9, 88.2, 97.1, 85.3, 61.8, 79.4, 79.4. Face-to-face: 77.9, 95.3, 81.2, 74.1, 98.8, 88.2, 85.9, 92.9, 87.1, 88.2, 69.4, 57.6, 69.4, 67.1, 97.6, 85.9, 88.2, 91.8, 78.8, 71.8, 98.8, 61.2, 92.9, 90.6, 97.6, 100.0, 95.3, 83.5, 92.9, 89.4. Render.
+Replace the code in that chunk to store 30 final exam scores each from an online and a face-to-face statistics section, as `modality` and `score`, and summarize each modality. Online: 67.6, 41.2, 85.3, 55.9, 82.4, 91.2, 73.5, 94.1, 64.7, 64.7, 70.6, 38.2, 61.8, 88.2, 70.6, 58.8, 91.2, 73.5, 82.4, 35.5, 94.1, 88.2, 64.7, 55.9, 88.2, 97.1, 85.3, 61.8, 79.4, 79.4. Face-to-face: 77.9, 95.3, 81.2, 74.1, 98.8, 88.2, 85.9, 92.9, 87.1, 88.2, 69.4, 57.6, 69.4, 67.1, 97.6, 85.9, 88.2, 91.8, 78.8, 71.8, 98.8, 61.2, 92.9, 90.6, 97.6, 100.0, 95.3, 83.5, 92.9, 89.4. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -200,7 +200,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: comparing-two-independent-means-3
 #| echo: false
 learnr2::question(
-  "Replace the code in that chunk so that it stores 30 final exam scores from an online statistics section and 30 from a face-to-face section, in columns modality and score, and summarizes each modality. Online: 67.6, 41.2, 85.3, 55.9, 82.4, 91.2, 73.5, 94.1, 64.7, 64.7, 70.6, 38.2, 61.8, 88.2, 70.6, 58.8, 91.2, 73.5, 82.4, 35.5, 94.1, 88.2, 64.7, 55.9, 88.2, 97.1, 85.3, 61.8, 79.4, 79.4. Face-to-face: 77.9, 95.3, 81.2, 74.1, 98.8, 88.2, 85.9, 92.9, 87.1, 88.2, 69.4, 57.6, 69.4, 67.1, 97.6, 85.9, 88.2, 91.8, 78.8, 71.8, 98.8, 61.2, 92.9, 90.6, 97.6, 100.0, 95.3, 83.5, 92.9, 89.4. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk to store 30 final exam scores each from an online and a face-to-face statistics section, as modality and score, and summarize each modality. Online: 67.6, 41.2, 85.3, 55.9, 82.4, 91.2, 73.5, 94.1, 64.7, 64.7, 70.6, 38.2, 61.8, 88.2, 70.6, 58.8, 91.2, 73.5, 82.4, 35.5, 94.1, 88.2, 64.7, 55.9, 88.2, 97.1, 85.3, 61.8, 79.4, 79.4. Face-to-face: 77.9, 95.3, 81.2, 74.1, 98.8, 88.2, 85.9, 92.9, 87.1, 88.2, 69.4, 57.6, 69.4, 67.1, 97.6, 85.9, 88.2, 91.8, 78.8, 71.8, 98.8, 61.2, 92.9, 90.6, 97.6, 100.0, 95.3, 83.5, 92.9, 89.4. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -1036,7 +1036,7 @@ Both tests find the \$9.30 mean difference compatible with zero. Pairing by city
 
 ### Exercise 10
 
-Replace the code in that chunk so that it compares a right-tailed paired t-test with a right-tailed independent Welch t-test of whether estimated new female breast cancer cases rose from one year to the next in 13 Southern states. Year 1: 3450, 2150, 15540, 6970, 3160, 3320, 1990, 7090, 2630, 3570, 4680, 15050, 6190. Year 2: 3720, 2280, 15710, 7310, 3300, 3630, 2080, 7430, 2690, 3580, 5070, 14980, 6280. The states, in order, are Alabama, Arkansas, Florida, Georgia, Kentucky, Louisiana, Mississippi, North Carolina, Oklahoma, South Carolina, Tennessee, Texas, and Virginia. Render.
+Replace the code in that chunk to compare right-tailed paired and independent Welch t-tests of whether estimated new female breast cancer cases rose from one year to the next in 13 Southern states. Year 1: 3450, 2150, 15540, 6970, 3160, 3320, 1990, 7090, 2630, 3570, 4680, 15050, 6190. Year 2: 3720, 2280, 15710, 7310, 3300, 3630, 2080, 7430, 2690, 3580, 5070, 14980, 6280. The states, in order, are Alabama, Arkansas, Florida, Georgia, Kentucky, Louisiana, Mississippi, North Carolina, Oklahoma, South Carolina, Tennessee, Texas, and Virginia. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -1044,7 +1044,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: two-proportions-and-matched-pairs-10
 #| echo: false
 learnr2::question(
-  "Replace the code in that chunk so that it compares a right-tailed paired t-test with a right-tailed independent Welch t-test of whether estimated new female breast cancer cases rose from one year to the next in 13 Southern states. Year 1: 3450, 2150, 15540, 6970, 3160, 3320, 1990, 7090, 2630, 3570, 4680, 15050, 6190. Year 2: 3720, 2280, 15710, 7310, 3300, 3630, 2080, 7430, 2690, 3580, 5070, 14980, 6280. The states, in order, are Alabama, Arkansas, Florida, Georgia, Kentucky, Louisiana, Mississippi, North Carolina, Oklahoma, South Carolina, Tennessee, Texas, and Virginia. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk to compare right-tailed paired and independent Welch t-tests of whether estimated new female breast cancer cases rose from one year to the next in 13 Southern states. Year 1: 3450, 2150, 15540, 6970, 3160, 3320, 1990, 7090, 2630, 3570, 4680, 15050, 6190. Year 2: 3720, 2280, 15710, 7310, 3300, 3630, 2080, 7430, 2690, 3580, 5070, 14980, 6280. The states, in order, are Alabama, Arkansas, Florida, Georgia, Kentucky, Louisiana, Mississippi, North Carolina, Oklahoma, South Carolina, Tennessee, Texas, and Virginia. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )

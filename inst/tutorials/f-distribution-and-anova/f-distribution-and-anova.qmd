@@ -237,7 +237,7 @@ With equal group sizes, the between-group mean square is the group size times th
 
 ### Exercise 4
 
-Replace the code with the chapter's tomato experiment: yields in grams of 15 plants, 3 for each of five soil covers. Bare: 2625, 2997, 4915. Ground Cover: 5348, 5682, 5482. Plastic: 6583, 8560, 3830. Straw: 7285, 6897, 9230. Compost: 6277, 7818, 8677. Name the variables `mulch` and `grams`. For each `mulch`, calculate the mean, standard deviation, and variance of `grams`. Render.
+Replace the code with the chapter's tomato experiment: yields in grams of 15 plants, 3 for each of five soil covers. Bare: 2625, 2997, 4915. Ground Cover: 5348, 5682, 5482. Plastic: 6583, 8560, 3830. Straw: 7285, 6897, 9230. Compost: 6277, 7818, 8677. Name the variables `mulch` and `grams`, and find each mulch's mean, standard deviation, and variance. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -245,7 +245,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: one-way-anova-and-variance-decomposition-4
 #| echo: false
 learnr2::question(
-  "Replace the code with the chapter's tomato experiment: yields in grams of 15 plants, 3 for each of five soil covers. Bare: 2625, 2997, 4915. Ground Cover: 5348, 5682, 5482. Plastic: 6583, 8560, 3830. Straw: 7285, 6897, 9230. Compost: 6277, 7818, 8677. Name the variables mulch and grams. For each mulch, calculate the mean, standard deviation, and variance of grams. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code with the chapter's tomato experiment: yields in grams of 15 plants, 3 for each of five soil covers. Bare: 2625, 2997, 4915. Ground Cover: 5348, 5682, 5482. Plastic: 6583, 8560, 3830. Straw: 7285, 6897, 9230. Compost: 6277, 7818, 8677. Name the variables mulch and grams, and find each mulch's mean, standard deviation, and variance. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )

@@ -183,7 +183,7 @@ The graduate student age test gives p = 0.0264. It would reject the null hypothe
 
 ### Exercise 3
 
-A coach claims that his football team's mean bench press is 275 pounds, with known SD 55 pounds. Replace the code in that chunk so that it runs a right-tailed z-test on the 30 players' maximum lifts. The lifts, with their frequencies in parentheses, are 205 (3), 215 (3), 225 (1), 241 (2), 252 (2), 265 (2), 275 (2), 313 (2), 316 (5), 338 (2), 341 (1), 345 (2), 368 (2), and 385 (1). Render.
+A coach claims his football team's mean bench press is 275 pounds, with known SD 55 pounds. Replace the code in that chunk to run a right-tailed z-test on the 30 players' maximum lifts, with frequencies in parentheses: 205 (3), 215 (3), 225 (1), 241 (2), 252 (2), 265 (2), 275 (2), 313 (2), 316 (5), 338 (2), 341 (1), 345 (2), 368 (2), and 385 (1). Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -191,7 +191,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: hypothesis-tests-for-a-single-mean-3
 #| echo: false
 learnr2::question(
-  "A coach claims that his football team's mean bench press is 275 pounds, with known SD 55 pounds. Replace the code in that chunk so that it runs a right-tailed z-test on the 30 players' maximum lifts. The lifts, with their frequencies in parentheses, are 205 (3), 215 (3), 225 (1), 241 (2), 252 (2), 265 (2), 275 (2), 313 (2), 316 (5), 338 (2), 341 (1), 345 (2), 368 (2), and 385 (1). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "A coach claims his football team's mean bench press is 275 pounds, with known SD 55 pounds. Replace the code in that chunk to run a right-tailed z-test on the 30 players' maximum lifts, with frequencies in parentheses: 205 (3), 215 (3), 225 (1), 241 (2), 252 (2), 265 (2), 275 (2), 313 (2), 316 (5), 338 (2), 341 (1), 345 (2), 368 (2), and 385 (1). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )

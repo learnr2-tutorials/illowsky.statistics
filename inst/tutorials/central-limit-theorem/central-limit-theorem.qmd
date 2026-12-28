@@ -139,7 +139,7 @@ The mean of the simulated means stays near 3.5 for every number of dice, while t
 
 ### Exercise 2
 
-The Olmstead Homestead Cookie Recipes lab in Chapter 7 records how many days each of 60 cookie recipes lasted: 1, 5, 2, 5, 6, 1, 2, 6, 5, 2, 5, 1, 1, 3, 2, 2, 2, 4, 6, 1, 6, 5, 2, 5, 1, 6, 4, 1, 6, 2, 3, 4, 5, 6, 6, 1, 1, 2, 1, 6, 1, 6, 2, 6, 2, 2, 2, 11, 5, 5, 4, 6, 5, 1, 1, 2, 4, 3, 6, 5. Replace the code so that it summarizes these 60 values as a population: its size, mean, population and sample standard deviations, median, and maximum. Render.
+Chapter 7's Olmstead Homestead Cookie Recipes lab records how many days each of 60 recipes lasted: 1, 5, 2, 5, 6, 1, 2, 6, 5, 2, 5, 1, 1, 3, 2, 2, 2, 4, 6, 1, 6, 5, 2, 5, 1, 6, 4, 1, 6, 2, 3, 4, 5, 6, 6, 1, 1, 2, 1, 6, 1, 6, 2, 6, 2, 2, 2, 11, 5, 5, 4, 6, 5, 1, 1, 2, 4, 3, 6, 5. Replace the code to summarize them as a population: size, mean, population and sample standard deviations, median, and maximum. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -147,7 +147,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: sampling-distributions-of-sample-means-2
 #| echo: false
 learnr2::question(
-  "The Olmstead Homestead Cookie Recipes lab in Chapter 7 records how many days each of 60 cookie recipes lasted: 1, 5, 2, 5, 6, 1, 2, 6, 5, 2, 5, 1, 1, 3, 2, 2, 2, 4, 6, 1, 6, 5, 2, 5, 1, 6, 4, 1, 6, 2, 3, 4, 5, 6, 6, 1, 1, 2, 1, 6, 1, 6, 2, 6, 2, 2, 2, 11, 5, 5, 4, 6, 5, 1, 1, 2, 4, 3, 6, 5. Replace the code so that it summarizes these 60 values as a population: its size, mean, population and sample standard deviations, median, and maximum. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Chapter 7's Olmstead Homestead Cookie Recipes lab records how many days each of 60 recipes lasted: 1, 5, 2, 5, 6, 1, 2, 6, 5, 2, 5, 1, 1, 3, 2, 2, 2, 4, 6, 1, 6, 5, 2, 5, 1, 6, 4, 1, 6, 2, 3, 4, 5, 6, 6, 1, 1, 2, 1, 6, 1, 6, 2, 6, 2, 2, 2, 11, 5, 5, 4, 6, 5, 1, 1, 2, 4, 3, 6, 5. Replace the code to summarize them as a population: size, mean, population and sample standard deviations, median, and maximum. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -226,7 +226,7 @@ Doubling the sample size leaves the mean of the sample means near 3.55 days but 
 
 ### Exercise 4
 
-Replace the code so that it finds, in one table, the chance that a sample mean falls in an interval for two Chapter 7 problems. The first has mean 90, standard deviation 15, n = 25, and interval 85 to 92. The second, over-40 soccer matches, has mean 2.0 hours, standard deviation 0.5, n = 50, and interval 1.8 to 2.3 hours. Render.
+Replace the code to find, in one table, the chance that a sample mean falls in an interval for two Chapter 7 problems. First problem: mean 90, SD 15, n = 25, interval 85 to 92. Over-40 soccer matches: mean 2.0 hours, SD 0.5, n = 50, interval 1.8 to 2.3 hours. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -234,7 +234,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: sampling-distributions-of-sample-means-4
 #| echo: false
 learnr2::question(
-  "Replace the code so that it finds, in one table, the chance that a sample mean falls in an interval for two Chapter 7 problems. The first has mean 90, standard deviation 15, n = 25, and interval 85 to 92. The second, over-40 soccer matches, has mean 2.0 hours, standard deviation 0.5, n = 50, and interval 1.8 to 2.3 hours. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code to find, in one table, the chance that a sample mean falls in an interval for two Chapter 7 problems. First problem: mean 90, SD 15, n = 25, interval 85 to 92. Over-40 soccer matches: mean 2.0 hours, SD 0.5, n = 50, interval 1.8 to 2.3 hours. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -268,7 +268,7 @@ The *standard error* is the standard deviation of a sample statistic, $\sigma / 
 
 ### Exercise 5
 
-Replace the code so that it solves Chapter 7's two iPad problems in one table. For user ages, with mean 34 years, standard deviation 15, and n = 100, find the chance that the sample mean exceeds 30 and its 95th percentile. For app engagement, with mean 8.2 minutes, standard deviation 1.0, and n = 60, find the chance that it falls between 8.0 and 8.5 and its 90th percentile. Render.
+Replace the code to solve Chapter 7's two iPad problems in one table. User ages (mean 34 years, SD 15, n = 100): the chance the sample mean exceeds 30, and its 95th percentile. App engagement (mean 8.2 minutes, SD 1.0, n = 60): the chance it falls between 8.0 and 8.5, and its 90th percentile. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -276,7 +276,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: sampling-distributions-of-sample-means-5
 #| echo: false
 learnr2::question(
-  "Replace the code so that it solves Chapter 7's two iPad problems in one table. For user ages, with mean 34 years, standard deviation 15, and n = 100, find the chance that the sample mean exceeds 30 and its 95th percentile. For app engagement, with mean 8.2 minutes, standard deviation 1.0, and n = 60, find the chance that it falls between 8.0 and 8.5 and its 90th percentile. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code to solve Chapter 7's two iPad problems in one table. User ages (mean 34 years, SD 15, n = 100): the chance the sample mean exceeds 30, and its 95th percentile. App engagement (mean 8.2 minutes, SD 1.0, n = 60): the chance it falls between 8.0 and 8.5, and its 90th percentile. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -312,7 +312,7 @@ The standard error of the mean user age is only 1.5 years, so 99.6% of sample me
 
 ### Exercise 6
 
-Replace the code so that it compares, for two Chapter 7 problems, the chance that one observation falls in an interval with the chance that a sample mean does. Yoonie's reviews are normal with mean 4.0 hours and standard deviation 1.2, with n = 16 and interval 3.5 to 4.25 hours. Pocket change is exponential with mean \$0.88, with n = 25 and interval \$0.80 to \$1.00. Render.
+Replace the code to compare, for two Chapter 7 problems, the chance that one observation falls in an interval with the chance that a sample mean does. Yoonie's reviews: normal, mean 4.0 hours, SD 1.2, n = 16, interval 3.5 to 4.25 hours. Pocket change: exponential, mean \$0.88, n = 25, interval \$0.80 to \$1.00. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -320,7 +320,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: sampling-distributions-of-sample-means-6
 #| echo: false
 learnr2::question(
-  "Replace the code so that it compares, for two Chapter 7 problems, the chance that one observation falls in an interval with the chance that a sample mean does. Yoonie's reviews are normal with mean 4.0 hours and standard deviation 1.2, with n = 16 and interval 3.5 to 4.25 hours. Pocket change is exponential with mean $0.88, with n = 25 and interval $0.80 to $1.00. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code to compare, for two Chapter 7 problems, the chance that one observation falls in an interval with the chance that a sample mean does. Yoonie's reviews: normal, mean 4.0 hours, SD 1.2, n = 16, interval 3.5 to 4.25 hours. Pocket change: exponential, mean $0.88, n = 25, interval $0.80 to $1.00. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -356,7 +356,7 @@ One review falls in the interval only 24.4% of the time, but the average of 16 r
 
 ### Exercise 7
 
-Replace the code so that it summarizes three Section 7.1 homework problems in one table, with the quartiles and 80th percentile of each sample mean. Fly balls: mean 250 feet, standard deviation 50, n = 49, chance of a mean below 240. Form 1040: mean 10.53 hours, standard deviation 2.0, n = 36, chance of a mean above 12. Farms in 1940: mean 174 acres, standard deviation 55, n = 38, chance of a mean between 168 and 180. Render.
+Replace the code to summarize three Section 7.1 homework problems in one table, with each sample mean's quartiles and 80th percentile. Fly balls: mean 250 feet, SD 50, n = 49, chance of a mean below 240. Form 1040: mean 10.53 hours, SD 2.0, n = 36, chance of a mean above 12. Farms in 1940: mean 174 acres, SD 55, n = 38, chance of a mean between 168 and 180. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -364,7 +364,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: sampling-distributions-of-sample-means-7
 #| echo: false
 learnr2::question(
-  "Replace the code so that it summarizes three Section 7.1 homework problems in one table, with the quartiles and 80th percentile of each sample mean. Fly balls: mean 250 feet, standard deviation 50, n = 49, chance of a mean below 240. Form 1040: mean 10.53 hours, standard deviation 2.0, n = 36, chance of a mean above 12. Farms in 1940: mean 174 acres, standard deviation 55, n = 38, chance of a mean between 168 and 180. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code to summarize three Section 7.1 homework problems in one table, with each sample mean's quartiles and 80th percentile. Fly balls: mean 250 feet, SD 50, n = 49, chance of a mean below 240. Form 1040: mean 10.53 hours, SD 2.0, n = 36, chance of a mean above 12. Farms in 1940: mean 174 acres, SD 55, n = 38, chance of a mean between 168 and 180. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -401,7 +401,7 @@ A group average above 12 hours on Form 1040 sits 4.41 standard errors above the 
 
 ### Exercise 8
 
-Replace the code so that it finds, in one table, the chance of exceeding a threshold and the 95th percentile for three cases. Cola cans: mean 16.00 ounces, standard deviation 0.143, n = 34, threshold 16.01 ounces. Boeing 757 doorway: men's heights have mean 69.0 inches and standard deviation 2.8, threshold 72.0 inches, for one man and for the mean of 100 men. Render.
+Replace the code to find, in one table, the chance of exceeding a threshold and the 95th percentile for three cases. Cola cans: mean 16.00 ounces, SD 0.143, n = 34, threshold 16.01. Boeing 757 doorway: men's heights, mean 69.0 inches, SD 2.8, threshold 72.0, for one man and for the mean of 100 men. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -409,7 +409,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: sampling-distributions-of-sample-means-8
 #| echo: false
 learnr2::question(
-  "Replace the code so that it finds, in one table, the chance of exceeding a threshold and the 95th percentile for three cases. Cola cans: mean 16.00 ounces, standard deviation 0.143, n = 34, threshold 16.01 ounces. Boeing 757 doorway: men's heights have mean 69.0 inches and standard deviation 2.8, threshold 72.0 inches, for one man and for the mean of 100 men. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code to find, in one table, the chance of exceeding a threshold and the 95th percentile for three cases. Cola cans: mean 16.00 ounces, SD 0.143, n = 34, threshold 16.01. Boeing 757 doorway: men's heights, mean 69.0 inches, SD 2.8, threshold 72.0, for one man and for the mean of 100 men. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -701,7 +701,7 @@ The Central Limit Theorem for sums says that the total $\Sigma X$ of $n$ draws a
 
 ### Exercise 1
 
-Start a new chunk in `analysis.qmd` that solves Section 7.2's three sample-sum examples in one table, with the mean and standard deviation of each sum. Population: mean 90, standard deviation 15, n = 80, chance of a sum above 7,500, and the sum at z = 1.5. iPad ages: mean 34, standard deviation 15, n = 50, chance of a sum between 1,500 and 1,800, and the 80th percentile. App minutes: mean 8.2, standard deviation 1.0, n = 70, chance of a sum of at least 600, and the 95th percentile. Render.
+Start a new chunk in `analysis.qmd` that solves Section 7.2's three sample-sum examples in one table, with each sum's mean and standard deviation. Population: mean 90, SD 15, n = 80, chance of a sum above 7,500, and the sum at z = 1.5. iPad ages: mean 34, SD 15, n = 50, chance of a sum between 1,500 and 1,800, and the 80th percentile. App minutes: mean 8.2, SD 1.0, n = 70, chance of a sum of at least 600, and the 95th percentile. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -709,7 +709,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: sums-law-of-large-numbers-and-binomial-approximation-1
 #| echo: false
 learnr2::question(
-  "Start a new chunk in analysis.qmd that solves Section 7.2's three sample-sum examples in one table, with the mean and standard deviation of each sum. Population: mean 90, standard deviation 15, n = 80, chance of a sum above 7,500, and the sum at z = 1.5. iPad ages: mean 34, standard deviation 15, n = 50, chance of a sum between 1,500 and 1,800, and the 80th percentile. App minutes: mean 8.2, standard deviation 1.0, n = 70, chance of a sum of at least 600, and the 95th percentile. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Start a new chunk in analysis.qmd that solves Section 7.2's three sample-sum examples in one table, with each sum's mean and standard deviation. Population: mean 90, SD 15, n = 80, chance of a sum above 7,500, and the sum at z = 1.5. iPad ages: mean 34, SD 15, n = 50, chance of a sum between 1,500 and 1,800, and the 80th percentile. App minutes: mean 8.2, SD 1.0, n = 70, chance of a sum of at least 600, and the 95th percentile. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -962,7 +962,7 @@ Because $\Sigma X = n \bar{X}$, every quantile of the total of 100 times is exac
 
 ### Exercise 7
 
-Section 7.3's homework lists 35 semiconductor closing stock prices: 8.625, 30.25, 27.625, 46.75, 32.875, 18.25, 5, 0.125, 2.9375, 6.875, 28.25, 24.25, 21, 1.5, 30.25, 71, 43.5, 49.25, 2.5625, 31, 16.5, 9.5, 18.5, 18, 9, 10.5, 16.625, 1.25, 18, 12.87, 7, 12.875, 2.875, 60.25, 29.25. Replace the code so that, with random seed 1, it shows their mean, standard deviation, and median, and compares 2,000 averages of 5 prices, drawn with replacement, with the standard error the Central Limit Theorem predicts. Render.
+Section 7.3's homework lists 35 semiconductor closing stock prices: 8.625, 30.25, 27.625, 46.75, 32.875, 18.25, 5, 0.125, 2.9375, 6.875, 28.25, 24.25, 21, 1.5, 30.25, 71, 43.5, 49.25, 2.5625, 31, 16.5, 9.5, 18.5, 18, 9, 10.5, 16.625, 1.25, 18, 12.87, 7, 12.875, 2.875, 60.25, 29.25. Replace the code so that, with random seed 1, it shows their mean, standard deviation, and median, and compares 2,000 averages of 5 prices, drawn with replacement, with the Central Limit Theorem's standard error. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -970,7 +970,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: sums-law-of-large-numbers-and-binomial-approximation-7
 #| echo: false
 learnr2::question(
-  "Section 7.3's homework lists 35 semiconductor closing stock prices: 8.625, 30.25, 27.625, 46.75, 32.875, 18.25, 5, 0.125, 2.9375, 6.875, 28.25, 24.25, 21, 1.5, 30.25, 71, 43.5, 49.25, 2.5625, 31, 16.5, 9.5, 18.5, 18, 9, 10.5, 16.625, 1.25, 18, 12.87, 7, 12.875, 2.875, 60.25, 29.25. Replace the code so that, with random seed 1, it shows their mean, standard deviation, and median, and compares 2,000 averages of 5 prices, drawn with replacement, with the standard error the Central Limit Theorem predicts. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Section 7.3's homework lists 35 semiconductor closing stock prices: 8.625, 30.25, 27.625, 46.75, 32.875, 18.25, 5, 0.125, 2.9375, 6.875, 28.25, 24.25, 21, 1.5, 30.25, 71, 43.5, 49.25, 2.5625, 31, 16.5, 9.5, 18.5, 18, 9, 10.5, 16.625, 1.25, 18, 12.87, 7, 12.875, 2.875, 60.25, 29.25. Replace the code so that, with random seed 1, it shows their mean, standard deviation, and median, and compares 2,000 averages of 5 prices, drawn with replacement, with the Central Limit Theorem's standard error. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )

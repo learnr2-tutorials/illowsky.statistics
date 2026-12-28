@@ -425,7 +425,7 @@ No other line beats least squares, whose $SSE$ of 2,424 is the smallest. Its sha
 
 ### Exercise 9
 
-Replace the code with the chapter's ice-cream study: noon temperature in degrees Fahrenheit (70, 85, 65, 72, 80, 61, 75, 78, 68) and cones sold (105, 240, 49, 147, 231, 38, 193, 196, 89) on 9 random days. Name the variables `temp_f` and `cones`. Fit a regression of `cones` on `temp_f`, and show the intercept, slope, r, r squared, and residual standard deviation. Render.
+Replace the code with the chapter's ice-cream study: noon temperature in degrees Fahrenheit (70, 85, 65, 72, 80, 61, 75, 78, 68) and cones sold (105, 240, 49, 147, 231, 38, 193, 196, 89) on 9 random days, as `temp_f` and `cones`. Fit a regression of `cones` on `temp_f`, and show the intercept, slope, r, r squared, and residual standard deviation. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -433,7 +433,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: least-squares-lines-residuals-and-correlation-9
 #| echo: false
 learnr2::question(
-  "Replace the code with the chapter's ice-cream study: noon temperature in degrees Fahrenheit (70, 85, 65, 72, 80, 61, 75, 78, 68) and cones sold (105, 240, 49, 147, 231, 38, 193, 196, 89) on 9 random days. Name the variables temp_f and cones. Fit a regression of cones on temp_f, and show the intercept, slope, r, r squared, and residual standard deviation. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code with the chapter's ice-cream study: noon temperature in degrees Fahrenheit (70, 85, 65, 72, 80, 61, 75, 78, 68) and cones sold (105, 240, 49, 147, 231, 38, 193, 196, 89) on 9 random days, as temp_f and cones. Fit a regression of cones on temp_f, and show the intercept, slope, r, r squared, and residual standard deviation. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -571,7 +571,7 @@ The sign of $r$ always matches the sign of the slope. Dive time falls steeply wi
 
 ### Exercise 12
 
-Replace the code with a scatter plot of the exam scores showing the least-squares line, a dashed vertical segment from the line to each point, colored by whether the residual is positive or negative, and a diamond at the point of means. Add a title, a subtitle with the fitted equation and r squared, axis labels, a source caption, and a minimal theme. Render.
+Replace the code with a scatter plot of the exam scores showing the least-squares line, a vertical segment from the line to each point, colored by the residual's sign, and a diamond at the point of means. Add a title, a subtitle with the fitted equation and r squared, axis labels, a source caption, and a minimal theme. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
@@ -579,7 +579,7 @@ Take a screenshot of the plot in your rendered page and paste it below.
 #| label: least-squares-lines-residuals-and-correlation-12
 #| echo: false
 learnr2::question(
-  "Replace the code with a scatter plot of the exam scores showing the least-squares line, a dashed vertical segment from the line to each point, colored by whether the residual is positive or negative, and a diamond at the point of means. Add a title, a subtitle with the fitted equation and r squared, axis labels, a source caption, and a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Replace the code with a scatter plot of the exam scores showing the least-squares line, a vertical segment from the line to each point, colored by the residual's sign, and a diamond at the point of means. Add a title, a subtitle with the fitted equation and r squared, axis labels, a source caption, and a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -745,7 +745,7 @@ Both methods agree. The p-value is 0.0262, and $r = 0.663$ exceeds the critical 
 
 ### Exercise 2
 
-Replace the code to run the same test for four of the chapter's studies. For each, find r, the critical value of r, the t statistic and p-value, and whether r is significant:
+Replace the code to run the same test for four of the chapter's studies, finding r, its critical value, the t statistic and p-value, and whether r is significant:
 
 - Third and final exam: the 11 students above.
 - Sparrow hawk colonies, percent returning and percent new: x = 74, 66, 81, 52, 73, 62, 52, 45, 62, 46, 60, 46, 38 and y = 5, 6, 8, 11, 12, 15, 16, 17, 18, 18, 19, 20, 20.
@@ -760,7 +760,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: correlation-significance-prediction-and-outliers-2
 #| echo: false
 learnr2::question(
-  "Replace the code to run the same test for four of the chapter's studies. For each, find r, the critical value of r, the t statistic and p-value, and whether r is significant: Third and final exam: the 11 students above. Sparrow hawk colonies, percent returning and percent new: x = 74, 66, 81, 52, 73, 62, 52, 45, 62, 46, 60, 46, 38 and y = 5, 6, 8, 11, 12, 15, 16, 17, 18, 18, 19, 20, 20. Driver age and deaths per 100,000: x = 17.5, 22, 29.5, 44.5, 64.5, 80 and y = 38, 36, 24, 20, 18, 28. Page number and dining discount in dollars: x = 4, 14, 25, 32, 43, 57, 72, 85, 90 and y = 16, 19, 15, 17, 19, 15, 16, 15, 17. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code to run the same test for four of the chapter's studies, finding r, its critical value, the t statistic and p-value, and whether r is significant: Third and final exam: the 11 students above. Sparrow hawk colonies, percent returning and percent new: x = 74, 66, 81, 52, 73, 62, 52, 45, 62, 46, 60, 46, 38 and y = 5, 6, 8, 11, 12, 15, 16, 17, 18, 18, 19, 20, 20. Driver age and deaths per 100,000: x = 17.5, 22, 29.5, 44.5, 64.5, 80 and y = 38, 36, 24, 20, 18, 28. Page number and dining discount in dollars: x = 4, 14, 25, 32, 43, 57, 72, 85, 90 and y = 16, 19, 15, 17, 19, 15, 16, 15, 17. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )

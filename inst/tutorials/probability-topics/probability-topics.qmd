@@ -551,7 +551,7 @@ Adding P(A) and P(B) counts the both slice twice. That is why the addition rule 
 
 ### Exercise 12
 
-Replace the code in that chunk with a bar plot comparing each scenario's observed P(A AND B) with the independence benchmark P(A)P(B). College club and part-time: 0.05 against 0.20. Spanish and German: 0.08 against 0.08. Women and long hair: 0.45 against 0.30. Carlos's soccer goals: 0.585 against 0.4225. Add a title, a subtitle with the takeaway, axis labels, a caption, and `theme_minimal()`. Render.
+Replace the code in that chunk with a bar plot comparing each scenario's observed P(A AND B) with the independence benchmark P(A)P(B). College club and part-time: 0.05 against 0.20. Spanish and German: 0.08 against 0.08. Women and long hair: 0.45 against 0.30. Carlos's soccer goals: 0.585 against 0.4225. Add a title, a subtitle with the takeaway, axis labels, a caption, and a minimal theme. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
@@ -559,7 +559,7 @@ Take a screenshot of the plot in your rendered page and paste it below.
 #| label: sample-spaces-events-and-probability-rules-12
 #| echo: false
 learnr2::question(
-  "Replace the code in that chunk with a bar plot comparing each scenario's observed P(A AND B) with the independence benchmark P(A)P(B). College club and part-time: 0.05 against 0.20. Spanish and German: 0.08 against 0.08. Women and long hair: 0.45 against 0.30. Carlos's soccer goals: 0.585 against 0.4225. Add a title, a subtitle with the takeaway, axis labels, a caption, and theme_minimal(). Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Replace the code in that chunk with a bar plot comparing each scenario's observed P(A AND B) with the independence benchmark P(A)P(B). College club and part-time: 0.05 against 0.20. Spanish and German: 0.08 against 0.08. Women and long hair: 0.45 against 0.30. Carlos's soccer goals: 0.585 against 0.4225. Add a title, a subtitle with the takeaway, axis labels, a caption, and a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
