@@ -99,7 +99,7 @@ library(scales)
 
 **broom** turns a fitted model into tidy tables of coefficients, fitted values, residuals, and summary statistics.
 
-## Least-Squares Lines, Residuals, and Correlation
+## Least-squares lines, residuals, and correlation
 
 Real data rarely fall on a straight line. The *least-squares line* is the line that makes the sum of squared vertical distances from the points as small as possible.
 
@@ -697,7 +697,7 @@ learnr2::question(
 
 In a small sample, a large $r$ can arise by chance. A hypothesis test asks whether the population correlation $\rho$ differs from 0.
 
-## Correlation Significance, Prediction, and Outliers
+## Correlation significance, prediction, and outliers
 
 A significant correlation does not guarantee good predictions. This section tests correlations, compares interpolation with extrapolation, and looks for outliers and influential points.
 

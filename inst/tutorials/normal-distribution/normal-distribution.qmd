@@ -97,7 +97,7 @@ library(scales)
 
 Base R has functions for the normal distribution's density, cumulative probability, percentiles, and random draws. They replace the printed z-tables and calculator menus that the book uses.
 
-## Standard Normal Scores and the Empirical Rule
+## Standard normal scores and the empirical rule
 
 A z-score says how many standard deviations a value lies above or below the mean. This section uses z-scores and the 68-95-99.7 Empirical Rule to compare heights, weights, and exam scores.
 
@@ -650,7 +650,7 @@ a4c91e2 Add z-score comparisons and Empirical Rule height plot
 
 The Empirical Rule holds only for distributions that are roughly normal. For a skewed distribution, the share within two standard deviations of the mean can be far from 95%.
 
-## Normal Probabilities, Percentiles, and Empirical Fit
+## Normal probabilities, percentiles, and empirical fit
 
 A cumulative probability is the area to the left of a value, and a percentile is the value with a given area to its left. This section finds both for Chapter 6's examples and checks how well a normal curve fits two real datasets.
 

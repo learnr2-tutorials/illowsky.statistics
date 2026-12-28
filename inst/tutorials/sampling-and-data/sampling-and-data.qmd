@@ -142,7 +142,7 @@ Format:
 
 All U.S. residents in 2012 are the *population*, and the 2,000 people in `acs12` are a *sample* from it. A number describing the whole population is a *parameter*, and the matching number computed from the sample is a *statistic* that estimates it.
 
-## Populations, Sampling Methods, and Variation
+## Populations, sampling methods, and variation
 
 Examining a whole population usually takes too much time and money, so statisticians study a random sample instead. This section compares sampling methods on `acs12` and summarizes enrollment at De Anza College and Foothill College.
 
@@ -653,7 +653,7 @@ a4c91e2 (HEAD -> main, origin/main) Compare random sampling designs and De Anza 
 
 When judging a study, check for *self-selected samples*, such as call-in polls, and for *non-response* bias. Also check for *confounding*, when several factors act together on the outcome.
 
-## Frequency Tables, Measurement Scales, and Experimental Design
+## Frequency tables, measurement scales, and experimental design
 
 Statisticians classify each variable's *level of measurement* and organize its values into frequency tables. To show cause and effect, researchers run randomized, *placebo*-controlled, *double-blind* experiments.
 

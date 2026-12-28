@@ -135,7 +135,7 @@ Details:
 
 R knows nine definitions of a sample quartile, chosen by the `type` argument, and uses type 7 unless told otherwise. Textbooks often use a different one, which explains small differences between their quartiles and R's.
 
-## Graphs, Percentiles, and Box Plots
+## Graphs, percentiles, and box plots
 
 Graphs and rank-based measures, such as percentiles and quartiles, turn a list of numbers into a distribution you can read.
 
@@ -649,7 +649,7 @@ e4f5g6h Initial commit with .gitignore and analysis.qmd
 
 Bar graphs display categorical data, so their bars have gaps between them. Histograms display numerical data grouped into intervals, so their bars touch.
 
-## Center, Skewness, and Spread
+## Center, skewness, and spread
 
 The mean and the standard deviation use the size of every observation, not just its rank. This section shows when the mean, median, or mode best describes the center, and how to measure spread.
 
